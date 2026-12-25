@@ -490,6 +490,7 @@ class _StepPlayerViewState extends State<_StepPlayerView>
                               children: [
                                 Semantics(
                                   header: true,
+                                  headingLevel: 2,
                                   liveRegion: true,
                                   child: Text(
                                     title,

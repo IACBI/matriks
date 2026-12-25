@@ -43,6 +43,7 @@ class StepCard extends StatelessWidget {
         if (showTitle)
           Semantics(
             header: true,
+            headingLevel: 2,
             child: Text(
               readableMathProse(localizedTitle),
               style: theme.textTheme.titleLarge,

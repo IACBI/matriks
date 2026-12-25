@@ -400,6 +400,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                           // Question Title & Prompt
                           Semantics(
                             header: true,
+                            headingLevel: 2,
                             child: Text(
                               q.questionTitle,
                               style: theme.textTheme.titleLarge,
