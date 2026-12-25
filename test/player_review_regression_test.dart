@@ -9,6 +9,7 @@ import 'package:matriks/features/settings/cubit/settings_state.dart';
 import 'package:matriks/features/step_player/cubit/player_cubit.dart';
 import 'package:matriks/features/step_player/views/step_player_screen.dart';
 import 'package:matriks/features/step_player/widgets/instruction_lesson.dart';
+import 'package:matriks/features/step_player/widgets/matrix_cell_widget.dart';
 import 'package:matriks/features/step_player/widgets/matrix_display_grid.dart';
 import 'package:matriks/features/step_player/widgets/prediction_card.dart';
 import 'package:matriks/l10n/generated/app_localizations.dart';
@@ -447,4 +448,48 @@ void main() {
     await tester.pumpAndSettle();
     expect(_player(tester).state.currentStepIndex, 2);
   });
+
+  for (final dark in [false, true]) {
+    testWidgets('Selected cells stand out from the page, dark=$dark', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          StepPlayerScreen(
+            solution: EigenSolver.solve(
+              Matrix.fromInts([
+                [4, 1],
+                [2, 3],
+              ]),
+            ),
+            topicTitle: 'Eigen',
+          ),
+          settings: const SettingsState(solutionMode: SolutionMode.steps),
+          dark: dark,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final selected = find.byWidgetPredicate(
+        (w) =>
+            w is MatrixCellWidget &&
+            w.highlight?.type == HighlightType.selected,
+      );
+      expect(selected, findsWidgets);
+      final box = tester.widget<AnimatedContainer>(
+        find
+            .descendant(
+              of: selected.first,
+              matching: find.byType(AnimatedContainer),
+            )
+            .first,
+      );
+      final border = (box.decoration! as BoxDecoration).border! as Border;
+      final page = dark ? AppTheme.scaffoldDark : AppTheme.scaffoldLight;
+      final lights = [
+        border.top.color.computeLuminance() + .05,
+        page.computeLuminance() + .05,
+      ]..sort();
+      expect(lights.last / lights.first, greaterThanOrEqualTo(3));
+    });
+  }
 }
