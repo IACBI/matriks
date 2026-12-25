@@ -189,6 +189,7 @@ class _TopicsScreenState extends State<TopicsScreen> {
               children: [
                 Semantics(
                   header: true,
+                  headingLevel: 2,
                   child: Text(
                     l10n.selectTopic,
                     style: theme.textTheme.headlineMedium,
