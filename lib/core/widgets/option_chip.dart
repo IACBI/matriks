@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A [ChoiceChip] for one option of a group where exactly one is chosen
 /// (theme, topic category, transformation preset), exposed to screen

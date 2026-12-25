@@ -4,7 +4,7 @@ publish_to: none
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.13.1
+  sdk: ^3.14.0
 
 dependencies:
   flutter:
@@ -15,6 +15,7 @@ dependencies:
   intl: any
   flutter_bloc: ^9.1.2
   flutter_math_fork: ^0.7.2
+  material_ui: ^1.14.0
   matrix_engine:
     path: packages/matrix_engine
   shared_preferences: ^2.5.6

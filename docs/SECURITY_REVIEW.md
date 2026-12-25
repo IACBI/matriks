@@ -28,8 +28,6 @@ No vulnerability in the application itself is known.
 
 - **Shared origin.** `iacbi.github.io` also serves the owner's other projects. Their scripts can read Matriks' stored preferences and write to its offline cache, which is used only when the network or the server fails. No sensitive data is stored. A domain of its own removes this.
 - **No Content Security Policy.** See below.
-- **Kotlin Gradle plugin 2.4.0** has a moderate advisory, GHSA-r937-wjx7-w2jp: unsafe deserialization in the build cache, fixed in 2.4.20. It needs local access to the build machine and does not reach the app. 2.4.0 is the newest version Flutter 3.47.7 supports; it moves with the next Flutter upgrade.
-- **Flutter 3.47.7** predates the certificate fix in 3.47.8 (GHSA-frr6-h895-5pxp). The native apps open no TLS connection of their own.
 - **Runtime font requests.** On the web, a character outside the bundled fonts, typed by the learner, makes Flutter fetch a glyph from `fonts.gstatic.com`. Nothing else is requested from a third party.
 - **Actions used by `flutter-action`.** It refers to `actions/cache` by tag, which the pin on `flutter-action` does not cover.
 
@@ -97,7 +95,7 @@ It is not shipped. The app never turns input into HTML or script, so there is no
 
 ## Results of the last check
 
-- **Dependencies:** no advisory for any locked pub package. The Kotlin plugin advisory above is the only one found.
+- **Dependencies:** no advisory for any locked pub package or for the two Gradle plugins (Android 9.3.1, Kotlin 2.4.20).
 - **Credentials:** no match in 125 commits or the tree for GitHub, AWS, Slack, Google, OpenAI, Anthropic, GitLab and Stripe token formats, JWTs, private-key headers and quoted credential assignments. No key, keystore or `.env` file was ever committed. A pattern scan cannot rule out every format, and binary files were not scanned.
 - **Settings:** as listed above, with no open Dependabot or secret-scanning alert.
 
