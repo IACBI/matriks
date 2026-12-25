@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:matriks/core/theme/app_theme.dart';
@@ -278,5 +279,69 @@ void main() {
     addTearDown(player.close);
     player.scrub();
     expect(player.state.hasCompletedAnimation, isTrue);
+  });
+
+  testWidgets('Space pauses after a prediction answered from the keyboard', (
+    tester,
+  ) async {
+    _size(tester, const Size(1280, 900));
+    await tester.pumpWidget(
+      _app(
+        StepPlayerScreen(
+          solution: _elimination(),
+          topicTitle: 'Gauss',
+          workedExample: true,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    Future<void> press(LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    bool focusIn(Finder finder) => find
+        .ancestor(
+          of: find.byElementPredicate(
+            (e) => e == FocusManager.instance.primaryFocus?.context,
+          ),
+          matching: finder,
+        )
+        .evaluate()
+        .isNotEmpty;
+
+    for (var i = 0; i < 8 && !focusIn(_options); i++) {
+      await press(LogicalKeyboardKey.tab);
+    }
+    expect(focusIn(_options), isTrue);
+    await press(LogicalKeyboardKey.enter);
+    expect(focusIn(find.widgetWithText(TextButton, 'Continue')), isTrue);
+    await press(LogicalKeyboardKey.enter);
+    expect(find.byType(PredictionCard), findsNothing);
+    final player = _player(tester);
+    expect(player.state.isAnimating, isTrue);
+    await press(LogicalKeyboardKey.space);
+    expect(player.state.isAnimating, isFalse);
+  });
+
+  testWidgets('A tapped prediction leaves the shortcuts working', (
+    tester,
+  ) async {
+    _size(tester, const Size(1280, 900));
+    await tester.pumpWidget(
+      _app(
+        StepPlayerScreen(
+          solution: _elimination(),
+          topicTitle: 'Gauss',
+          workedExample: true,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(_option('7'));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(_player(tester).state.currentStepIndex, 1);
   });
 }

@@ -50,7 +50,20 @@ class PredictionCard extends StatefulWidget {
 class _PredictionCardState extends State<PredictionCard> {
   Rational? _answer;
 
+  final _optionsFocus = FocusNode(canRequestFocus: false, skipTraversal: true);
+  final _continueFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _optionsFocus.dispose();
+    _continueFocus.dispose();
+    super.dispose();
+  }
+
   void _choose(Rational value) {
+    // Answered from the keyboard: the options are disabled now, so the focus
+    // moves on to Continue instead of jumping to an earlier control.
+    if (_optionsFocus.hasFocus) _continueFocus.requestFocus();
     setState(() => _answer = value);
     widget.onAnswered?.call();
   }
@@ -123,16 +136,19 @@ class _PredictionCardState extends State<PredictionCard> {
               ),
             ),
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              // A display-style fraction makes its button taller; centred,
-              // the whole numbers beside it do not ride up.
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                for (final value in options)
-                  _option(value, isCorrect: value == correct),
-              ],
+            Focus(
+              focusNode: _optionsFocus,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                // A display-style fraction makes its button taller; centred,
+                // the whole numbers beside it do not ride up.
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  for (final value in options)
+                    _option(value, isCorrect: value == correct),
+                ],
+              ),
             ),
             if (_answer != null) ...[
               const SizedBox(height: 12),
@@ -147,6 +163,7 @@ class _PredictionCardState extends State<PredictionCard> {
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
+                focusNode: _continueFocus,
                 // Flush with the prompt and choices above instead of inset.
                 style: TextButton.styleFrom(padding: EdgeInsets.zero),
                 onPressed: widget.onContinue,

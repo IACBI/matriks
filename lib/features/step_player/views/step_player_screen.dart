@@ -86,6 +86,9 @@ class _StepPlayerView extends StatefulWidget {
 class _StepPlayerViewState extends State<_StepPlayerView>
     with WidgetsBindingObserver {
   final _matrixKey = GlobalKey();
+
+  /// Holds the player shortcuts; they work while it has the primary focus.
+  final _pageFocus = FocusNode(debugLabel: 'step player');
   final Set<int> _predicted = {};
 
   /// The step whose open question has been answered but not yet left.
@@ -133,6 +136,7 @@ class _StepPlayerViewState extends State<_StepPlayerView>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _pageFocus.dispose();
     super.dispose();
   }
 
@@ -383,6 +387,7 @@ class _StepPlayerViewState extends State<_StepPlayerView>
               : null;
 
           return Focus(
+            focusNode: _pageFocus,
             autofocus: true,
             onKeyEvent: (node, event) {
               if (!node.hasPrimaryFocus) return KeyEventResult.ignored;
@@ -504,11 +509,17 @@ class _StepPlayerViewState extends State<_StepPlayerView>
                                     onAnswered: () => setState(
                                       () => _answered = state.currentStepIndex,
                                     ),
-                                    onContinue: () => setState(() {
-                                      _predicted.add(state.currentStepIndex);
-                                      _pendingPrediction = null;
-                                      playerCubit.play();
-                                    }),
+                                    onContinue: () {
+                                      setState(() {
+                                        _predicted.add(state.currentStepIndex);
+                                        _pendingPrediction = null;
+                                        playerCubit.play();
+                                      });
+                                      // The card goes with its focused button,
+                                      // and focus would land on whatever was
+                                      // focused before it.
+                                      _pageFocus.requestFocus();
+                                    },
                                   ),
                                 ],
                                 const SizedBox(height: 12),
