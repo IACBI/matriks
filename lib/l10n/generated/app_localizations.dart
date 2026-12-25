@@ -1792,6 +1792,18 @@ abstract class AppLocalizations {
   /// **'Reset progress'**
   String get resetProgress;
 
+  /// No description provided for @resetProgressConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This clears your finished topics and where you left off. It cannot be undone.'**
+  String get resetProgressConfirm;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
   /// No description provided for @settingsStorageError.
   ///
   /// In en, this message translates to:

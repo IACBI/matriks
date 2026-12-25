@@ -40,6 +40,8 @@
   "resetSettings": "重置设置",
   "moreOptions": "更多选项",
   "resetProgress": "重置学习进度",
+  "resetProgressConfirm": "这会清除已完成的主题记录和上次学习的位置，无法撤销。",
+  "cancel": "取消",
   "settingsStorageError": "无法读取或保存偏好设置。更改在本次会话中仍然有效。",
   "localPreferences": "偏好设置和已完成的课程保存在此设备上，不保存矩阵和测验答案。",
   "resultExact": "精确",

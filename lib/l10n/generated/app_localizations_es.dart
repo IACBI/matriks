@@ -1074,6 +1074,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get resetProgress => 'Restablecer progreso';
 
   @override
+  String get resetProgressConfirm =>
+      'Se borrarán los temas completados y el punto donde lo dejaste. No se puede deshacer.';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
   String get settingsStorageError =>
       'No se pudieron leer o guardar los ajustes. Los cambios siguen disponibles en esta sesión.';
 

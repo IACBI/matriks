@@ -1017,6 +1017,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resetProgress => '重置学习进度';
 
   @override
+  String get resetProgressConfirm => '这会清除已完成的主题记录和上次学习的位置，无法撤销。';
+
+  @override
+  String get cancel => '取消';
+
+  @override
   String get settingsStorageError => '无法读取或保存偏好设置。更改在本次会话中仍然有效。';
 
   @override

@@ -40,6 +40,8 @@
   "resetSettings": "Restablecer ajustes",
   "moreOptions": "Más opciones",
   "resetProgress": "Restablecer progreso",
+  "resetProgressConfirm": "Se borrarán los temas completados y el punto donde lo dejaste. No se puede deshacer.",
+  "cancel": "Cancelar",
   "settingsStorageError": "No se pudieron leer o guardar los ajustes. Los cambios siguen disponibles en esta sesión.",
   "localPreferences": "Los ajustes y las lecciones que terminaste se guardan en este dispositivo. No se guardan matrices ni respuestas del cuestionario.",
   "resultExact": "Exacto",

@@ -1058,6 +1058,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get resetProgress => 'İlerlemeyi sıfırla';
 
   @override
+  String get resetProgressConfirm =>
+      'Tamamladığın konular ve kaldığın yer silinir. Bu işlem geri alınamaz.';
+
+  @override
+  String get cancel => 'Vazgeç';
+
+  @override
   String get settingsStorageError =>
       'Ayarlar okunamadı veya kaydedilemedi. Değişiklikler bu oturumda kullanılabilir.';
 

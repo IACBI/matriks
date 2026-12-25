@@ -458,6 +458,8 @@
   "resetSettings": "Reset settings",
   "moreOptions": "More options",
   "resetProgress": "Reset progress",
+  "resetProgressConfirm": "This clears your finished topics and where you left off. It cannot be undone.",
+  "cancel": "Cancel",
   "settingsStorageError": "Preferences could not be read or saved. Changes remain available for this session.",
   "localPreferences": "Preferences and the lessons you finished stay on this device. Matrices and quiz answers are not saved.",
   "resultExact": "Exact",

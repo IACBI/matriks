@@ -1075,6 +1075,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetProgress => 'Reset progress';
 
   @override
+  String get resetProgressConfirm =>
+      'This clears your finished topics and where you left off. It cannot be undone.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
   String get settingsStorageError =>
       'Preferences could not be read or saved. Changes remain available for this session.';
 

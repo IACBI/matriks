@@ -1056,6 +1056,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resetProgress => 'Сбросить прогресс';
 
   @override
+  String get resetProgressConfirm =>
+      'Отметки о пройденных темах и место остановки будут удалены. Это нельзя отменить.';
+
+  @override
+  String get cancel => 'Отмена';
+
+  @override
   String get settingsStorageError =>
       'Не удалось прочитать или сохранить настройки. Изменения доступны в этом сеансе.';
 

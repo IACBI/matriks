@@ -448,6 +448,8 @@
   "resetSettings": "Ayarları sıfırla",
   "moreOptions": "Diğer seçenekler",
   "resetProgress": "İlerlemeyi sıfırla",
+  "resetProgressConfirm": "Tamamladığın konular ve kaldığın yer silinir. Bu işlem geri alınamaz.",
+  "cancel": "Vazgeç",
   "settingsStorageError": "Ayarlar okunamadı veya kaydedilemedi. Değişiklikler bu oturumda kullanılabilir.",
   "localPreferences": "Ayarlar ve bitirdiğin dersler bu cihazda tutulur. Matrisler ve test cevapları kaydedilmez.",
   "resultExact": "Kesin",
