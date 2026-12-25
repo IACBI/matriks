@@ -27,7 +27,9 @@ class MatrixInputScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => MatrixInputCubit(topic),
-      child: _MatrixInputView(topic: topic),
+      // The editor's notices are about this matrix; its own messenger takes
+      // them away with the page instead of leaving them over the next one.
+      child: ScaffoldMessenger(child: _MatrixInputView(topic: topic)),
     );
   }
 }
@@ -245,6 +247,10 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
             ..showSnackBar(
               SnackBar(
                 content: Text(l10n.presetApplied(isA ? 'A' : 'B')),
+                duration: const Duration(seconds: 10),
+                // An action keeps a snack bar open for good by default; only
+                // a screen reader user needs the unlimited time.
+                persist: MediaQuery.accessibleNavigationOf(context),
                 action: SnackBarAction(
                   label: l10n.undo,
                   onPressed: cubit.undoPreset,
@@ -736,6 +742,8 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
 
   void _solveAndAnimate(BuildContext context) async {
     if (_isSolving) return;
+    final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context);
     final l10n = AppLocalizations.of(context)!;
     // Read now, not from the last build: an edit and Enter can arrive in the
     // same frame, and the stale copy would solve the matrix before that edit.
@@ -815,6 +823,9 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
     }
 
     if (!context.mounted) return;
+    // Left with Back while solving: the page stays mounted through its exit
+    // transition, and a player opened now would have no editor under it.
+    if (route != null && !route.isCurrent) return;
     // A preset's undo notice belongs to the editor; left open it would sit
     // over the player's controls on the next page.
     ScaffoldMessenger.of(context).removeCurrentSnackBar();
@@ -833,12 +844,12 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
     }
 
     final settings = context.read<SettingsCubit>();
-    Navigator.of(context).push(
+    navigator.push(
       MaterialPageRoute(
         builder: (_) => StepPlayerScreen(
           solution: solution,
           topicTitle: topic.title(l10n),
-          onOwnMatrix: () => Navigator.of(context).pop(),
+          onOwnMatrix: navigator.pop,
           onLessonComplete: () => settings.completeTopic(topic.type.name),
         ),
       ),
