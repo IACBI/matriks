@@ -674,12 +674,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get practicePerfectScore =>
-      '¡Excelente! Has respondido correctamente a todas las preguntas.';
-
-  @override
-  String get practiceGoodEffort =>
-      '¡Buen esfuerzo! Inténtalo otra vez para afianzar lo aprendido.';
+  String get practiceResultNote =>
+      'Puedes repetir estas preguntas o probar con otras nuevas.';
 
   @override
   String get practiceReturnTopics => 'Volver a los temas';

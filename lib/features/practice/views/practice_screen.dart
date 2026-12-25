@@ -145,9 +145,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
     final l10n = lookupAppLocalizations(Locale(_language));
     final title = l10n.practiceCompleted;
     final scoreText = l10n.practiceTotalScore(_score, _questions.length * 10);
-    final praiseText = _score == _questions.length * 10
-        ? l10n.practicePerfectScore
-        : l10n.practiceGoodEffort;
     final returnText = l10n.practiceReturnTopics;
     final restartText = l10n.practiceRestart;
 
@@ -172,7 +169,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
           children: [
             Text(scoreText, style: Theme.of(ctx).textTheme.titleLarge),
             const SizedBox(height: 8),
-            Text(praiseText),
+            Text(l10n.practiceResultNote),
           ],
         ),
         actions: [

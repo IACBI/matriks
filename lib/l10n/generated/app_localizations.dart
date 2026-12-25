@@ -1108,17 +1108,11 @@ abstract class AppLocalizations {
   /// **'Total Score: {score} / {total}'**
   String practiceTotalScore(Object score, Object total);
 
-  /// No description provided for @practicePerfectScore.
+  /// No description provided for @practiceResultNote.
   ///
   /// In en, this message translates to:
-  /// **'Great job! You answered all questions correctly for a perfect score!'**
-  String get practicePerfectScore;
-
-  /// No description provided for @practiceGoodEffort.
-  ///
-  /// In en, this message translates to:
-  /// **'Good effort! Try again to master matrix operations even further.'**
-  String get practiceGoodEffort;
+  /// **'You can repeat these questions or try a round of new ones.'**
+  String get practiceResultNote;
 
   /// No description provided for @practiceReturnTopics.
   ///

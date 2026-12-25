@@ -634,10 +634,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get practicePerfectScore => '太棒了！你答对了所有问题。';
-
-  @override
-  String get practiceGoodEffort => '做得不错！再试一次，巩固所学知识。';
+  String get practiceResultNote => '你可以重做这些题目，也可以练习新题目。';
 
   @override
   String get practiceReturnTopics => '返回主题';

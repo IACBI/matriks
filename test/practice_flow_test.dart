@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:matriks/app.dart';
+import 'package:matriks/features/practice/models/quiz_question.dart';
+import 'package:matriks/features/practice/views/practice_screen.dart';
+import 'package:matriks/l10n/generated/app_localizations.dart';
+
+import 'product_accessibility_test.dart' show host;
 
 void main() {
   testWidgets(
@@ -57,4 +63,55 @@ void main() {
       expect(find.text('Row Swap (Permutation) Requirement'), findsOneWidget);
     },
   );
+
+  for (final language in ['en', 'tr', 'zh', 'es', 'ru']) {
+    for (final correct in [false, true]) {
+      testWidgets('The result says the same neutral sentence at '
+          '${correct ? 'full' : 'zero'} score ($language)', (tester) async {
+        await tester.pumpWidget(
+          host(const PracticeScreen(), language: language),
+        );
+        await tester.pumpAndSettle();
+
+        const keys = [
+          LogicalKeyboardKey.keyA,
+          LogicalKeyboardKey.keyB,
+          LogicalKeyboardKey.keyC,
+          LogicalKeyboardKey.keyD,
+        ];
+        final questions = QuizBank.getQuestions(language: language);
+        for (final question in questions) {
+          final answer = correct
+              ? question.correctIndex
+              : (question.correctIndex + 1) % question.optionsLatex.length;
+          await tester.sendKeyEvent(keys[answer]);
+          await tester.pumpAndSettle();
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          await tester.pumpAndSettle();
+        }
+
+        final l10n = lookupAppLocalizations(Locale(language));
+        final total = questions.length * 10;
+        // Every text in the dialog, so added praise would fail here too.
+        expect(
+          tester
+              .widgetList<Text>(
+                find.descendant(
+                  of: find.byType(AlertDialog),
+                  matching: find.byType(Text),
+                ),
+              )
+              .map((text) => text.data),
+          [
+            l10n.practiceCompleted,
+            l10n.practiceTotalScore(correct ? total : 0, total),
+            l10n.practiceResultNote,
+            l10n.practiceReturnTopics,
+            l10n.practiceRestart,
+            l10n.newQuestions,
+          ],
+        );
+      });
+    }
+  }
 }

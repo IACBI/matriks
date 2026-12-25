@@ -656,12 +656,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get practicePerfectScore =>
-      'Harika! Tüm soruları doğru cevaplayarak tam puan aldın!';
-
-  @override
-  String get practiceGoodEffort =>
-      'İyi çalışma! Matris işlemlerinde daha da ustalaşmak için tekrar deneyebilirsin.';
+  String get practiceResultNote =>
+      'Bu soruları tekrar çözebilir veya yeni sorularla devam edebilirsin.';
 
   @override
   String get practiceReturnTopics => 'Konulara Dön';

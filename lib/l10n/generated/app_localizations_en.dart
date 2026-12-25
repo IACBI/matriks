@@ -675,12 +675,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get practicePerfectScore =>
-      'Great job! You answered all questions correctly for a perfect score!';
-
-  @override
-  String get practiceGoodEffort =>
-      'Good effort! Try again to master matrix operations even further.';
+  String get practiceResultNote =>
+      'You can repeat these questions or try a round of new ones.';
 
   @override
   String get practiceReturnTopics => 'Return to Topics';
