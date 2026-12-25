@@ -574,4 +574,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SolutionStatus), findsOneWidget);
   });
+
+  for (final dark in [false, true]) {
+    testWidgets('Menus use the app surface, dark=$dark', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          StepPlayerScreen(solution: _elimination(), topicTitle: 'Gauss'),
+          dark: dark,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      _player(tester).pause();
+      await tester.tap(find.byKey(const ValueKey('player-menu')));
+      await tester.pumpAndSettle();
+      final menu = tester.widget<Material>(
+        find
+            .ancestor(
+              of: find.text('Decimals'),
+              matching: find.byWidgetPredicate(
+                (w) => w is Material && w.type == MaterialType.card,
+              ),
+            )
+            .first,
+      );
+      final surface = dark ? AppTheme.surfaceDark : AppTheme.surfaceLight;
+      expect(menu.color, surface);
+      // The tones other Material components take their surface from.
+      final scheme = AppTheme.studio(dark).colorScheme;
+      final palette = dark
+          ? {
+              AppTheme.surfaceDark,
+              AppTheme.surfaceVariantDark,
+              AppTheme.scaffoldDark,
+            }
+          : {
+              AppTheme.surfaceLight,
+              AppTheme.surfaceVariantLight,
+              AppTheme.scaffoldLight,
+            };
+      for (final tone in [
+        scheme.surfaceContainerLowest,
+        scheme.surfaceContainerLow,
+        scheme.surfaceContainer,
+        scheme.surfaceContainerHigh,
+        scheme.surfaceContainerHighest,
+        scheme.surfaceBright,
+        scheme.surfaceDim,
+      ]) {
+        expect(palette, contains(tone));
+      }
+    });
+  }
 }
