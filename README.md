@@ -67,7 +67,7 @@ flutter build windows --release
 
 Serve `build/web` through any HTTP server. `--no-web-resources-cdn` bundles CanvasKit with the app instead of loading it from Google's CDN, so the offline worker can cache it and the app keeps working offline after one visit. When distributing the Windows build, ship the whole `build/windows/x64/runner/Release` directory — the executable needs its DLLs and `data` folder.
 
-CI builds the web, Android, Windows and Linux apps for every pull request. Web and Windows have been checked by hand and Android on an emulator; iOS and macOS are scaffolds that have not been built. An Android release build is signed with the debug key unless the owner's `android/key.properties` names the upload key, and the Windows executable is unsigned. [PUBLISHING.md](docs/PUBLISHING.md) covers store releases.
+CI builds the web app and all five native apps for every pull request. Web and Windows have been checked by hand and Android on an emulator; the iOS and macOS apps are only compiled, unsigned, and have never been run. An Android release build is signed with the debug key unless the owner's `android/key.properties` names the upload key, and the Windows executable is unsigned. [PUBLISHING.md](docs/PUBLISHING.md) covers store releases.
 
 ### Configuration
 
@@ -159,7 +159,7 @@ flutter build windows --release
 
 `build/web` dizinini herhangi bir HTTP sunucusuyla yayınlayın. `--no-web-resources-cdn` CanvasKit'i Google'ın CDN'inden yüklemek yerine uygulamayla birlikte paketler; böylece offline worker onu önbelleğe alabilir ve uygulama bir ziyaretten sonra çevrimdışı da açılır. Windows derlemesini dağıtırken `build/windows/x64/runner/Release` dizininin tamamını gönderin — çalıştırılabilir dosya kendi DLL'lerine ve `data` klasörüne ihtiyaç duyar.
 
-CI her pull request için web, Android, Windows ve Linux uygulamalarını derler. Web ve Windows elle, Android emülatörde denendi; iOS ve macOS iskelet hâlinde, henüz derlenmedi. Android yayın derlemesi, proje sahibinin `android/key.properties` dosyası upload anahtarını göstermedikçe debug anahtarıyla imzalanır; Windows çalıştırılabilir dosyası imzasızdır. Mağaza yayını için [PUBLISHING.md](docs/PUBLISHING.md) dosyasına bakın.
+CI her pull request için web uygulamasını ve beş yerel uygulamanın hepsini derler. Web ve Windows elle, Android emülatörde denendi; iOS ve macOS yalnızca imzasız olarak derleniyor, hiç çalıştırılmadı. Android yayın derlemesi, proje sahibinin `android/key.properties` dosyası upload anahtarını göstermedikçe debug anahtarıyla imzalanır; Windows çalıştırılabilir dosyası imzasızdır. Mağaza yayını için [PUBLISHING.md](docs/PUBLISHING.md) dosyasına bakın.
 
 ### Yapılandırma
 

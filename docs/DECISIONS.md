@@ -14,6 +14,7 @@ Why the project is the way it is, where the code alone does not say. Dated audit
 - **One clock.** The visible animation advances a lesson, never a separate timer, so a slow device cannot skip a step.
 - **Two row-operation hues.** Amber marks the row used and cyan the row that changes. A choice of accent colours was removed because it collided with them. Roles also carry text, since the hues have nearly equal luminance.
 - **Wide matrices scroll on phones.** A 3×6 [A | I] does not fit at 320–411 px without making its values too small to read.
+- **A 5×5 matrix shows three rows on a 360×640 phone.** Solve and the whole keypad stay on screen instead; before, all five rows showed but typing meant scrolling them away.
 - **Keypad keys are 46 px high,** above the project's 44 px minimum but under Android's 48 dp guideline.
 - **Example matrices instead of the identity.** Topics open on a small worked example, because the identity's steps and eigenvalues teach little.
 - **Turkish suffixes never follow a placeholder.** The suffix depends on how the number is read (1'i, 2'yi, 3'ü), so the sentence puts it on the next noun.
@@ -22,7 +23,8 @@ Why the project is the way it is, where the code alone does not say. Dated audit
 
 ## Web and delivery
 
-- **CanvasKit and all fonts ship with the site** (`--no-web-resources-cdn`, `MatriksSymbols`, `MatriksCJK`). Only characters a learner types outside the subsets are fetched at runtime.
+- **CanvasKit and all fonts ship with the site** (`--no-web-resources-cdn`, Roboto, `MatriksSymbols`, `MatriksCJK`). Only characters a learner types outside the subsets are fetched at runtime.
+- **No style names Roboto.** It is bundled for the web, which has no system font and drew bold text by smearing one regular weight. Naming it would replace the system font on Android and Linux.
 - **Network first, cache on failure.** `web/offline_worker.js` always gives online visitors the latest deployment. A file not fetched on the last online visit can come from an older deployment when offline.
 - **The base path comes from `configure-pages`**, so a rename or a custom domain needs no edit.
 - **The site shares its origin** with the owner's other GitHub Pages projects. Accepted until it has its own domain; see [SECURITY.md](../SECURITY.md).
@@ -33,6 +35,6 @@ Why the project is the way it is, where the code alone does not say. Dated audit
 ## Never verified
 
 - A learner study, a physical phone, or a session with a real screen reader. Accessibility was checked through Flutter's guidelines and the Windows, Android and web accessibility trees.
-- iOS and macOS builds.
+- The iOS and macOS apps running. CI only compiles them, unsigned.
 - GPU frame times on a low-end device. The benchmarks in `tool/` measure test pumps, not frames.
 - Spanish, Russian and Chinese terminology by a native mathematician.

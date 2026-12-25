@@ -50,7 +50,7 @@ Every push to `main` that passes CI is deployed to <https://iacbi.github.io/matr
 
 ## Apple App Store
 
-The iOS app has never been built; it needs a Mac with Xcode.
+CI compiles the iOS app without signing it, and it has never been run. Signing and testing it need a Mac with Xcode.
 
 1. Join the Apple Developer Program and set the team and signing in Xcode.
 2. Test on an iPhone and an iPad, then build with `flutter build ipa --release`.
