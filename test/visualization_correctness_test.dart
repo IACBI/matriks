@@ -43,6 +43,7 @@ Future<void> openTransform(
   WidgetTester tester, {
   bool reduced = false,
   Size size = const Size(1280, 900),
+  Widget screen = const TransformVisualizerScreen(),
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -61,7 +62,7 @@ Future<void> openTransform(
           data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
           child: child!,
         ),
-        home: const TransformVisualizerScreen(),
+        home: screen,
       ),
     ),
   );
@@ -446,4 +447,40 @@ void main() {
       );
     },
   );
+
+  testWidgets('A double eigenvalue draws its line despite rounding', (
+    tester,
+  ) async {
+    // Trace 126.2, determinant 3981.61 and discriminant exactly 0, which
+    // doubles compute as a negative number.
+    for (final (entries, lines) in [
+      (['64.1', '-1', '1', '62.1'], 1),
+      (['1', '1', '0', '1'], 1),
+      (['1', '0', '1', '1'], 1),
+      (['2', '0', '0', '3'], 2),
+      (['2', '1', '1', '2'], 2),
+      (['0', '-1', '1', '0'], 0),
+      (['3', '0', '0', '3'], 0),
+    ]) {
+      final [a, b, c, d] = [for (final e in entries) Rational.parse(e)];
+      await openTransform(
+        tester,
+        reduced: true,
+        screen: TransformVisualizerScreen(
+          key: ValueKey(entries.join()),
+          initial: TransformMatrix.fromRationals(a, b, c, d),
+        ),
+      );
+      final directions = scene(tester).eigenDirections;
+      expect(directions, hasLength(lines), reason: '$entries');
+      for (final v in directions) {
+        // On screen y points down. A·v stays on the line of v.
+        final x = v.dx, y = -v.dy;
+        final ax = a.toDouble() * x + b.toDouble() * y;
+        final ay = c.toDouble() * x + d.toDouble() * y;
+        expect(ax * y - ay * x, closeTo(0, 1e-9), reason: '$entries');
+      }
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
 }
