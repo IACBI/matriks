@@ -193,6 +193,16 @@ jobs:
             --base-href "${{ steps.pages.outputs.base_path }}/" \
             --no-web-resources-cdn
 
+      # Search engines and link previews need absolute URLs, and only the
+      # deployment knows its address, so web/index.html carries none: a fork
+      # or a custom domain gets its own.
+      - name: Add the site address to the page
+        env:
+          SITE: ${{ steps.pages.outputs.base_url }}/
+        run: |
+          sed -i "s|</title>|&\n  <link rel=\"canonical\" href=\"$SITE\">\n  <meta property=\"og:url\" content=\"$SITE\">\n  <meta property=\"og:image\" content=\"${SITE}icons/Icon-512.png\">|" build/web/index.html
+          grep -q 'rel="canonical"' build/web/index.html
+
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: build/web

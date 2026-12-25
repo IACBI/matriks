@@ -1,7 +1,9 @@
 {
   "name": "Matriks · Linear Algebra",
   "short_name": "Matriks",
+  "lang": "en",
   "start_url": ".",
+  "scope": ".",
   "display": "standalone",
   "background_color": "#F5F7FA",
   "theme_color": "#2455B2",
