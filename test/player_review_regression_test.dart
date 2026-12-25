@@ -124,7 +124,7 @@ void main() {
       // The entry being cancelled is a 7 too, so that one cell may show it.
       final before = _visibleTexts(tester);
       expect(before.where((t) => t.contains('7')), ['7']);
-      expect(before, contains(r'R_{2} \leftarrow R_{2} - ? R_{1}'));
+      expect(before, contains(r'R_{2} \leftarrow R_{2} - {?} R_{1}'));
       expect(find.bySemanticsLabel(RegExp(r'R₂ - \? ?R₁')), findsOneWidget);
       expect(find.byKey(const ValueKey('operation-inspector')), findsNothing);
       // The changing cells offer no formula sheet while the question is open.
@@ -208,7 +208,7 @@ void main() {
     expect(find.byIcon(Icons.cancel_rounded), findsNothing);
     expect(
       _visibleTexts(tester),
-      contains(r'R_{2} \leftarrow R_{2} - ? R_{1}'),
+      contains(r'R_{2} \leftarrow R_{2} - {?} R_{1}'),
     );
   });
 

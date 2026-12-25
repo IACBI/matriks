@@ -32,7 +32,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // 3. Verify Practice Screen elements
-      expect(find.text('Self-Test (Practice Mode)'), findsOneWidget);
+      expect(find.text('Self-Test'), findsOneWidget);
       expect(find.text('0 Points'), findsOneWidget);
       expect(find.text('Question 1 / 5'), findsOneWidget);
       expect(

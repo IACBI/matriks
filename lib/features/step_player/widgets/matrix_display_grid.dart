@@ -1403,8 +1403,9 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
           ? ''
           : trans.factor.abs().toLatex();
       // "- ? R" also states the form the question asks for: the multiple of
-      // the source row that is subtracted.
-      final term = widget.concealOperation ? '- ?' : '$sign $factor';
+      // the source row that is subtracted. In braces, or TeX would space the
+      // mark as punctuation and close it up to the minus sign.
+      final term = widget.concealOperation ? '- {?}' : '$sign $factor';
       final operation = MathText(
         'R_{${trans.targetRow + 1}} \\leftarrow R_{${trans.targetRow + 1}} $term R_{${trans.sourceRow + 1}}',
         fontSize: 20,

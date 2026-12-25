@@ -1045,7 +1045,7 @@ abstract class AppLocalizations {
   /// No description provided for @practiceTitle.
   ///
   /// In en, this message translates to:
-  /// **'Self-Test (Practice Mode)'**
+  /// **'Self-Test'**
   String get practiceTitle;
 
   /// No description provided for @practiceScore.

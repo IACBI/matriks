@@ -636,7 +636,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Matrix successfully decomposed into L (lower triangular) and U (upper triangular).';
 
   @override
-  String get practiceTitle => 'Self-Test (Practice Mode)';
+  String get practiceTitle => 'Self-Test';
 
   @override
   String practiceScore(Object score) {

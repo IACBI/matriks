@@ -154,7 +154,7 @@
   "lu_elim_desc": "Multiplier m_{target}{source} = {multiplier} is saved in L at ({target},{source}). Row operation on U: R_{target} ← R_{target} − ({multiplier})R_{source}.",
   "lu_final_title": "LU Factorization Complete",
   "lu_final_desc": "Matrix successfully decomposed into L (lower triangular) and U (upper triangular).",
-  "practiceTitle": "Self-Test (Practice Mode)",
+  "practiceTitle": "Self-Test",
   "practiceScore": "{score} Points",
   "practiceQuestionProgress": "Question {current} / {total}",
   "practiceHint": "Hint",

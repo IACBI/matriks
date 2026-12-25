@@ -617,7 +617,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Matris başarıyla L (alt üçgensel) ve U (üst üçgensel) çarpanlarına ayrıştırıldı.';
 
   @override
-  String get practiceTitle => 'Kendini Sına (Alıştırma Modu)';
+  String get practiceTitle => 'Kendini Sına';
 
   @override
   String practiceScore(Object score) {

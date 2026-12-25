@@ -154,7 +154,7 @@
   "lu_elim_desc": "Çarpan m_{target}{source} = {multiplier} değeri L matrisinin ({target},{source}) hücresine kaydedildi. U matrisindeki işlem: R_{target} ← R_{target} − ({multiplier})R_{source}.",
   "lu_final_title": "LU Ayrışımı Tamamlandı",
   "lu_final_desc": "Matris başarıyla L (alt üçgensel) ve U (üst üçgensel) çarpanlarına ayrıştırıldı.",
-  "practiceTitle": "Kendini Sına (Alıştırma Modu)",
+  "practiceTitle": "Kendini Sına",
   "practiceScore": "{score} Puan",
   "practiceQuestionProgress": "Soru {current} / {total}",
   "practiceHint": "İpucu",
