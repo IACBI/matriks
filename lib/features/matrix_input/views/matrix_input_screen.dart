@@ -17,6 +17,7 @@ import '../../step_player/views/step_player_screen.dart';
 import '../../topics/models/topic_item.dart';
 import '../matrix_input_cubit.dart';
 import '../models/matrix_input_state.dart';
+import '../widgets/editor_cell.dart';
 
 class MatrixInputScreen extends StatelessWidget {
   final TopicItem topic;
@@ -49,6 +50,57 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
   (int, int, int)? _invalidCell;
   TopicItem get topic => widget.topic;
 
+  /// One node per cell of the largest matrix. Only the selected cell is a Tab
+  /// stop, so Tab passes the matrix in one press and arrows move inside it.
+  final _cellNodes = List.generate(
+    5,
+    (r) => List.generate(5, (c) => FocusNode(debugLabel: 'Cell $r, $c')),
+  );
+
+  bool get _matrixHasFocus =>
+      _cellNodes.any((row) => row.any((node) => node.hasPrimaryFocus));
+
+  void _focusSelectedCell() {
+    final state = context.read<MatrixInputCubit>().state;
+    _cellNodes[state.focusedRow][state.focusedCol].requestFocus();
+  }
+
+  void _selectCell(int row, int col) {
+    context.read<MatrixInputCubit>().setFocus(row, col);
+    _focusSelectedCell();
+  }
+
+  /// Focus also arrives from Tab and from screen readers; what is typed
+  /// always goes to the cell that has it.
+  void _onCellFocused(int row, int col) {
+    final cubit = context.read<MatrixInputCubit>();
+    final now = cubit.state;
+    if (now.focusedRow != row || now.focusedCol != col) {
+      cubit.setFocus(row, col);
+    }
+  }
+
+  /// Runs a keypad action. Focus stays on a keypad key that was pressed from
+  /// the keyboard; otherwise it moves to the matrix, so that Enter afterwards
+  /// solves instead of pressing a button used earlier.
+  void _onKeypad(VoidCallback action) {
+    action();
+    final focused = FocusManager.instance.primaryFocus?.context;
+    if (focused?.findAncestorWidgetOfExactType<CustomNumpad>() == null) {
+      _focusSelectedCell();
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final row in _cellNodes) {
+      for (final node in row) {
+        node.dispose();
+      }
+    }
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -66,7 +118,13 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
         screen.height < 500 &&
         screen.width >= 600;
 
-    return BlocBuilder<MatrixInputCubit, MatrixInputState>(
+    return BlocConsumer<MatrixInputCubit, MatrixInputState>(
+      listenWhen: (before, after) =>
+          before.focusedRow != after.focusedRow ||
+          before.focusedCol != after.focusedCol,
+      listener: (context, state) {
+        if (_matrixHasFocus) _focusSelectedCell();
+      },
       builder: (context, state) {
         final cubit = context.read<MatrixInputCubit>();
         final isA = state.activeMatrix == 0;
@@ -85,7 +143,7 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
         }
 
         KeyEventResult handleKeyEvent(KeyEvent event) {
-          if (event is! KeyDownEvent || _isSolving) {
+          if (event is KeyUpEvent || _isSolving) {
             return KeyEventResult.ignored;
           }
           if (HardwareKeyboard.instance.isControlPressed ||
@@ -93,11 +151,22 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
             return KeyEventResult.ignored;
           }
           final key = event.logicalKey;
+          // Held down, only the keys that delete or move repeat.
+          if (event is KeyRepeatEvent &&
+              key != LogicalKeyboardKey.backspace &&
+              key != LogicalKeyboardKey.arrowLeft &&
+              key != LogicalKeyboardKey.arrowRight &&
+              key != LogicalKeyboardKey.arrowUp &&
+              key != LogicalKeyboardKey.arrowDown) {
+            return KeyEventResult.ignored;
+          }
 
           if (key == LogicalKeyboardKey.enter ||
               key == LogicalKeyboardKey.numpadEnter) {
             _solveAndAnimate(context);
-          } else if (key == LogicalKeyboardKey.backspace) {
+            return KeyEventResult.handled;
+          }
+          if (key == LogicalKeyboardKey.backspace) {
             cubit.onBackspace();
           } else if (key == LogicalKeyboardKey.delete) {
             cubit.onClear();
@@ -120,6 +189,9 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
           } else {
             return KeyEventResult.ignored;
           }
+          // A toolbar button may still have focus from before; Enter would
+          // press it again and could replace the value just typed.
+          _focusSelectedCell();
           return KeyEventResult.handled;
         }
 
@@ -253,7 +325,10 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
                 persist: MediaQuery.accessibleNavigationOf(context),
                 action: SnackBarAction(
                   label: l10n.undo,
-                  onPressed: cubit.undoPreset,
+                  onPressed: () {
+                    cubit.undoPreset();
+                    _focusSelectedCell();
+                  },
                 ),
               ),
             );
@@ -294,80 +369,18 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
                                                 (state.activeMatrix, r, c) &&
                                             Rational.tryParse(cellVal) == null;
 
-                                        final cellWidget = Semantics(
+                                        final cellWidget = EditorCell(
+                                          focusNode: _cellNodes[r][c],
                                           label: l10n.inputCell(
                                             isA ? 'A' : 'B',
                                             r + 1,
                                             c + 1,
                                           ),
                                           value: cellVal,
-                                          hint: hasError ? _inputError : null,
-                                          excludeSemantics: true,
-                                          onTap: () => cubit.setFocus(r, c),
                                           selected: isFocused,
-                                          button: true,
-                                          child: InkWell(
-                                            onTap: () => cubit.setFocus(r, c),
-                                            child: AnimatedContainer(
-                                              duration: AppTheme.motion(
-                                                context,
-                                                150,
-                                              ),
-                                              width: 58,
-                                              height: 52,
-                                              margin: const EdgeInsets.all(4),
-                                              decoration: BoxDecoration(
-                                                color: isFocused
-                                                    ? Theme.of(context)
-                                                          .colorScheme
-                                                          .primary
-                                                          .withValues(
-                                                            alpha: isDark
-                                                                ? 0.3
-                                                                : 0.15,
-                                                          )
-                                                    : isDark
-                                                    ? AppTheme
-                                                          .surfaceVariantDark
-                                                    : Colors.white,
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                      AppTheme.radiusSm,
-                                                    ),
-                                                border: Border.all(
-                                                  color: hasError
-                                                      ? theme.colorScheme.error
-                                                      : isFocused
-                                                      ? Theme.of(context)
-                                                            .colorScheme
-                                                            .primary
-                                                      : isDark
-                                                      ? AppTheme.borderDark
-                                                      : AppTheme
-                                                            .borderSubtleLight,
-                                                  width: isFocused ? 2.2 : 1.2,
-                                                ),
-                                              ),
-                                              alignment: Alignment.center,
-                                              child: Padding(
-                                                padding: const EdgeInsets.all(
-                                                  4,
-                                                ),
-                                                child: SingleChildScrollView(
-                                                  scrollDirection:
-                                                      Axis.horizontal,
-                                                  child: Text(
-                                                    cellVal.isEmpty
-                                                        ? '0'
-                                                        : cellVal,
-                                                    style: const TextStyle(
-                                                      fontSize: 16,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
+                                          error: hasError ? _inputError : null,
+                                          onTap: () => _selectCell(r, c),
+                                          onFocused: () => _onCellFocused(r, c),
                                         );
 
                                         if (topic.isAugmentedSystem &&
@@ -472,9 +485,11 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
         }
 
         return Focus(
-          autofocus: true,
+          // Hears the keys nothing inside used; the focus itself belongs to
+          // the cells and the buttons.
+          canRequestFocus: false,
           onKeyEvent: (node, event) {
-            if (!node.hasPrimaryFocus &&
+            if (!_matrixHasFocus &&
                 (event.logicalKey == LogicalKeyboardKey.enter ||
                     event.logicalKey == LogicalKeyboardKey.numpadEnter)) {
               return KeyEventResult.ignored;
@@ -598,12 +613,18 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
                                                 constraints.maxHeight < 420
                                             ? 36.0
                                             : 42.0,
-                                        onKeyPressed: cubit.onKeyPressed,
-                                        onBackspace: cubit.onBackspace,
-                                        onClear: cubit.onClear,
-                                        onNextCell: cubit.onNextCell,
-                                        onNextRow: cubit.onNextRow,
-                                        onPrevCell: cubit.onPrevCell,
+                                        onKeyPressed: (key) => _onKeypad(
+                                          () => cubit.onKeyPressed(key),
+                                        ),
+                                        onBackspace: () =>
+                                            _onKeypad(cubit.onBackspace),
+                                        onClear: () => _onKeypad(cubit.onClear),
+                                        onNextCell: () =>
+                                            _onKeypad(cubit.onNextCell),
+                                        onNextRow: () =>
+                                            _onKeypad(cubit.onNextRow),
+                                        onPrevCell: () =>
+                                            _onKeypad(cubit.onPrevCell),
                                       ),
                                     ],
                                   ),
@@ -662,12 +683,13 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
                       // Compact Custom Numpad
                       CustomNumpad(
                         keyHeight: constraints.maxHeight < 620 ? 38.0 : 46.0,
-                        onKeyPressed: cubit.onKeyPressed,
-                        onBackspace: cubit.onBackspace,
-                        onClear: cubit.onClear,
-                        onNextCell: cubit.onNextCell,
-                        onNextRow: cubit.onNextRow,
-                        onPrevCell: cubit.onPrevCell,
+                        onKeyPressed: (key) =>
+                            _onKeypad(() => cubit.onKeyPressed(key)),
+                        onBackspace: () => _onKeypad(cubit.onBackspace),
+                        onClear: () => _onKeypad(cubit.onClear),
+                        onNextCell: () => _onKeypad(cubit.onNextCell),
+                        onNextRow: () => _onKeypad(cubit.onNextRow),
+                        onPrevCell: () => _onKeypad(cubit.onPrevCell),
                       ),
                     ];
                     return ListView(children: editorChildren);
@@ -767,6 +789,8 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
         }
       }
     }
+    // The Solve button is disabled while solving and would drop its focus.
+    _focusSelectedCell();
     setState(() {
       _isSolving = true;
       _inputError = null;
