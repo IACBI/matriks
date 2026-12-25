@@ -247,6 +247,8 @@ class MatrixInputCubit extends Cubit<MatrixInputState> {
   }
 
   void onKeyPressed(String key) {
+    // The decimal separator of a Turkish, Spanish or Russian keyboard.
+    if (key == ',') key = '.';
     if (key.length != 1 || !'0123456789-./'.contains(key)) return;
     final isA = state.activeMatrix == 0;
     final r = state.focusedRow;
@@ -268,7 +270,8 @@ class MatrixInputCubit extends Cubit<MatrixInputState> {
       // Prevent multiple slashes or decimals
       if (key == '/' && currentVal.contains('/')) return;
       if (key == '.' && currentVal.contains('.')) return;
-      newVal = currentVal + key;
+      // A point typed right after the sign means -0.5; "-." is not a number.
+      newVal = currentVal == '-' && key == '.' ? '-0.' : currentVal + key;
     }
 
     // Bound user-controlled BigInt work without limiting engine precision.
@@ -404,9 +407,14 @@ class MatrixInputCubit extends Cubit<MatrixInputState> {
   }
 
   /// P D P⁻¹ with a random diagonal D and a unimodular integer P, so the
-  /// entries stay integers and the eigenvalues are the diagonal of D.
+  /// entries stay integers and the eigenvalues are the diagonal of D. They
+  /// are not all equal: that gives a multiple of the identity (or zero),
+  /// where every vector is an eigenvector and there is nothing to solve.
   List<List<int>> _integerSpectrum(int n) {
-    final d = List.generate(n, (_) => _random.nextInt(9) - 4);
+    List<int> d;
+    do {
+      d = List.generate(n, (_) => _random.nextInt(9) - 4);
+    } while (d.every((value) => value == d.first));
     var p = _elementary(n, 0, 0, 0);
     var pInv = p;
     for (var step = 0; step < 2; step++) {

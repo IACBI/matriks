@@ -9,27 +9,39 @@ class SettingsCubit extends Cubit<SettingsState> {
   final PreferencesRepository? repository;
   Future<void> _pending = Future.value();
   int _revision = 0;
+  bool _restoring = false;
   SettingsCubit({
     this.repository,
     SettingsState initial = const SettingsState(),
   }) : super(initial);
 
+  /// Reads the saved preferences. Changes made while a slow store answers
+  /// are kept on top of what it holds, and are written only afterwards: the
+  /// defaults they were made on would overwrite the saved progress.
   Future<void> restore() async {
+    final repository = this.repository;
+    if (repository == null) return;
+    final before = state;
     final revision = _revision;
+    SettingsState? saved;
+    var failed = false;
+    _restoring = true;
     try {
-      final saved = await repository?.load();
-      if (!isClosed && revision == _revision && saved != null) emit(saved);
+      saved = await repository.load();
     } catch (_) {
-      if (!isClosed && revision == _revision) {
-        emit(state.copyWith(storageError: true));
-      }
+      failed = true;
     }
+    _restoring = false;
+    if (isClosed) return;
+    if (failed) emit(state.copyWith(storageError: true));
+    if (saved != null) emit(state.changesSince(before, onto: saved));
+    if (revision != _revision) update(state);
   }
 
   void update(SettingsState settings) {
     final revision = ++_revision;
     emit(settings);
-    if (repository == null) return;
+    if (repository == null || _restoring) return;
     // Serialize writes: a slow older write must never overwrite a newer setting.
     _pending = _pending.then((_) async {
       try {

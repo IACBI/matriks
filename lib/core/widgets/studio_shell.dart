@@ -120,16 +120,18 @@ class _StudioShellState extends State<StudioShell> {
       bottomNavigationBar: wide
           ? null
           : FocusTraversalGroup(
-              child: SafeArea(
-                top: false,
-                child: Material(
-                  color: Theme.of(context).colorScheme.surface,
-                  // Separates the bar from white cards scrolling beneath it.
-                  shape: Border(
-                    top: BorderSide(
-                      color: Theme.of(context).colorScheme.outlineVariant,
-                    ),
+              // The surface reaches the edges of the screen; the destinations
+              // keep clear of the gesture bar and a notch.
+              child: Material(
+                color: Theme.of(context).colorScheme.surface,
+                // Separates the bar from white cards scrolling beneath it.
+                shape: Border(
+                  top: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant,
                   ),
+                ),
+                child: SafeArea(
+                  top: false,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

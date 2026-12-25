@@ -23,14 +23,18 @@ env:
   FLUTTER_VERSION: 3.47.7
 
 jobs:
-  # Ubuntu is pinned in every job: ubuntu-latest follows each new release
-  # (26.04 from October 2026), and the Linux build compiles against the
-  # system GTK and clang. Moving to a newer release is a change made here.
+  # Ubuntu and macOS are pinned in every job: the -latest labels follow each
+  # new release (Ubuntu 26.04 from October 2026), and the Linux build compiles
+  # against the system GTK and clang, the Apple ones against the image's Xcode.
+  # Moving to a newer release is a change made here.
   verify:
     name: Analyze and test
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
@@ -82,25 +86,39 @@ jobs:
           dart format $(git ls-files '*.dart' | grep -v '^lib/l10n/generated/')
           git diff --exit-code
 
-  # The verify job builds only the web app. A change to the Android, Windows
-  # or Linux shells (manifests, runners) is otherwise compiled nowhere before
-  # it merges. Pull requests only: main already passed this as a PR.
+  # The verify job builds only the web app. A change to the native shells
+  # (manifests, runners, Xcode projects) is otherwise compiled nowhere before
+  # it merges. The Apple builds are unsigned. Pull requests only: main already
+  # passed this as a PR.
   platforms:
     name: Build ${{ matrix.target }}
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ matrix.minutes }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - target: apk
             os: ubuntu-24.04
+            minutes: 20
           - target: windows
             os: windows-latest
+            minutes: 20
           - target: linux
             os: ubuntu-24.04
+            minutes: 15
+          - target: ios
+            os: macos-26
+            minutes: 30
+            options: --no-codesign
+          - target: macos
+            os: macos-26
+            minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - if: matrix.target == 'apk'
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -122,7 +140,7 @@ jobs:
       - name: Build
         run: |
           flutter pub get --enforce-lockfile
-          flutter build ${{ matrix.target }} --release
+          flutter build ${{ matrix.target }} --release ${{ matrix.options }}
 
   deploy:
     name: Deploy web to GitHub Pages
@@ -131,6 +149,7 @@ jobs:
     # preview artifact but must not replace the live site.
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
 
     permissions:
       contents: read
@@ -147,6 +166,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
@@ -172,6 +193,16 @@ jobs:
           flutter build web --release \
             --base-href "${{ steps.pages.outputs.base_path }}/" \
             --no-web-resources-cdn
+
+      # Search engines and link previews need absolute URLs, and only the
+      # deployment knows its address, so web/index.html carries none: a fork
+      # or a custom domain gets its own.
+      - name: Add the site address to the page
+        env:
+          SITE: ${{ steps.pages.outputs.base_url }}/
+        run: |
+          sed -i "s|</title>|&\n  <link rel=\"canonical\" href=\"$SITE\">\n  <meta property=\"og:url\" content=\"$SITE\">\n  <meta property=\"og:image\" content=\"${SITE}icons/Icon-512.png\">|" build/web/index.html
+          grep -q 'rel="canonical"' build/web/index.html
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

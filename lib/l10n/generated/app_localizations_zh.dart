@@ -67,7 +67,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get topicInverseDesc => '2×2 伴随矩阵法与 [A ∣ I] 高斯－若尔当法。';
 
   @override
-  String get topicRankNullity => '秩与零度';
+  String get topicRankNullity => '秩与零化度';
 
   @override
   String get topicRankNullityDesc => '计算秩与零空间维数，验证它们的和。';
@@ -322,11 +322,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get det_singular_column_title => '零列';
+  String get det_singular_column_title => '此列没有主元';
 
   @override
   String det_singular_column_desc(Object col) {
-    return '第 $col 列全为零，行列式为 0。';
+    return '第 $col 列对角线及其下方的元素全为零，因此没有主元，行列式为 0。';
   }
 
   @override
@@ -449,12 +449,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String rank_nullity_title(Object nullity, Object rank) {
-    return '秩 = $rank，零度 = $nullity';
+    return '秩 = $rank，零化度 = $nullity';
   }
 
   @override
   String rank_nullity_desc(Object cols, num nullity, num rank) {
-    return '有 $rank 个主元列和 $nullity 个自由列。秩 + 零度 = $cols。';
+    return '有 $rank 个主元列和 $nullity 个自由列。秩 + 零化度 = $cols。';
   }
 
   @override
@@ -575,7 +575,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String lu_swap_desc(Object rowA, Object rowB) {
-    return '主元为 0。交换第 $rowA 行与第 $rowB 行，需要置换矩阵 P。';
+    return '主元为 0。交换第 $rowA 行与第 $rowB 行，需要置换矩阵 P。已存入 L 的倍数也随行移动。';
   }
 
   @override
@@ -634,10 +634,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get practicePerfectScore => '太棒了！你答对了所有问题。';
-
-  @override
-  String get practiceGoodEffort => '做得不错！再试一次，巩固所学知识。';
+  String get practiceResultNote => '你可以重做这些题目，也可以练习新题目。';
 
   @override
   String get practiceReturnTopics => '返回主题';
@@ -897,7 +894,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guideDotReason => 'C 的一个元素使用 A 的整行与 B 的整列。对应元素相乘，再求和。';
 
   @override
-  String get guideDetReason => '行列式衡量有向面积或体积的缩放。加上正项，减去负项；行列式为零表示损失了一个维度。';
+  String get guideDetReason => '行列式衡量有向面积或体积的缩放。加上正项，减去负项；行列式为零表示变换会损失维度。';
 
   @override
   String get settings => '设置';
@@ -1020,6 +1017,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resetProgress => '重置学习进度';
 
   @override
+  String get resetProgressConfirm => '这会清除已完成的主题记录和上次学习的位置，无法撤销。';
+
+  @override
+  String get cancel => '取消';
+
+  @override
   String get settingsStorageError => '无法读取或保存偏好设置。更改在本次会话中仍然有效。';
 
   @override
@@ -1027,9 +1030,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get resultExact => '精确';
-
-  @override
-  String get resultApproximate => '近似';
 
   @override
   String get checkTitle => '验证结果';
@@ -1056,19 +1056,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checkSystem => '将 x 代回方程组得到 b。';
 
   @override
-  String get checkRank => '行列式非零的最大方子矩阵的阶数就是秩；其余列数就是零度。';
+  String get checkRank => '行列式非零的最大方子矩阵的阶数就是秩；其余列数就是零化度。';
 
   @override
-  String get checkEigen => 'A 只拉伸 v：Av 等于 λv。';
+  String get checkEigen => 'A 只对 v 作倍乘：Av 等于 λv。';
 
   @override
   String get seeAsTransform => '作为变换查看';
 
   @override
   String get resultComplete => '完整';
-
-  @override
-  String get resultPartial => '部分';
 
   @override
   String get resultUnsupported => '不支持';
@@ -1256,7 +1253,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get genElimFeedbackSign => '符号相反时，元素会变大而不是变为零。';
+  String get genElimFeedbackSign => '符号相反时，元素会变为原来的两倍，而不是变为零。';
 
   @override
   String get genElimFeedbackRatio => '比值颠倒了：应当用元素除以主元，而不是主元除以元素。';
@@ -1314,7 +1311,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get genInverseFeedbackSwap => 'b 和 c 已变号，但 a 和 d 也要交换位置。';
 
   @override
-  String get genInverseFeedbackNegated => '这里所有元素都变了号；只有 b 和 c 需要变号。';
+  String get genInverseFeedbackNegated => '变号的元素不对：应当变号的是 b 和 c，不是 a 和 d。';
 
   @override
   String get newQuestions => '新题目';
@@ -1373,7 +1370,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String row,
     String column,
   ) {
-    return '目标 $entry ÷ 主元 $pivot = $ratio。减去主元行的 $ratio 倍可消去目标元素，同一个 $ratio 写入 L 的 ($row, $column) 位置，因此 L · U 可还原 A。';
+    return '目标 $entry ÷ 主元 $pivot = $ratio。减去主元行的 $ratio 倍可消去目标元素，同一个 $ratio 写入 L 的 ($row, $column) 位置，因此 L · U 可还原 A（若交换过行，则为交换后的 A）。';
   }
 
   @override

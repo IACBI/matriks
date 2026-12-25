@@ -3,10 +3,11 @@
 // Offline support. Every same-origin GET inside this worker's scope goes to
 // the network first, revalidating the HTTP cache, so an online visitor always
 // runs the latest deployment; the response also refreshes this cache. The
-// cache answers only when the network fails. After startup the page posts the
-// URLs it has loaded, so a single online visit is enough to work offline.
-// Responses are marked no-cache: otherwise the browser's in-memory cache may
-// reuse a heuristically fresh script on reload without asking this worker.
+// cache answers only when the network or the server fails (a 5xx status).
+// After startup the page posts the URLs it has loaded, so a single online
+// visit is enough to work offline. Responses are marked no-cache: otherwise
+// the browser's in-memory cache may reuse a heuristically fresh script on
+// reload without asking this worker.
 //
 // Entries are keyed by path, without the query string, so visits with
 // different queries share one entry and the cache holds at most one copy of
@@ -15,18 +16,17 @@
 // Bump CACHE when this file's caching logic changes; content updates need no
 // bump because they are fetched from the network anyway.
 const CACHE_PREFIX = 'matriks-offline-';
-const CACHE = `${CACHE_PREFIX}v2`;
+const CACHE = `${CACHE_PREFIX}v3`;
 
-// Files the browser fetches outside the resource timeline (manifest, icons).
+// Files the browser fetches outside the resource timeline. The 512 px icons are
+// left out: only installing the app needs them, and that happens online.
 const SHELL = [
   './',
   'flutter_bootstrap.js',
   'manifest.json',
   'favicon.png',
   'icons/Icon-192.png',
-  'icons/Icon-512.png',
   'icons/Icon-maskable-192.png',
-  'icons/Icon-maskable-512.png',
 ];
 
 const scope = self.registration.scope;
@@ -93,7 +93,8 @@ self.addEventListener('fetch', (event) => {
       try {
         const { response, stored } = await fetchFresh(request);
         event.waitUntil(stored);
-        return response;
+        if (response.status < 500) return response;
+        return (await fromCache(request).catch(() => undefined)) || response;
       } catch (error) {
         const cached = await fromCache(request).catch(() => undefined);
         if (cached) return cached;

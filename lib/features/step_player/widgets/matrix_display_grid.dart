@@ -126,9 +126,14 @@ class MatrixDisplayGrid extends StatefulWidget {
   /// reason for the step when the caption does not already give it.
   final Widget? note;
 
-  /// Called when the learner opens the drawer; the lesson pauses so the
-  /// drawer does not scroll away under them.
-  final VoidCallback? onDetailsOpened;
+  /// Called when the learner opens the drawer or drags the matrix sideways;
+  /// the lesson pauses so nothing scrolls away under them.
+  final VoidCallback? onPause;
+
+  /// A question about this row operation is open. The scene stays at its
+  /// start, also with reduced motion, and nothing in it (the operation label,
+  /// L, the calculations, the drawer) gives the factor away.
+  final bool concealOperation;
 
   const MatrixDisplayGrid({
     this.sceneFormula,
@@ -153,7 +158,8 @@ class MatrixDisplayGrid extends StatefulWidget {
     this.details,
     this.detailsInitiallyExpanded = false,
     this.note,
-    this.onDetailsOpened,
+    this.onPause,
+    this.concealOperation = false,
   });
 
   @override
@@ -212,15 +218,24 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
   /// column of a Sarrus scene: bracket margin, bracket and a gap.
   static const _sarrusGap = 4.0 + 10 + 8;
 
+  double get _minCellWidth => _showSarrusCopies ? 42 : 52;
+
   double _measureCellWidth() {
     var digits = widget.layoutHint?.minimumDigits ?? 1;
     for (final snapshot in [widget.snapshot, widget.snapshotBefore]) {
       if (snapshot == null) continue;
       digits = math.max(digits, _widestEntry(snapshot, widget.isDecimalView));
     }
-    return (32.0 + digits * _fontSize * .65).clamp(52.0, 400.0) *
+    // Five columns of a Sarrus scene share a phone's width, so its cells keep
+    // only the room their own margin, border and padding take.
+    final frame = _showSarrusCopies ? 24.0 : 32.0;
+    return (frame + digits * _fontSize * .65).clamp(_minCellWidth, 400.0) *
         MediaQuery.textScalerOf(context).scale(1);
   }
+
+  double get _operationProgress => widget.concealOperation
+      ? 0
+      : _timeline.operationProgress(_animController.value);
 
   bool get _running => !widget.staticStep && (widget.isAnimating ?? true);
 
@@ -338,17 +353,22 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     final extras =
         64 * scale +
         (_reserveSwapLane ? 20 : 0) +
-        (widget.snapshot.augmentedColIndex != null ? 10 : 0);
+        (widget.snapshot.augmentedColIndex != null ? 10 : 0) +
+        // The gap before the copies, and slack for a row label wider than the
+        // 64 above allows: every pixel over would make the scene scroll.
+        (_showSarrusCopies ? 16 : 0);
+    // The two copied columns of a Sarrus scene need room like the others.
+    final columns = widget.snapshot.cols + (_showSarrusCopies ? 2 : 0);
     final previousGeometry = (_cellWidth, _cellHeight, _fontSize);
     _fontSize = 22;
     var naturalWidth = _measureCellWidth();
-    if (naturalWidth * widget.snapshot.cols + extras > available) {
+    if (naturalWidth * columns + extras > available) {
       _fontSize = 18;
       naturalWidth = _measureCellWidth();
     }
     final preferredWidth = available.isFinite
-        ? ((available - extras) / widget.snapshot.cols).clamp(
-            52 * scale,
+        ? ((available - extras) / columns).clamp(
+            _minCellWidth * scale,
             96 * scale,
           )
         : 88 * scale;
@@ -371,7 +391,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
       // that does not fit shrinks to 14 px and then scrolls inside its cell,
       // which is better than pushing a whole column off a phone screen.
       final fitting = available.isFinite
-          ? (available - extras) / widget.snapshot.cols
+          ? (available - extras) / columns
           : double.infinity;
       _cellWidth = math.max(_cellWidth, math.min(120 * scale, fitting));
     }
@@ -389,8 +409,10 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     final gridHeight = widget.snapshot.rows * cellHeight;
     final bracketHeight = (widget.snapshot.rows * cellHeight) - 8.0;
     final gridWidth = widget.snapshot.cols * cellWidth;
+    // Whether the finished step is shown at once instead of being played.
     final reduceMotion =
-        widget.staticStep || MediaQuery.disableAnimationsOf(context);
+        !widget.concealOperation &&
+        (widget.staticStep || MediaQuery.disableAnimationsOf(context));
     final sarrusCopies = _showSarrusCopies;
     final trans = widget.transformation;
     final rowLabels = List.generate(
@@ -494,9 +516,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
             child: AnimatedBuilder(
               animation: _animController,
               builder: (context, _) {
-                final progress = reduceMotion
-                    ? 1.0
-                    : _timeline.operationProgress(_animController.value);
+                final progress = reduceMotion ? 1.0 : _operationProgress;
                 // Numeric cells change at column boundaries, not on every frame.
                 final stage = (progress * stageCount).floor();
                 _followActiveColumn(trans, progress, reduceMotion, changing);
@@ -678,10 +698,10 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
               builder: (context, _) {
                 final phase = reduceMotion
                     ? InstructionPhase.result
+                    : widget.concealOperation
+                    ? InstructionPhase.source
                     : _timeline.phase(_animController.value);
-                final progress = _timeline.operationProgress(
-                  _animController.value,
-                );
+                final progress = _operationProgress;
                 final active = termCount <= 0
                     ? -1
                     : (progress * termCount).floor().clamp(0, termCount - 1);
@@ -705,7 +725,8 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
             widget.note!,
           ],
           const SizedBox(height: 8),
-          if (!widget.staticStep || widget.details != null)
+          if (!widget.concealOperation &&
+              (!widget.staticStep || widget.details != null))
             // A Slider keeps an OverlayPortal open whose semantics node hangs
             // off the slider's own. Collapsed (offstage) or clipped to zero at
             // the start of an expand animation, the slider has no node and the
@@ -728,7 +749,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
               ),
               onExpansionChanged: (open) {
                 if (!open || widget.staticStep) return;
-                (widget.onDetailsOpened ?? widget.onScrubStart)?.call();
+                (widget.onPause ?? widget.onScrubStart)?.call();
               },
               children: [
                 ?widget.details,
@@ -774,7 +795,11 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
   Widget _buildMatrixViewport({required Widget child}) {
     return NotificationListener<ScrollStartNotification>(
       onNotification: (notification) {
-        if (notification.dragDetails != null) widget.onScrubStart?.call();
+        // Looking around a wide matrix pauses the lesson; it is not a scrub,
+        // which would take back a finished step's completion.
+        if (notification.dragDetails != null) {
+          (widget.onPause ?? widget.onScrubStart)?.call();
+        }
         return false;
       },
       child: Scrollbar(
@@ -1158,8 +1183,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     double progress,
     List<int> changing,
   ) {
-    String factor(Rational value) =>
-        value.isNegative ? '(${value.toLatex()})' : value.toLatex();
+    const factor = formulaOperandLatex;
     final before = widget.snapshotBefore;
     final activeColumn =
         changing[(progress * changing.length).floor().clamp(
@@ -1284,6 +1308,10 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                       child: MathText(
                         pending(r, c)
                             ? r'\cdot'
+                            : widget.concealOperation &&
+                                  r == trans.lowerRow &&
+                                  c == trans.lowerCol
+                            ? '?'
                             : widget.isDecimalView
                             ? decimalLatex(lower.get(r, c))
                             : lower.get(r, c).toLatex(),
@@ -1374,8 +1402,12 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
       final factor = trans.factor.abs() == Rational.one
           ? ''
           : trans.factor.abs().toLatex();
+      // "- ? R" also states the form the question asks for: the multiple of
+      // the source row that is subtracted. In braces, or TeX would space the
+      // mark as punctuation and close it up to the minus sign.
+      final term = widget.concealOperation ? '- {?}' : '$sign $factor';
       final operation = MathText(
-        'R_{${trans.targetRow + 1}} \\leftarrow R_{${trans.targetRow + 1}} $sign $factor R_{${trans.sourceRow + 1}}',
+        'R_{${trans.targetRow + 1}} \\leftarrow R_{${trans.targetRow + 1}} $term R_{${trans.sourceRow + 1}}',
         fontSize: 20,
       );
       if (trans is! LUEliminationTransformation) return operation;
@@ -1402,7 +1434,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     }
     if (trans is RowScaleTransformation) {
       return MathText(
-        'R_{${trans.row + 1}} \\leftarrow (${trans.scalar.toLatex()}) R_{${trans.row + 1}}',
+        'R_{${trans.row + 1}} \\leftarrow ${formulaOperandLatex(trans.scalar)} R_{${trans.row + 1}}',
         fontSize: 20,
       );
     }

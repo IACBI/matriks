@@ -37,8 +37,8 @@ class MatrixArithmeticSolver {
         currentResultMatrix = Matrix(resultData);
         final afterSnap = MatrixSnapshot.fromMatrix(currentResultMatrix);
 
-        final formula =
-            '${operandLatex(valA)} + ${operandLatex(valB)} = ${sum.toLatex()}';
+        String formula(String Function(Rational) operand) =>
+            '${operand(valA)} + ${operand(valB)} = ${sum.toLatex()}';
 
         steps.add(
           MatrixStep(
@@ -46,7 +46,11 @@ class MatrixArithmeticSolver {
             titleKey: 'arithmetic_add_cell_title',
             titleParams: {'row': r + 1, 'col': c + 1},
             explanationKey: 'arithmetic_add_cell_desc',
-            explanationParams: {'row': r + 1, 'col': c + 1, 'formula': formula},
+            explanationParams: {
+              'row': r + 1,
+              'col': c + 1,
+              'formula': formula(operandLatex),
+            },
             matrixBefore: beforeSnap,
             matrixAfter: afterSnap,
             transformation: MatrixElementAdditionTransformation(
@@ -63,7 +67,7 @@ class MatrixArithmeticSolver {
               SubCalculation(
                 targetRow: r,
                 targetCol: c,
-                formulaLatex: formula,
+                formulaLatex: formula(formulaOperandLatex),
                 result: sum,
               ),
             ],
@@ -111,7 +115,6 @@ class MatrixArithmeticSolver {
     for (int r = 0; r < outRows; r++) {
       for (int c = 0; c < outCols; c++) {
         var cellSum = Rational.zero;
-        final terms = <String>[];
         final rowElements = <Rational>[];
         final colElements = <Rational>[];
 
@@ -122,7 +125,6 @@ class MatrixArithmeticSolver {
           cellSum = cellSum + prod;
           rowElements.add(elA);
           colElements.add(elB);
-          terms.add('(${operandLatex(elA)} \\cdot ${operandLatex(elB)})');
         }
 
         final beforeSnap = MatrixSnapshot.fromMatrix(currentResult);
@@ -130,7 +132,17 @@ class MatrixArithmeticSolver {
         currentResult = Matrix(resultData);
         final afterSnap = MatrixSnapshot.fromMatrix(currentResult);
 
-        final formula = '${terms.join(' + ')} = ${cellSum.toLatex()}';
+        String formula(
+          String Function(Rational) operand,
+          String Function(String) bracket,
+        ) {
+          final terms = [
+            for (var k = 0; k < dotLength; k++)
+              '${operand(rowElements[k])} \\cdot ${operand(colElements[k])}',
+          ];
+          return '${terms.map(bracket).join(' + ')}'
+              ' = ${cellSum.toLatex()}';
+        }
 
         steps.add(
           MatrixStep(
@@ -138,7 +150,11 @@ class MatrixArithmeticSolver {
             titleKey: 'arithmetic_mult_cell_title',
             titleParams: {'row': r + 1, 'col': c + 1},
             explanationKey: 'arithmetic_mult_cell_desc',
-            explanationParams: {'row': r + 1, 'col': c + 1, 'formula': formula},
+            explanationParams: {
+              'row': r + 1,
+              'col': c + 1,
+              'formula': formula(operandLatex, (term) => '($term)'),
+            },
             matrixBefore: beforeSnap,
             matrixAfter: afterSnap,
             transformation: MatrixElementMultiplicationTransformation(
@@ -156,7 +172,7 @@ class MatrixArithmeticSolver {
               SubCalculation(
                 targetRow: r,
                 targetCol: c,
-                formulaLatex: formula,
+                formulaLatex: formula(formulaOperandLatex, bracketLatex),
                 result: cellSum,
               ),
             ],

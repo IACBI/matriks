@@ -333,11 +333,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get det_singular_column_title => 'Columna nula';
+  String get det_singular_column_title => 'Sin pivote en esta columna';
 
   @override
   String det_singular_column_desc(Object col) {
-    return 'La columna $col es nula. El determinante es 0.';
+    return 'En la columna $col no hay ningún elemento no nulo en la diagonal ni debajo de ella; por eso no hay pivote y el determinante es 0.';
   }
 
   @override
@@ -614,7 +614,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String lu_swap_desc(Object rowA, Object rowB) {
-    return 'El pivote era 0. Intercambiamos las filas $rowA y $rowB; se necesita la matriz de permutación P.';
+    return 'El pivote era 0. Intercambiamos las filas $rowA y $rowB; se necesita la matriz de permutación P. Los multiplicadores ya guardados en L se mueven con sus filas.';
   }
 
   @override
@@ -674,12 +674,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get practicePerfectScore =>
-      '¡Excelente! Has respondido correctamente a todas las preguntas.';
-
-  @override
-  String get practiceGoodEffort =>
-      '¡Buen esfuerzo! Inténtalo otra vez para afianzar lo aprendido.';
+  String get practiceResultNote =>
+      'Puedes repetir estas preguntas o probar con otras nuevas.';
 
   @override
   String get practiceReturnTopics => 'Volver a los temas';
@@ -950,7 +946,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get guideDetReason =>
-      'El determinante mide el cambio de área o volumen con signo. Suma los productos + y resta los −; si es cero, se pierde una dimensión.';
+      'El determinante mide el cambio de área o volumen con signo. Suma los productos + y resta los −; si es cero, se pierde al menos una dimensión.';
 
   @override
   String get settings => 'Ajustes';
@@ -1078,6 +1074,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get resetProgress => 'Restablecer progreso';
 
   @override
+  String get resetProgressConfirm =>
+      'Se borrarán los temas completados y el punto donde lo dejaste. No se puede deshacer.';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
   String get settingsStorageError =>
       'No se pudieron leer o guardar los ajustes. Los cambios siguen disponibles en esta sesión.';
 
@@ -1087,9 +1090,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get resultExact => 'Exacto';
-
-  @override
-  String get resultApproximate => 'Aproximado';
 
   @override
   String get checkTitle => 'Comprueba el resultado';
@@ -1124,16 +1124,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'La mayor submatriz cuadrada con determinante no nulo da el rango; las columnas restantes dan la nulidad.';
 
   @override
-  String get checkEigen => 'A solo estira v: Av es igual a λv.';
+  String get checkEigen => 'A solo escala v: Av es igual a λv.';
 
   @override
   String get seeAsTransform => 'Verlo como transformación';
 
   @override
   String get resultComplete => 'Completo';
-
-  @override
-  String get resultPartial => 'Parcial';
 
   @override
   String get resultUnsupported => 'No compatible';
@@ -1337,35 +1334,35 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get genElimPrompt =>
-      '¿Qué operación de fila anula la primera entrada de la fila 2?';
+      '¿Qué operación de fila anula el primer elemento de la fila 2?';
 
   @override
   String get genElimHint =>
-      'Divide la entrada que quieres anular entre el pivote que tiene encima.';
+      'Divide el elemento que quieres anular entre el pivote que tiene encima.';
 
   @override
   String genElimExplanation(String entry, String pivot, String factor) {
-    return 'El multiplicador es la entrada dividida entre el pivote: $entry ÷ $pivot = $factor. Restar $factor veces la fila 1 deja la entrada en 0.';
+    return 'El multiplicador es el elemento dividido entre el pivote: $entry ÷ $pivot = $factor. Restar $factor veces la fila 1 deja el elemento en 0.';
   }
 
   @override
   String get genElimFeedbackSign =>
-      'Con el signo contrario la entrada crece en lugar de anularse.';
+      'Con el signo contrario el elemento se duplica en lugar de anularse.';
 
   @override
   String get genElimFeedbackRatio =>
-      'La razón está invertida: divide la entrada entre el pivote, no el pivote entre la entrada.';
+      'La razón está invertida: divide el elemento entre el pivote, no el pivote entre el elemento.';
 
   @override
   String get genElimFeedbackRow =>
       'Eso cambia la fila 1, la del pivote. La fila que debe cambiar es la 2.';
 
   @override
-  String get genProductTitle => 'Una entrada de un producto';
+  String get genProductTitle => 'Un elemento de un producto';
 
   @override
   String get genProductPrompt =>
-      '¿Cuál es la entrada de la fila 1, columna 2 de A·A?';
+      '¿Cuál es el elemento de la fila 1, columna 2 de A·A?';
 
   @override
   String get genProductHint =>
@@ -1379,12 +1376,12 @@ class AppLocalizationsEs extends AppLocalizations {
     String c2,
     String value,
   ) {
-    return 'La fila 1 es ($r1, $r2) y la columna 2 es ($c1, $c2), así que la entrada es $r1·$c1 + $r2·$c2 = $value.';
+    return 'La fila 1 es ($r1, $r2) y la columna 2 es ($c1, $c2), así que el elemento es $r1·$c1 + $r2·$c2 = $value.';
   }
 
   @override
   String get genProductFeedbackSquare =>
-      'Elevar la entrada al cuadrado no es multiplicar matrices; se usa una fila y una columna completas.';
+      'Elevar el elemento al cuadrado no es multiplicar matrices; se usa una fila y una columna completas.';
 
   @override
   String get genProductFeedbackRows =>
@@ -1402,7 +1399,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get genInverseHint =>
-      'Intercambia las entradas de la diagonal principal, cambia el signo de las otras dos y divide entre det(A).';
+      'Intercambia los elementos de la diagonal principal, cambia el signo de los otros dos y divide entre det(A).';
 
   @override
   String genInverseExplanation(String det) {
@@ -1419,7 +1416,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get genInverseFeedbackNegated =>
-      'Aquí cambian de signo todas las entradas; solo cambian b y c.';
+      'Cambiaron de signo los elementos equivocados: deben cambiar b y c, no a y d.';
 
   @override
   String get newQuestions => 'Nuevas preguntas';
@@ -1437,7 +1434,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get multiplyRowsLocked =>
-      'B tiene tantas filas como columnas tiene A, así A × B está definido.';
+      'B tiene tantas filas como columnas tiene A, así que A × B está definido.';
 
   @override
   String get lessonComplete => 'Lección completada';
@@ -1483,12 +1480,12 @@ class AppLocalizationsEs extends AppLocalizations {
     String row,
     String column,
   ) {
-    return 'Objetivo $entry ÷ pivote $pivot = $ratio. Restar $ratio veces la fila pivote anula el objetivo, y el mismo $ratio se escribe en L en ($row, $column), de modo que L · U reconstruye A.';
+    return 'Objetivo $entry ÷ pivote $pivot = $ratio. Restar $ratio veces la fila pivote anula el objetivo, y el mismo $ratio se escribe en L en ($row, $column), de modo que L · U reconstruye A con los intercambios de filas ya aplicados.';
   }
 
   @override
   String get guideAdjSource =>
-      'En [[a, b], [c, d]], observa la diagonal a, d y las otras dos entradas b, c.';
+      'En [[a, b], [c, d]], observa la diagonal a, d y los otros dos elementos b, c.';
 
   @override
   String get guideAdjApply =>
@@ -1504,11 +1501,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String guideScaleAllSource(String factor) {
-    return 'Cada entrada de adj(A) se multiplica por el mismo número, 1/det(A) = $factor.';
+    return 'Cada elemento de adj(A) se multiplica por el mismo número, 1/det(A) = $factor.';
   }
 
   @override
-  String get guideScaleAllApply => 'Multiplica las entradas una por una.';
+  String get guideScaleAllApply => 'Multiplica los elementos uno por uno.';
 
   @override
   String get guideScaleAllResult =>
@@ -1520,7 +1517,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get guideDiagApply =>
-      'Multiplica las entradas diagonales una a una. El primer factor lleva un −1 por cada intercambio de filas.';
+      'Multiplica los elementos diagonales uno a uno. El primer factor lleva un −1 por cada intercambio de filas.';
 
   @override
   String get guideDiagResult =>

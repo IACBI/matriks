@@ -88,6 +88,36 @@ class SettingsState {
         : Set.unmodifiable(completedTopics),
   );
 
+  /// [onto] with every setting that differs between [before] and this state
+  /// taken from this state. Finished topics of both are kept.
+  SettingsState changesSince(
+    SettingsState before, {
+    required SettingsState onto,
+  }) {
+    T pick<T>(T Function(SettingsState) read) =>
+        read(this) == read(before) ? read(onto) : read(this);
+    return SettingsState(
+      themeMode: pick((s) => s.themeMode),
+      locale: pick((s) => s.locale),
+      isDecimalView: pick((s) => s.isDecimalView),
+      defaultPlaybackSpeed: pick((s) => s.defaultPlaybackSpeed),
+      solutionMode: pick((s) => s.solutionMode),
+      explanationLevel: pick((s) => s.explanationLevel),
+      reduceMotion: pick((s) => s.reduceMotion),
+      predictions: pick((s) => s.predictions),
+      compact: pick((s) => s.compact),
+      shortcutOverrides: mapEquals(shortcuts, before.shortcuts)
+          ? onto.shortcutOverrides
+          : shortcutOverrides,
+      storageError: onto.storageError,
+      lastTopic: pick((s) => s.lastTopic),
+      completedTopics: Set.unmodifiable({
+        ...onto.completedTopics,
+        ...completedTopics,
+      }),
+    );
+  }
+
   // Value equality lets the cubit skip emitting an unchanged state, which
   // rebuilt the whole MaterialApp (and both themes) after every save.
   @override

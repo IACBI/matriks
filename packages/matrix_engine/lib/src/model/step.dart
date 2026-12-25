@@ -3,11 +3,11 @@ import 'matrix.dart';
 
 /// Semantic roles for highlighting elements in the UI
 enum HighlightType {
-  pivot, // The active pivot element (accent gold/amber)
-  target, // The row/column/cell being modified (bright cyan/blue)
-  source, // The row/column/cell used to calculate the transformation (purple/indigo)
-  zeroed, // An element that has successfully become zero (emerald green)
-  inactive, // Dimmed out element (grayed out)
+  pivot, // The active pivot element
+  target, // The row/column/cell being modified
+  source, // The row/column/cell used to calculate the transformation
+  zeroed, // An element that has just become zero
+  inactive, // Dimmed out element
   selected, // General selection focus
 }
 
@@ -305,11 +305,11 @@ class MatrixStep {
   });
 }
 
-/// The complete structured output of an algorithm execution
 enum ResultAccuracy { exact, approximate }
 
 enum ResultCompleteness { complete, partial, unsupported }
 
+/// The complete structured output of an algorithm execution
 class StepSolution {
   final ResultAccuracy accuracy;
   final ResultCompleteness completeness;

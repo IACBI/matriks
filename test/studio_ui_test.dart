@@ -265,4 +265,50 @@ void main() {
       'ru',
     );
   });
+
+  testWidgets('Reset progress asks first', (tester) async {
+    final cubit = SettingsCubit(
+      initial: const SettingsState(
+        lastTopic: 'eigen',
+        completedTopics: {'gauss'},
+      ),
+    );
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: cubit,
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SettingsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Reset progress'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reset progress'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(cubit.state.completedTopics, {'gauss'});
+    expect(cubit.state.lastTopic, 'eigen');
+
+    await tester.tap(find.text('Reset progress'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(FilledButton, 'Reset progress'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(cubit.state.completedTopics, isEmpty);
+    expect(cubit.state.lastTopic, isNull);
+  });
 }

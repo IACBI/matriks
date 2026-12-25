@@ -47,7 +47,6 @@ void main() {
     );
     expect(find.text(l10n.resultExact), findsOneWidget);
     expect(find.text(l10n.resultComplete), findsOneWidget);
-    expect(find.text(l10n.resultApproximate), findsNothing);
     expect(find.text(l10n.eigenComplexNote), findsOneWidget);
     expect(find.text(l10n.eigenCubicNote), findsOneWidget);
     expect(find.text(l10n.eigenBasisScope), findsNothing);

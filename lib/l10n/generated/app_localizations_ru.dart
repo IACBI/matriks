@@ -330,11 +330,12 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get det_singular_column_title => 'Нулевой столбец';
+  String get det_singular_column_title =>
+      'В этом столбце нет ведущего элемента';
 
   @override
   String det_singular_column_desc(Object col) {
-    return 'Столбец $col нулевой. Определитель равен 0.';
+    return 'В столбце $col на диагонали и ниже неё нет ненулевых элементов, поэтому ведущего элемента нет и определитель равен 0.';
   }
 
   @override
@@ -402,7 +403,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String arithmetic_add_cell_title(Object col, Object row) {
-    return 'Сложить элемент ($row, $col)';
+    return 'Сложить элементы ($row, $col)';
   }
 
   @override
@@ -599,7 +600,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String lu_swap_desc(Object rowA, Object rowB) {
-    return 'Ведущий элемент равен 0. Меняем строки $rowA и $rowB; нужна матрица перестановки P.';
+    return 'Ведущий элемент равен 0. Меняем строки $rowA и $rowB; нужна матрица перестановки P. Множители, уже записанные в L, переставляются вместе со своими строками.';
   }
 
   @override
@@ -659,12 +660,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get practicePerfectScore =>
-      'Отлично! Вы верно ответили на все вопросы.';
-
-  @override
-  String get practiceGoodEffort =>
-      'Хорошая работа! Попробуйте снова, чтобы закрепить знания.';
+  String get practiceResultNote =>
+      'Вы можете ответить на эти вопросы ещё раз или перейти к новым.';
 
   @override
   String get practiceReturnTopics => 'Вернуться к темам';
@@ -727,7 +724,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get stepAlreadyReducedDesc =>
-      'Строковые операции не нужны. Показанная матрица — результат.';
+      'Преобразования строк не нужны. Показанная матрица — результат.';
 
   @override
   String get keyPreviousCell => 'Предыдущий элемент';
@@ -905,7 +902,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String guideEliminateReason(String entry, String pivot, String ratio) {
-    return 'Целевой элемент $entry ÷ ведущий $pivot = $ratio. Вычтите этот кратный исходной строки, чтобы получить ноль.';
+    return 'Целевой элемент $entry ÷ ведущий $pivot = $ratio. Вычтите исходную строку, умноженную на это число, чтобы получить ноль.';
   }
 
   @override
@@ -932,7 +929,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get guideDetReason =>
-      'Определитель задаёт изменение ориентированной площади или объёма. Сложите произведения + и вычтите −; ноль означает потерю размерности.';
+      'Определитель задаёт изменение ориентированной площади или объёма. Сложите произведения + и вычтите −; ноль означает потерю хотя бы одного измерения.';
 
   @override
   String get settings => 'Настройки';
@@ -1060,6 +1057,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resetProgress => 'Сбросить прогресс';
 
   @override
+  String get resetProgressConfirm =>
+      'Отметки о пройденных темах и место остановки будут удалены. Это нельзя отменить.';
+
+  @override
+  String get cancel => 'Отмена';
+
+  @override
   String get settingsStorageError =>
       'Не удалось прочитать или сохранить настройки. Изменения доступны в этом сеансе.';
 
@@ -1069,9 +1073,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get resultExact => 'Точно';
-
-  @override
-  String get resultApproximate => 'Приближённо';
 
   @override
   String get checkTitle => 'Проверка результата';
@@ -1106,16 +1107,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Наибольшая квадратная подматрица с ненулевым определителем даёт ранг; оставшиеся столбцы дают дефект.';
 
   @override
-  String get checkEigen => 'A лишь растягивает v: Av равно λv.';
+  String get checkEigen => 'A лишь умножает v на число: Av равно λv.';
 
   @override
   String get seeAsTransform => 'Показать как преобразование';
 
   @override
   String get resultComplete => 'Полностью';
-
-  @override
-  String get resultPartial => 'Частично';
 
   @override
   String get resultUnsupported => 'Не поддерживается';
@@ -1153,7 +1151,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Целевой элемент 2, ведущий 1: вычитаем удвоенную первую строку и получаем 2 − 2×1 = 0.';
 
   @override
-  String get quizQ1Hint => 'Вычтите кратную ведущей строки.';
+  String get quizQ1Hint =>
+      'Вычтите ведущую строку, умноженную на подходящее число.';
 
   @override
   String get quizQ1Feedback0 => 'Вычитание удвоенной строки 1 даёт 2 − 2 = 0.';
@@ -1331,7 +1330,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get genElimFeedbackSign =>
-      'С противоположным знаком элемент растёт, а не обнуляется.';
+      'С противоположным знаком элемент удваивается, а не обнуляется.';
 
   @override
   String get genElimFeedbackRatio =>
@@ -1400,7 +1399,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get genInverseFeedbackNegated =>
-      'Здесь знак сменили все элементы; меняют знак только b и c.';
+      'Знак сменили не те элементы: менять знак должны b и c, а не a и d.';
 
   @override
   String get newQuestions => 'Новые вопросы';
@@ -1454,7 +1453,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get transformLegendEigen =>
-      'Пунктир: направления вещественных собственных векторов, остающиеся на своей прямой.';
+      'Пунктир: направления действительных собственных векторов, остающиеся на своей прямой.';
 
   @override
   String guideLuReason(
@@ -1464,7 +1463,7 @@ class AppLocalizationsRu extends AppLocalizations {
     String row,
     String column,
   ) {
-    return 'Цель $entry ÷ опорный $pivot = $ratio. Вычитание $ratio опорных строк обнуляет цель, а то же $ratio записывается в L на место ($row, $column), поэтому L · U снова даёт A.';
+    return 'Целевой элемент $entry ÷ ведущий $pivot = $ratio. Если вычесть ведущую строку, умноженную на $ratio, целевой элемент обнулится. То же число $ratio записывается в L на место ($row, $column), поэтому L · U снова даёт A с учётом перестановок строк.';
   }
 
   @override

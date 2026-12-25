@@ -89,11 +89,11 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.matrixeducator" "\0"
+            VALUE "CompanyName", "A.C.B" "\0"
             VALUE "FileDescription", "Matriks" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "matriks" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.matrixeducator. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright 2026 A.C.B. Licensed under the Apache License 2.0." "\0"
             VALUE "OriginalFilename", "matriks.exe" "\0"
             VALUE "ProductName", "Matriks" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

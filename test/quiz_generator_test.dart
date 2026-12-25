@@ -67,4 +67,70 @@ void main() {
       }
     }
   });
+
+  test('Every wrong option is the mistake its feedback names', () {
+    final l = lookupAppLocalizations(const Locale('en'));
+    final seen = <String>{};
+    for (var seed = 0; seed < 200; seed++) {
+      for (final q in QuizGenerator.generate(seed, l)) {
+        final m = q.matrix;
+        final a = m.get(0, 0), b = m.get(0, 1);
+        final c = m.get(1, 0), d = m.get(1, 1);
+        final det = a * d - b * c;
+        String over(Rational p, Rational q, Rational r, Rational s) =>
+            '\\frac{1}{$det} \\begin{pmatrix} $p & $q \\\\ $r & $s \\end{pmatrix}';
+        String op(String target, Rational factor, String source) {
+          final size = factor.abs();
+          final text = size.isInteger
+              ? '$size'
+              : '\\frac{${size.num}}{${size.den}}';
+          return '$target \\leftarrow $target '
+              '${factor.isNegative ? '+' : '-'} $text$source';
+        }
+
+        final mistakes = switch (q.id.split('-').last) {
+          'det' => {
+            l.genDetFeedbackSign: '${a * d + b * c}',
+            l.genDetFeedbackRows: '${a * b - c * d}',
+            l.genDetFeedbackOrder: '${b * c - a * d}',
+          },
+          'product' => {
+            l.genProductFeedbackSquare: '${b * b}',
+            l.genProductFeedbackRows: '${a * c + b * d}',
+            l.genProductFeedbackColumns: '${a * b + c * d}',
+          },
+          'multiplier' => {
+            l.genElimFeedbackSign: op('R_2', -(c / a), 'R_1'),
+            l.genElimFeedbackRatio: op('R_2', a / c, 'R_1'),
+            l.genElimFeedbackRow: op('R_1', c / a, 'R_2'),
+          },
+          'inverse' => {
+            l.genInverseFeedbackSigns: over(d, b, c, a),
+            l.genInverseFeedbackSwap: over(a, -b, -c, d),
+            l.genInverseFeedbackNegated: over(-d, b, c, -a),
+          },
+          final kind => fail('unknown question $kind'),
+        };
+        for (var i = 0; i < q.optionsLatex.length; i++) {
+          if (i == q.correctIndex) continue;
+          final feedback = q.optionFeedback[i];
+          seen.add(feedback);
+          expect(
+            q.optionsLatex[i],
+            mistakes[feedback],
+            reason: '$seed $feedback',
+          );
+        }
+      }
+    }
+    expect(seen, hasLength(12));
+  });
+
+  test('The negated inverse is explained by the right entries', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final text = lookupAppLocalizations(locale).genInverseFeedbackNegated;
+      expect(text, matches(RegExp(r'\bb\b.*\bc\b')), reason: '$locale');
+      expect(text, matches(RegExp(r'\ba\b.*\bd\b')), reason: '$locale');
+    }
+  });
 }

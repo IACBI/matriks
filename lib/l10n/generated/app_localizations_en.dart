@@ -63,14 +63,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get topicDeterminantDesc =>
-      '2x2 cross-multiplication, 3x3 Sarrus rule, and row triangularization.';
+      '2×2 cross-multiplication, 3×3 Sarrus rule, and row triangularization.';
 
   @override
   String get topicInverse => 'Matrix Inverse (A⁻¹)';
 
   @override
   String get topicInverseDesc =>
-      '2x2 adjoint formula and [A | I] Gauss-Jordan inversion.';
+      '2×2 adjoint formula and [A | I] Gauss-Jordan inversion.';
 
   @override
   String get topicRankNullity => 'Rank & Nullity';
@@ -91,7 +91,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get topicTransform2dDesc =>
-      'Visualize unit square warping, basis vectors (î, ĵ), and determinant area in real-time.';
+      'See how a matrix moves the unit square, the basis vectors (î, ĵ) and the signed area.';
 
   @override
   String get topicAdd => 'Matrix Addition';
@@ -202,7 +202,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legendTarget => 'Target';
 
   @override
-  String get legendZeroResult => '0-Result';
+  String get legendZeroResult => 'Zeroed';
 
   @override
   String cellCalculationTitle(Object col, Object row) {
@@ -273,15 +273,15 @@ class AppLocalizationsEn extends AppLocalizations {
     Object source,
     Object target,
   ) {
-    return 'Eliminated element in column $col of Row $target: R_$target ← R_$target - ($multiplier) · R_$source.';
+    return 'Eliminated element in column $col of Row $target: R_$target ← R_$target − ($multiplier) · R_$source.';
   }
 
   @override
-  String get det_1x1_title => '1x1 Matrix Determinant';
+  String get det_1x1_title => '1×1 Matrix Determinant';
 
   @override
   String det_1x1_desc(Object val) {
-    return 'The determinant of a 1x1 matrix is simply its single element: $val.';
+    return 'The determinant of a 1×1 matrix is simply its single element: $val.';
   }
 
   @override
@@ -305,7 +305,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String det_2x2_final_desc(Object anti, Object det, Object main) {
-    return 'Determinant = (Main Diagonal) - (Anti-Diagonal): ($main) - ($anti) = $det.';
+    return 'Determinant = (Main Diagonal) − (Anti-Diagonal): ($main) − ($anti) = $det.';
   }
 
   @override
@@ -329,15 +329,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String det_sarrus_final_desc(Object det, Object neg, Object pos) {
-    return 'Determinant = (Positive Diagonals) - (Negative Diagonals): ($pos) - ($neg) = $det.';
+    return 'Determinant = (Positive Diagonals) − (Negative Diagonals): ($pos) − ($neg) = $det.';
   }
 
   @override
-  String get det_singular_column_title => 'Zero Column Encountered';
+  String get det_singular_column_title => 'No Pivot in This Column';
 
   @override
   String det_singular_column_desc(Object col) {
-    return 'All entries in column $col are zero. The determinant of this matrix is 0.';
+    return 'Column $col has no non-zero entry on or below the main diagonal, so it has no pivot and the determinant is 0.';
   }
 
   @override
@@ -345,7 +345,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String det_row_swap_desc(Object rowA, Object rowB) {
-    return 'Swapping Row $rowA and Row $rowB negates the determinant sign.';
+    return 'Swapping Row $rowA and Row $rowB reverses the sign of the determinant.';
   }
 
   @override
@@ -391,7 +391,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String inverse_block_init_desc(Object n) {
-    return 'Augmented the ${n}x$n matrix A with the identity matrix I.';
+    return 'Augmented the $n×$n matrix A with the identity matrix I.';
   }
 
   @override
@@ -498,7 +498,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String eigen_trace_det_desc(Object det, Object trace) {
-    return 'For a 2x2 matrix, the characteristic equation is λ² - tr(A)λ + det(A) = 0 with trace = $trace and det = $det.';
+    return 'For a 2×2 matrix, the characteristic equation is λ² − tr(A)λ + det(A) = 0 with trace = $trace and det = $det.';
   }
 
   @override
@@ -530,7 +530,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String eigen_3x3_poly_desc(Object det, Object poly, Object trace) {
-    return 'For a 3x3 matrix, the characteristic equation is $poly with trace = $trace and det = $det.';
+    return 'For a 3×3 matrix, the characteristic equation is $poly with trace = $trace and det = $det.';
   }
 
   @override
@@ -615,7 +615,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lu_swap_desc(Object rowA, Object rowB) {
-    return 'Pivot was 0. Swapped Row $rowA with Row $rowB (requires permutation matrix P).';
+    return 'Pivot was 0. Swapped Row $rowA with Row $rowB (requires permutation matrix P). Any multipliers already stored in L move with their rows.';
   }
 
   @override
@@ -625,7 +625,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lu_elim_desc(Object multiplier, Object source, Object target) {
-    return 'Multiplier m_$target$source = $multiplier is saved in L at ($target,$source). Row operation on U: R_$target ← R_$target - ($multiplier)R_$source.';
+    return 'Multiplier m_$target$source = $multiplier is saved in L at ($target,$source). Row operation on U: R_$target ← R_$target − ($multiplier)R_$source.';
   }
 
   @override
@@ -636,7 +636,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Matrix successfully decomposed into L (lower triangular) and U (upper triangular).';
 
   @override
-  String get practiceTitle => 'Self-Test (Practice Mode)';
+  String get practiceTitle => 'Self-Test';
 
   @override
   String practiceScore(Object score) {
@@ -675,12 +675,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get practicePerfectScore =>
-      'Great job! You answered all questions correctly for a perfect score!';
-
-  @override
-  String get practiceGoodEffort =>
-      'Good effort! Try again to master matrix operations even further.';
+  String get practiceResultNote =>
+      'You can repeat these questions or try a round of new ones.';
 
   @override
   String get practiceReturnTopics => 'Return to Topics';
@@ -953,7 +949,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideDetReason =>
-      'The determinant measures signed area or volume scaling. Add the products marked + and subtract those marked −; a zero determinant means the transformation loses a dimension.';
+      'The determinant measures signed area or volume scaling. Add the products marked + and subtract those marked −; a zero determinant means the transformation loses at least one dimension.';
 
   @override
   String get settings => 'Settings';
@@ -1079,6 +1075,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetProgress => 'Reset progress';
 
   @override
+  String get resetProgressConfirm =>
+      'This clears your finished topics and where you left off. It cannot be undone.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
   String get settingsStorageError =>
       'Preferences could not be read or saved. Changes remain available for this session.';
 
@@ -1088,9 +1091,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resultExact => 'Exact';
-
-  @override
-  String get resultApproximate => 'Approximate';
 
   @override
   String get checkTitle => 'Check the result';
@@ -1125,16 +1125,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'The largest square submatrix with a nonzero determinant gives the rank; the remaining columns give the nullity.';
 
   @override
-  String get checkEigen => 'A only stretches v: Av equals λv.';
+  String get checkEigen => 'A only scales v: Av equals λv.';
 
   @override
   String get seeAsTransform => 'See it as a transformation';
 
   @override
   String get resultComplete => 'Complete';
-
-  @override
-  String get resultPartial => 'Partial';
 
   @override
   String get resultUnsupported => 'Unsupported';
@@ -1225,7 +1222,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quizQ3Prompt =>
-      'The pivot entry in row 2 is -3. Which operation scales this row to produce a leading one (1)?';
+      'The pivot entry in row 2 is −3. Which operation scales this row to produce a leading one (1)?';
 
   @override
   String get quizQ3Explanation =>
@@ -1363,7 +1360,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get genElimFeedbackSign =>
-      'With the opposite sign the entry grows instead of becoming 0.';
+      'With the opposite sign the entry doubles instead of becoming 0.';
 
   @override
   String get genElimFeedbackRatio =>
@@ -1431,7 +1428,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get genInverseFeedbackNegated =>
-      'Every entry is negated here; only b and c change sign.';
+      'The wrong signs changed: b and c change sign, a and d do not.';
 
   @override
   String get newQuestions => 'New questions';
@@ -1495,7 +1492,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String row,
     String column,
   ) {
-    return 'Target $entry ÷ pivot $pivot = $ratio. Subtracting $ratio times the pivot row cancels the target, and the same $ratio is written into L at ($row, $column), so L · U rebuilds A.';
+    return 'Target $entry ÷ pivot $pivot = $ratio. Subtracting $ratio times the pivot row cancels the target, and the same $ratio is written into L at ($row, $column), so L · U rebuilds A with any row swaps applied.';
   }
 
   @override

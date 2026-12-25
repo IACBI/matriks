@@ -4,7 +4,7 @@
 Interactive linear algebra with exact matrix arithmetic and guided visual solutions.
 
 ![Flutter 3.47.7](https://img.shields.io/badge/Flutter-3.47.7-02569B?logo=flutter&logoColor=white)
-![Dart 3.13.1](https://img.shields.io/badge/Dart-3.13.1-0175C2?logo=dart&logoColor=white)
+![Dart 3.13.5](https://img.shields.io/badge/Dart-3.13.5-0175C2?logo=dart&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platforms-web%20%7C%20windows%20%7C%20android%20%7C%20ios%20%7C%20linux%20%7C%20macos-555)
 ![Tests](https://img.shields.io/badge/tests-app%20%2B%20engine-success)
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
@@ -67,7 +67,7 @@ flutter build windows --release
 
 Serve `build/web` through any HTTP server. `--no-web-resources-cdn` bundles CanvasKit with the app instead of loading it from Google's CDN, so the offline worker can cache it and the app keeps working offline after one visit. When distributing the Windows build, ship the whole `build/windows/x64/runner/Release` directory — the executable needs its DLLs and `data` folder.
 
-Web, Windows and the test suites are the validated paths. Android, iOS, Linux and macOS targets are scaffolded but unverified here, an Android release build is signed with the debug key unless the owner's `android/key.properties` names the upload key, and the inspected Windows executable is unsigned.
+CI builds the web app and all five native apps for every pull request. Web and Windows have been checked by hand and Android on an emulator; the iOS and macOS apps are only compiled, unsigned, and have never been run. An Android release build is signed with the debug key unless the owner's `android/key.properties` names the upload key, and the Windows executable is unsigned. [PUBLISHING.md](docs/PUBLISHING.md) covers store releases.
 
 ### Configuration
 
@@ -91,7 +91,7 @@ An optional animation benchmark is excluded from the default suite:
 flutter test tool/motion_benchmark_test.dart --reporter expanded
 ```
 
-Start from the [documentation index](docs/README.md); [PROJECT_REVIEW.md](docs/PROJECT_REVIEW.md) records dated findings and [ROADMAP.md](docs/ROADMAP.md) lists proposed work, which is not implemented behaviour. Keep disposable logs and screenshots in the ignored `output/` directory.
+Start from the [documentation index](docs/README.md). [DECISIONS.md](docs/DECISIONS.md) explains the reasons and accepted limits; [ROADMAP.md](docs/ROADMAP.md) lists proposed work, which is not implemented behaviour. Keep disposable logs and screenshots in the ignored `output/` directory.
 
 ### License
 
@@ -115,17 +115,17 @@ Matriks lineer cebiri işlemi göstererek öğretir. Gauss-Jordan eliminasyonund
 
 Sonuçlar dürüstçe etiketlenir. Her çözüm doğruluğunu ve kapsamını belirtir; hiçbir değer yuvarlanmaz, bir işlemin desteklemediği boyut da yanıtlanmak yerine desteklenmiyor olarak bildirilir.
 
-Her şey cihazda çalışır. Arka uç, hesap sistemi veya uzak veri deposu yoktur; yalnızca sunum tercihleri saklanır, matrisler ve sınav geçmişi saklanmaz.
+Her şey cihazda çalışır. Arka uç, hesap sistemi veya uzak veri deposu yoktur; yalnızca sunum tercihleri saklanır, matrisler ve test geçmişi saklanmaz.
 
-Güvenmeden önce sayısal sınırları bilin. İşlemlerin çoğu 1–5 boyutlarını kabul eder. Özdeğer analizi yalnızca 2×2 ve 3×3 kapsar ve hiçbir değeri yuvarlamaz: irrasyonel ve karmaşık özdeğerler köklü ifadelerle kesin yazılır (indirgenemez kübikte Cardano formülü ya da kosinüslerle), her özdeğerin kesin özvektörleri verilir, tekrarlı bir özdeğer için özuzayın tamamı bulunur. Genel amaçlı bir sayısal özdeğer çözücüsü değildir. Kullanıcı kaynaklı hesaplamayı sınırlamak için hücre girdisi 32 karakterle sınırlıdır.
+Güvenmeden önce sayısal sınırları bilin. İşlemlerin çoğu 1–5 boyutlarını kabul eder. Özdeğer analizi yalnızca 2×2 ve 3×3 matrisleri kapsar ve hiçbir değeri yuvarlamaz: irrasyonel ve karmaşık özdeğerler köklü ifadelerle kesin yazılır (indirgenemez kübikte Cardano formülü ya da kosinüslerle), her özdeğerin kesin özvektörleri verilir, tekrarlı bir özdeğer için özuzayın tamamı bulunur. Genel amaçlı bir sayısal özdeğer çözücüsü değildir. Kullanıcı kaynaklı hesaplamayı sınırlamak için hücre girdisi 32 karakterle sınırlıdır.
 
 ### Özellikler
 
-- **Önerilen bir öğrenme yolunda on iki konu** — terim bazlı işlemler, eliminasyon (RREF, REF, `Ax = b`), matris cebiri (determinant, ters), ayrışım ve spektral teori (rank-sıfırlık, LU, özdeğerler) ve görsel alıştırma (2B dönüşümler, sınav) — bu sırayla numaralandırılır, her biri işlemi anlatan küçük bir çizimle gösterilir ve "Kaldığın yerden devam et" kartı sunulur.
+- **Önerilen bir öğrenme yolunda on iki konu** — terim bazlı işlemler, eliminasyon (RREF, REF, `Ax = b`), matris cebiri (determinant, ters), ayrışım ve spektral teori (rank-sıfırlık, LU, özdeğerler) ve görsel alıştırma (2B dönüşümler, test) — bu sırayla numaralandırılır, her biri işlemi anlatan küçük bir çizimle gösterilir ve "Kaldığın yerden devam et" kartı sunulur.
 - **Baştan sona tam aritmetik.** Rasyonel sayılar `BigInt` pay ve payda olarak tutulur; sonuçlar istendiğinde kesir ya da ondalık gösterilir. Sonuç ekranı ve tamamlanan her ders, işlemin bağımsız bir doğrulaması varsa sonucu farklı bir yöntemle yeniden hesaplar (örneğin A·A⁻¹ = I ya da kesin bir özdeğer çifti için Av = λv).
-- **Rehberli oynatma**, arka planda çalışan bir sayaçla değil görünen animasyonla ilerler: duraklatma, ileri/geri adım, işlem içinde gezinme, tekrar oynatma ve 0,25×–4× arası hız. Her ders, ekran genişliği ne olursa olsun tek bir aşama olarak gösterilir: matris, rol lejantı, tek cümlelik bir aşama açıklaması ve katlanabilir bir ayrıntı çekmecesi.
+- **Rehberli oynatma**, arka planda çalışan bir sayaçla değil görünen animasyonla ilerler: duraklatma, ileri/geri adım, işlem içinde gezinme, tekrar oynatma ve 0,25×–4× arası hız. Her ders, ekran genişliği ne olursa olsun tek bir sahnede gösterilir: matris, rol lejantı, tek cümlelik bir aşama açıklaması ve katlanabilir bir ayrıntı çekmecesi.
 - **Okunabilir işlem.** Uzun tam ifadeler 14 px tabanına kadar küçülür, sonra kırpılmak yerine kaydırılır; herhangi bir hücrenin tam hesabı tek dokunuş uzaklıktadır.
-- **Alıştırma**, küratörlü beş sorulu tur ile birlikte küçük rastgele matrislerden üretilen turlar sunar; her yanlış seçenek, kaynaklandığı kavram yanılgısını adlandırır.
+- **Alıştırma**, elle hazırlanmış beş soruluk bir turla başlar, ardından rastgele küçük matrislerden yeni turlar üretir; her yanlış seçenek hangi yanılgıdan geldiğini söyler.
 - **Beş dil** (İngilizce, Türkçe, Basitleştirilmiş Çince, İspanyolca, Rusça), açık ve koyu tema, 320 px'ten itibaren uyarlanan yerleşim, sistem yazı ölçeği ve azaltılmış hareket desteği.
 
 ### Gereksinimler
@@ -157,13 +157,13 @@ flutter build web --release --no-web-resources-cdn
 flutter build windows --release
 ```
 
-`build/web` dizinini herhangi bir HTTP sunucusuyla yayınlayın. `--no-web-resources-cdn` CanvasKit'i Google'ın CDN'inden yüklemek yerine uygulamayla birlikte paketler; böylece çevrimdışı çalışan servis onu önbelleğe alabilir ve uygulama bir ziyaretten sonra çevrimdışı da açılır. Windows derlemesini dağıtırken `build/windows/x64/runner/Release` dizininin tamamını gönderin — çalıştırılabilir dosya kendi DLL'lerine ve `data` klasörüne ihtiyaç duyar.
+`build/web` dizinini herhangi bir HTTP sunucusuyla yayınlayın. `--no-web-resources-cdn` CanvasKit'i Google'ın CDN'inden yüklemek yerine uygulamayla birlikte paketler; böylece offline worker onu önbelleğe alabilir ve uygulama bir ziyaretten sonra çevrimdışı da açılır. Windows derlemesini dağıtırken `build/windows/x64/runner/Release` dizininin tamamını gönderin — çalıştırılabilir dosya kendi DLL'lerine ve `data` klasörüne ihtiyaç duyar.
 
-Doğrulanmış yollar web, Windows ve test paketleridir. Android, iOS, Linux ve macOS hedefleri hazır ama burada doğrulanmadı; Android yayın derlemesi, sahibin `android/key.properties` dosyası upload anahtarını göstermedikçe debug anahtarıyla imzalanır; incelenen Windows çalıştırılabilir dosyası imzasızdır.
+CI her pull request için web uygulamasını ve beş yerel uygulamanın hepsini derler. Web ve Windows elle, Android emülatörde denendi; iOS ve macOS yalnızca imzasız olarak derleniyor, hiç çalıştırılmadı. Android yayın derlemesi, proje sahibinin `android/key.properties` dosyası upload anahtarını göstermedikçe debug anahtarıyla imzalanır; Windows çalıştırılabilir dosyası imzasızdır. Mağaza yayını için [PUBLISHING.md](docs/PUBLISHING.md) dosyasına bakın.
 
 ### Yapılandırma
 
-Dil, tema, çözüm modu, varsayılan oynatma hızı, açıklama düzeyi, sayı görünümü ve oynatıcı klavye kısayolları uygulama içindeki Ayarlar sekmesinde yer alır; son açılan konu ve tamamlanan konularla birlikte sürümlenmiş tercihler aracılığıyla yerelde saklanır — matrisler ve sınav cevapları hiçbir zaman saklanmaz.
+Dil, tema, çözüm modu, varsayılan oynatma hızı, açıklama düzeyi, sayı görünümü ve oynatıcı klavye kısayolları uygulama içindeki Ayarlar sekmesinde yer alır; son açılan konu ve tamamlanan konularla birlikte sürümlenmiş tercihler aracılığıyla yerelde saklanır — matrisler ve test cevapları hiçbir zaman saklanmaz.
 
 Çeviriler beş `lib/l10n/app_*.arb` kaynak dosyasının tamamında düzenlenir ve `flutter gen-l10n` ile yeniden üretilir. `lib/l10n/generated/` dizinini elle düzenlemeyin.
 
@@ -183,13 +183,13 @@ Varsayılan paketin dışında tutulan isteğe bağlı bir animasyon benchmark'�
 flutter test tool/motion_benchmark_test.dart --reporter expanded
 ```
 
-[Dokümantasyon dizininden](docs/README.md) başlayın; [PROJECT_REVIEW.md](docs/PROJECT_REVIEW.md) tarihli bulguları kaydeder, [ROADMAP.md](docs/ROADMAP.md) önerilen işleri listeler — bunlar uygulanmış davranış değildir. Atılabilir log ve ekran görüntülerini yoksayılan `output/` dizininde tutun.
+[Dokümantasyon dizininden](docs/README.md) başlayın. [DECISIONS.md](docs/DECISIONS.md) gerekçeleri ve kabul edilen sınırları anlatır; [ROADMAP.md](docs/ROADMAP.md) önerilen işleri listeler, bunlar uygulanmış davranış değildir. Atılabilir log ve ekran görüntülerini yoksayılan `output/` dizininde tutun.
 
 ### Lisans
 
 Apache License 2.0 — bkz. [LICENSE](LICENSE). Kullanma, değiştirme ve yeniden
 dağıtma hakkı verir, değiştirilen dosyaların işaretlenmesini şart koşar ve her
-katkıcıdan açık bir patent hakkı devri içerir.
+katkıcının açıkça verdiği bir patent lisansını içerir.
 
 𝓐.𝓒.𝓑 tarafından sürdürülmektedir.
 

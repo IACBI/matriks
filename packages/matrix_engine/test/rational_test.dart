@@ -119,6 +119,65 @@ void main() {
       }
     });
 
+    test('Fractions reduce by the greatest common divisor', () {
+      final random = Random(271828);
+      BigInt bits(int count) {
+        var value = BigInt.one;
+        for (var i = 1; i < count; i++) {
+          value = value * BigInt.two + BigInt.from(random.nextInt(2));
+        }
+        return value;
+      }
+
+      BigInt euclid(BigInt a, BigInt b) =>
+          b == BigInt.zero ? a : euclid(b, a % b);
+
+      void check(BigInt a, BigInt b) {
+        for (final (n, d) in [(a, b), (b, a), (-a, b)]) {
+          if (d == BigInt.zero) continue;
+          final divisor = euclid(n.abs(), d);
+          final reduced = Rational(n, d);
+          expect(reduced.num * divisor, n, reason: '$n / $d');
+          expect(reduced.den * divisor, d, reason: '$n / $d');
+        }
+      }
+
+      final one = BigInt.one;
+      for (final size in [1, 2, 24, 30, 31, 52, 53, 54, 64, 200, 900]) {
+        final value = bits(size);
+        final power = one << size;
+        for (final other in [
+          BigInt.zero,
+          one,
+          value,
+          value + one,
+          value * BigInt.from(6),
+          power,
+          power - one,
+          one << (size ~/ 2),
+        ]) {
+          check(value, other);
+          check(power, other);
+        }
+      }
+      // Neighbouring Fibonacci numbers need the most quotients, all 1.
+      var (previous, current) = (one, one);
+      for (var i = 0; i < 400; i++) {
+        (previous, current) = (current, previous + current);
+        check(current, previous);
+        check(current * BigInt.from(77), previous * BigInt.from(77));
+      }
+      for (var i = 0; i < 600; i++) {
+        final shared = bits(1 + random.nextInt(200));
+        check(
+          bits(1 + random.nextInt(400)) * shared,
+          bits(1 + random.nextInt(400)) * shared,
+        );
+        // Very unequal sizes: the first quotient is huge.
+        check(bits(600), bits(1 + random.nextInt(60)));
+      }
+    });
+
     test('LaTeX formatting', () {
       expect(Rational(5, 1).toLatex(), equals('5'));
       expect(Rational(3, 4).toLatex(), equals(r'\frac{3}{4}'));

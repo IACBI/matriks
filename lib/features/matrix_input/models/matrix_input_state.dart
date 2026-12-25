@@ -29,6 +29,10 @@ class MatrixInputState {
     this.focusedCol = 0,
   });
 
+  /// The entry of the selected cell, as typed.
+  String get focusedValue =>
+      (activeMatrix == 0 ? dataA : dataB)[focusedRow][focusedCol];
+
   Matrix toMatrixA() {
     final values = List.generate(
       rowsA,

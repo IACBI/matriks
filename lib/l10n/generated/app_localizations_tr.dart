@@ -48,7 +48,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get topicRrefDesc =>
-      'Baş elemanları 1 olan indirgenmiş satır eşelon biçimine (RREF) tam çözüm.';
+      'Baş elemanları 1 olan indirgenmiş satır eşelon biçimine (RREF) tam indirgeme.';
 
   @override
   String get topicLinearSystems => 'Lineer Denklem Sistemleri (Ax = b)';
@@ -62,14 +62,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get topicDeterminantDesc =>
-      '2x2 çapraz çarpım, 3x3 Sarrus kuralı ve satır işlemleriyle üçgenleme.';
+      '2×2 çapraz çarpım, 3×3 Sarrus kuralı ve satır işlemleriyle üçgenleme.';
 
   @override
   String get topicInverse => 'Matris Tersi (A⁻¹)';
 
   @override
   String get topicInverseDesc =>
-      '2x2 ek (adjoint) matris formülü ve [A | I] genişletilmiş blok matris Gauss-Jordan yöntemi.';
+      '2×2 ek (adjoint) matris formülü ve [A | I] genişletilmiş blok matris Gauss-Jordan yöntemi.';
 
   @override
   String get topicRankNullity => 'Rank ve Sıfırlık (Rank-Nullity)';
@@ -90,7 +90,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get topicTransform2dDesc =>
-      'Birim karenin bükülmesini, taban vektörlerini (î, ĵ) ve determinant alanını etkileşimli incele.';
+      'Bir matrisin birim kareyi, baz vektörlerini (î, ĵ) ve işaretli alanı nasıl değiştirdiğini gör.';
 
   @override
   String get topicAdd => 'Matris Toplama';
@@ -201,7 +201,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get legendTarget => 'Hedef';
 
   @override
-  String get legendZeroResult => '0-Sonuç';
+  String get legendZeroResult => 'Sıfırlandı';
 
   @override
   String cellCalculationTitle(Object col, Object row) {
@@ -272,15 +272,15 @@ class AppLocalizationsTr extends AppLocalizations {
     Object source,
     Object target,
   ) {
-    return 'Satır $target içinde $col. sütun elemanını sıfırlamak için: R_$target ← R_$target - ($multiplier) · R_$source işlemi uygulandı.';
+    return 'Satır $target içinde $col. sütun elemanını sıfırlamak için: R_$target ← R_$target − ($multiplier) · R_$source işlemi uygulandı.';
   }
 
   @override
-  String get det_1x1_title => '1x1 Matris Determinantı';
+  String get det_1x1_title => '1×1 Matris Determinantı';
 
   @override
   String det_1x1_desc(Object val) {
-    return '1x1 matrisin determinantı doğrudan tek elemanının değerine eşittir: $val.';
+    return '1×1 matrisin determinantı doğrudan tek elemanının değerine eşittir: $val.';
   }
 
   @override
@@ -304,7 +304,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String det_2x2_final_desc(Object anti, Object det, Object main) {
-    return 'Determinant = (Asal Köşegen) - (Yedek Köşegen): ($main) - ($anti) = $det.';
+    return 'Determinant = (Asal Köşegen) − (Yedek Köşegen): ($main) − ($anti) = $det.';
   }
 
   @override
@@ -328,15 +328,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String det_sarrus_final_desc(Object det, Object neg, Object pos) {
-    return 'Determinant = (Pozitif Köşegenler) - (Negatif Köşegenler): ($pos) - ($neg) = $det.';
+    return 'Determinant = (Pozitif Köşegenler) − (Negatif Köşegenler): ($pos) − ($neg) = $det.';
   }
 
   @override
-  String get det_singular_column_title => 'Sıfır Sütun Tespit Edildi';
+  String get det_singular_column_title => 'Bu Sütunda Pivot Yok';
 
   @override
   String det_singular_column_desc(Object col) {
-    return '$col. sütundaki tüm elemanlar sıfırdır. Bu matrisin determinantı 0\'dır.';
+    return '$col. sütunda, asal köşegen üzerinde veya altında sıfırdan farklı eleman yok. Bu yüzden pivot bulunamaz ve determinant 0 olur.';
   }
 
   @override
@@ -391,7 +391,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String inverse_block_init_desc(Object n) {
-    return '${n}x$n boyutundaki A matrisinin sağına aynı boyuttaki birim matris I eklendi.';
+    return '$n×$n boyutundaki A matrisinin sağına aynı boyuttaki birim matris I eklendi.';
   }
 
   @override
@@ -479,7 +479,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String eigen_trace_det_desc(Object det, Object trace) {
-    return '2x2 matris için karakteristik denklem λ² - tr(A)λ + det(A) = 0 olup, iz = $trace ve det = $det değerlerindedir.';
+    return '2×2 matris için karakteristik denklem λ² − tr(A)λ + det(A) = 0 olur; burada iz tr(A) = $trace, determinant det(A) = $det.';
   }
 
   @override
@@ -511,7 +511,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String eigen_3x3_poly_desc(Object det, Object poly, Object trace) {
-    return '3x3 matris için karakteristik denklem: $poly, iz = $trace ve det = $det.';
+    return '3×3 matris için karakteristik denklem: $poly, iz = $trace ve det = $det.';
   }
 
   @override
@@ -560,7 +560,7 @@ class AppLocalizationsTr extends AppLocalizations {
     Object multiplicity,
     Object vectors,
   ) {
-    return 'λ = $lambda, katlılığı $multiplicity olan bir köktür ve A − λI matrisinin sıfır uzayı da aynı boyuttadır. Bir bazı: $vectors; bunların sıfırdan farklı her doğrusal birleşimi bir özvektördür.';
+    return 'λ = $lambda, katlılığı $multiplicity olan bir köktür ve A − λI matrisinin sıfır uzayı da aynı boyuttadır. Bir bazı: $vectors; bunların sıfırdan farklı her lineer birleşimi bir özvektördür.';
   }
 
   @override
@@ -596,7 +596,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String lu_swap_desc(Object rowA, Object rowB) {
-    return 'Pivot 0 idi. Satır $rowA ile Satır $rowB takas edildi (permütasyon matrisi P gerekir).';
+    return 'Pivot 0 idi. Satır $rowA ile Satır $rowB takas edildi (permütasyon matrisi P gerekir). L matrisine daha önce yazılan çarpanlar da satırlarıyla birlikte yer değiştirir.';
   }
 
   @override
@@ -606,7 +606,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String lu_elim_desc(Object multiplier, Object source, Object target) {
-    return 'Çarpan m_$target$source = $multiplier değeri L matrisinin ($target,$source) hücresine kaydedildi. U matrisindeki işlem: R_$target ← R_$target - ($multiplier)R_$source.';
+    return 'Çarpan m_$target$source = $multiplier değeri L matrisinin ($target,$source) hücresine kaydedildi. U matrisindeki işlem: R_$target ← R_$target − ($multiplier)R_$source.';
   }
 
   @override
@@ -617,7 +617,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Matris başarıyla L (alt üçgensel) ve U (üst üçgensel) çarpanlarına ayrıştırıldı.';
 
   @override
-  String get practiceTitle => 'Kendini Sına (Alıştırma Modu)';
+  String get practiceTitle => 'Kendini Sına';
 
   @override
   String practiceScore(Object score) {
@@ -656,12 +656,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get practicePerfectScore =>
-      'Harika! Tüm soruları doğru cevaplayarak tam puan aldın!';
-
-  @override
-  String get practiceGoodEffort =>
-      'İyi çalışma! Matris işlemlerinde daha da ustalaşmak için tekrar deneyebilirsin.';
+  String get practiceResultNote =>
+      'Bu soruları tekrar çözebilir veya yeni sorularla devam edebilirsin.';
 
   @override
   String get practiceReturnTopics => 'Konulara Dön';
@@ -1062,6 +1058,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get resetProgress => 'İlerlemeyi sıfırla';
 
   @override
+  String get resetProgressConfirm =>
+      'Tamamladığın konular ve kaldığın yer silinir. Bu işlem geri alınamaz.';
+
+  @override
+  String get cancel => 'Vazgeç';
+
+  @override
   String get settingsStorageError =>
       'Ayarlar okunamadı veya kaydedilemedi. Değişiklikler bu oturumda kullanılabilir.';
 
@@ -1071,9 +1074,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get resultExact => 'Kesin';
-
-  @override
-  String get resultApproximate => 'Yaklaşık';
 
   @override
   String get checkTitle => 'Sonucu doğrula';
@@ -1107,16 +1107,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Determinantı sıfır olmayan en büyük kare alt matris rankı verir; kalan sütunlar sıfırlığı verir.';
 
   @override
-  String get checkEigen => 'A, v\'yi yalnızca uzatır: Av, λv\'ye eşittir.';
+  String get checkEigen => 'A, v\'yi yalnızca ölçekler: Av, λv\'ye eşittir.';
 
   @override
   String get seeAsTransform => 'Dönüşüm olarak gör';
 
   @override
   String get resultComplete => 'Tam';
-
-  @override
-  String get resultPartial => 'Kısmi';
 
   @override
   String get resultUnsupported => 'Desteklenmiyor';
@@ -1155,7 +1152,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get quizQ1Hint =>
-      'Hedef satırdaki elemanı (2), pivot satırının (1) katı ile çıkararak sıfırla.';
+      'Hedef satırdan pivot satırının uygun bir katını çıkararak sıfır elde et.';
 
   @override
   String get quizQ1Feedback0 =>
@@ -1174,7 +1171,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'İkinci satırı yarıya bölmek ilk elemanı 1 yapar; sıfır yapmaz.';
 
   @override
-  String get quizQ2QuestionTitle => 'Satır Takası (Row Swap) İhtiyacı';
+  String get quizQ2QuestionTitle => 'Satır Takası Ne Zaman Gerekir?';
 
   @override
   String get quizQ2Prompt =>
@@ -1186,7 +1183,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get quizQ2Hint =>
-      'Sıfır olan bir pivotla bölme yapılamaz; sıfır olmayan bir satırla yer değiştir.';
+      'Sıfır pivotla diğer satırlar sıfırlanamaz; ilk elemanı sıfırdan farklı bir satırla takas et.';
 
   @override
   String get quizQ2Feedback0 =>
@@ -1205,11 +1202,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Üçüncü satırı ölçeklemek (1,1) konumundaki sıfırı değiştirmez.';
 
   @override
-  String get quizQ3QuestionTitle => 'Pivot Normalizasyonu (Scaling)';
+  String get quizQ3QuestionTitle => 'Pivotu 1 Yapmak (Ölçekleme)';
 
   @override
   String get quizQ3Prompt =>
-      '2. satırdaki pivot elemanı -3 tür. Bu pivotu 1 yapmak için hangi işlem yapılmalıdır?';
+      '2. satırdaki pivot elemanı −3\'tür. Bu pivotu 1 yapmak için hangi işlem yapılmalıdır?';
 
   @override
   String get quizQ3Explanation =>
@@ -1240,14 +1237,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get quizQ4Prompt =>
-      'Aşağıdaki basamak matrisin rankı (bağımsız satır sayısı) kaçtır?';
+      'Satır eşelon biçimindeki bu matrisin rankı (lineer bağımsız satır sayısı) kaçtır?';
 
   @override
   String get quizQ4Explanation =>
-      'Matris echelon formdadır. 2 adet sıfırdan farklı satır (pivot satırı) ve 1 adet tamamen sıfır satırı vardır. Dolayısıyla rank(A) = 2\'dir.';
+      'Matris satır eşelon biçimindedir: sıfırdan farklı 2 pivot satırı ve tamamı sıfır olan 1 satır vardır. Dolayısıyla rank(A) = 2\'dir.';
 
   @override
-  String get quizQ4Hint => 'Eşelon formdaki sıfırdan farklı satırları say.';
+  String get quizQ4Hint =>
+      'Satır eşelon biçiminde sıfırdan farklı satırları say.';
 
   @override
   String get quizQ4Feedback0 =>
@@ -1255,7 +1253,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get quizQ4Feedback1 =>
-      'Bu basamak matrisinde iki pivot satırı vardır.';
+      'Bu satır eşelon matriste iki pivot satırı vardır.';
 
   @override
   String get quizQ4Feedback2 =>
@@ -1303,7 +1301,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get genDetHint =>
-      '2×2 matriste ana köşegenin çarpımından diğer köşegenin çarpımını çıkar: ad − bc.';
+      '2×2 matriste asal köşegenin çarpımından diğer köşegenin çarpımını çıkar: ad − bc.';
 
   @override
   String genDetExplanation(
@@ -1326,7 +1324,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get genDetFeedbackOrder =>
-      'Sıra ters: önce ana köşegen gelir, bu yüzden işaret değişir.';
+      'Sıra ters: önce asal köşegen gelir, bu yüzden işaret değişir.';
 
   @override
   String get genElimTitle => 'Çarpanı seçmek';
@@ -1346,7 +1344,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get genElimFeedbackSign =>
-      'Ters işaretle eleman sıfırlanmak yerine büyür.';
+      'Ters işaretle eleman sıfırlanmaz, iki katına çıkar.';
 
   @override
   String get genElimFeedbackRatio =>
@@ -1398,7 +1396,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get genInverseHint =>
-      'Ana köşegendeki elemanların yerini değiştir, diğer ikisinin işaretini değiştir ve det(A)\'ya böl.';
+      'Asal köşegendeki elemanların yerini değiştir, diğer ikisinin işaretini değiştir ve det(A)\'ya böl.';
 
   @override
   String genInverseExplanation(String det) {
@@ -1415,7 +1413,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get genInverseFeedbackNegated =>
-      'Burada bütün elemanların işareti değişmiş; yalnızca b ile c\'nin işareti değişir.';
+      'İşaret değiştiren elemanlar yanlış: a ile d değil, b ile c işaret değiştirir.';
 
   @override
   String get newQuestions => 'Yeni sorular';
@@ -1479,7 +1477,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String row,
     String column,
   ) {
-    return 'Hedefteki $entry ÷ pivot $pivot = $ratio. Pivot satırının $ratio katını çıkarmak hedefi sıfırlar; aynı $ratio değeri L matrisinin ($row, $column) konumuna yazılır, böylece L · U yeniden A olur.';
+    return 'Hedefteki $entry ÷ pivot $pivot = $ratio. Pivot satırının $ratio katını çıkarmak hedefi sıfırlar; aynı $ratio değeri L matrisinin ($row, $column) konumuna yazılır. Böylece L · U, varsa satır takasları uygulanmış A matrisini verir.';
   }
 
   @override
@@ -1519,7 +1517,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guideDiagResult =>
-      'Satır eleme işlemleri determinantı değiştirmez; bu çarpım başlangıçtaki matrisin determinantıdır.';
+      'Satır eliminasyonu determinantı değiştirmez; bu çarpım başlangıçtaki matrisin determinantıdır.';
 
   @override
   String get guideDetRecapSource =>

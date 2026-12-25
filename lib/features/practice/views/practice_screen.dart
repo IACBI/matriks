@@ -37,10 +37,24 @@ class _PracticeScreenState extends State<PracticeScreen> {
   bool _hasAnswered = false;
   bool _showHint = false;
   final FocusNode _focusNode = FocusNode();
+  bool _wasShown = false;
+
+  /// Gives the page the keyboard. Its shortcuts need that, and the button
+  /// last pressed (an option, Next) is disabled or gone afterwards.
+  void _focusPage() => _focusNode.requestFocus();
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // The tab was opened, or returned to: the focus is still on the tab bar
+    // or on another page.
+    final shown = TickerMode.valuesOf(context).enabled;
+    if (shown && !_wasShown) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focusPage();
+      });
+    }
+    _wasShown = shown;
     _language = Localizations.localeOf(context).languageCode;
     _questions = _buildQuestions();
   }
@@ -72,9 +86,12 @@ class _PracticeScreenState extends State<PracticeScreen> {
         _score += 10;
       }
     });
+    _focusPage();
   }
 
   void _nextQuestion() {
+    // A second press in the same frame would skip a question.
+    if (!_hasAnswered) return;
     if (_currentIndex < _questions.length - 1) {
       setState(() {
         _currentIndex++;
@@ -82,6 +99,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
         _hasAnswered = false;
         _showHint = false;
       });
+      _focusPage();
     } else {
       _showCompletionDialog();
     }
@@ -99,10 +117,16 @@ class _PracticeScreenState extends State<PracticeScreen> {
       _hasAnswered = false;
       _showHint = false;
     });
+    _focusPage();
   }
 
   KeyEventResult _handleKeyEvent(KeyEvent event) {
-    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    if (event is! KeyDownEvent ||
+        HardwareKeyboard.instance.isControlPressed ||
+        HardwareKeyboard.instance.isMetaPressed ||
+        HardwareKeyboard.instance.isAltPressed) {
+      return KeyEventResult.ignored;
+    }
 
     final key = event.logicalKey;
     if (!_hasAnswered) {
@@ -145,9 +169,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
     final l10n = lookupAppLocalizations(Locale(_language));
     final title = l10n.practiceCompleted;
     final scoreText = l10n.practiceTotalScore(_score, _questions.length * 10);
-    final praiseText = _score == _questions.length * 10
-        ? l10n.practicePerfectScore
-        : l10n.practiceGoodEffort;
     final returnText = l10n.practiceReturnTopics;
     final restartText = l10n.practiceRestart;
 
@@ -172,7 +193,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
           children: [
             Text(scoreText, style: Theme.of(ctx).textTheme.titleLarge),
             const SizedBox(height: 8),
-            Text(praiseText),
+            Text(l10n.practiceResultNote),
           ],
         ),
         actions: [
@@ -296,10 +317,15 @@ class _PracticeScreenState extends State<PracticeScreen> {
                                     background: scheme.primary.withValues(
                                       alpha: isDark ? 0.2 : 0.1,
                                     ),
-                                    child: Text(
-                                      questionProgressLabel,
-                                      style: theme.textTheme.labelLarge
-                                          ?.copyWith(color: scheme.primary),
+                                    // Announces the next question, which
+                                    // takes the place of the answered one.
+                                    child: Semantics(
+                                      liveRegion: true,
+                                      child: Text(
+                                        questionProgressLabel,
+                                        style: theme.textTheme.labelLarge
+                                            ?.copyWith(color: scheme.primary),
+                                      ),
                                     ),
                                   ),
                                   _Pill(

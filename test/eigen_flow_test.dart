@@ -38,10 +38,6 @@ void main() {
       final solveBtn = find.text('Solve');
       await tester.tap(solveBtn);
 
-      // Allow background isolate to finish
-      await tester.runAsync(() async {
-        await Future.delayed(const Duration(milliseconds: 500));
-      });
       await pauseInitialPlayback(tester);
 
       // 4. We should be in StepPlayerScreen with steps

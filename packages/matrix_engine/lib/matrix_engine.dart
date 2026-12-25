@@ -16,3 +16,4 @@ export 'src/algorithms/eigen.dart';
 export 'src/algorithms/exact_spectrum.dart'
     show ExactEigenvalue, ExactEigenpair;
 export 'src/algorithms/lu_decomposition.dart';
+export 'src/algorithms/operand.dart' show formulaOperandLatex;

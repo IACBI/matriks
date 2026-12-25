@@ -53,7 +53,11 @@ class Rational implements Comparable<Rational> {
     return Rational._internal(n ~/ gcdVal, d ~/ gcdVal);
   }
 
-  const Rational._internal(this.num, this.den);
+  Rational._internal(this.num, this.den);
+
+  // A worked solution writes the same value in many formulas, and turning a
+  // long BigInt into digits is slow, most of all in JavaScript.
+  String? _latex;
 
   factory Rational.fromInt(int n) => Rational(BigInt.from(n), BigInt.one);
 
@@ -110,13 +114,44 @@ class Rational implements Comparable<Rational> {
     return r;
   }
 
+  /// Greatest common divisor of [a] and [b], both at least 0, by Lehmer's
+  /// method (Knuth, TAOCP 4.5.2, Algorithm L).
+  ///
+  /// It is here for the web build: dart2js runs BigInt in software, where
+  /// Euclid's loop pays a long division for every quotient. Here the
+  /// quotients come from the leading 30 bits in int arithmetic while those
+  /// bits decide them, and one linear combination then applies the whole
+  /// run. Every int stays below 2^53, so JavaScript numbers are exact too.
   static BigInt _gcd(BigInt a, BigInt b) {
-    while (b != BigInt.zero) {
-      final t = b;
-      b = a % b;
-      a = t;
+    if (a < b) (a, b) = (b, a);
+    while (a.bitLength > 52) {
+      if (b == BigInt.zero) return a;
+      final shift = a.bitLength - 30;
+      var x = (a >> shift).toInt();
+      var y = (b >> shift).toInt();
+      // The run so far maps (a, b) to (p·a + q·b, r·a + s·b).
+      var p = 1, q = 0, r = 0, s = 1;
+      while (y + r != 0 && y + s != 0) {
+        final quotient = (x + p) ~/ (y + r);
+        // The dropped low bits could change the next quotient: stop here.
+        if (quotient != (x + q) ~/ (y + s)) break;
+        (p, r) = (r, p - quotient * r);
+        (q, s) = (s, q - quotient * s);
+        (x, y) = (y, x - quotient * y);
+      }
+      (a, b) = q == 0
+          ? (b, a % b)
+          : (
+              a * BigInt.from(p) + b * BigInt.from(q),
+              a * BigInt.from(r) + b * BigInt.from(s),
+            );
     }
-    return a;
+    var x = a.toInt();
+    var y = b.toInt();
+    while (y != 0) {
+      (x, y) = (y, x % y);
+    }
+    return BigInt.from(x);
   }
 
   bool get isZero => num == BigInt.zero;
@@ -186,7 +221,9 @@ class Rational implements Comparable<Rational> {
   double toDouble() => num.toDouble() / den.toDouble();
 
   /// Formatted LaTeX string, e.g. "0", "5", "-\frac{3}{4}"
-  String toLatex() {
+  String toLatex() => _latex ??= _writeLatex();
+
+  String _writeLatex() {
     if (den == BigInt.one) return num.toString();
     if (num < BigInt.zero) {
       return '-\\frac{${(-num)}}{$den}';

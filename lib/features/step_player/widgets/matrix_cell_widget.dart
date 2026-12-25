@@ -98,7 +98,7 @@ class MatrixCellWidget extends StatelessWidget {
           textColor = isDark ? AppTheme.textMutedDark : AppTheme.textMutedLight;
           break;
         case HighlightType.selected:
-          borderColor = AppTheme.primaryBlue;
+          borderColor = Theme.of(context).colorScheme.primary;
           borderWidth = 2.2;
           break;
       }

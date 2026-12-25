@@ -23,8 +23,8 @@ flutter test
 cd packages/matrix_engine && dart analyze && dart test
 ```
 
-The same commands run in CI, plus a check that `lib/l10n/generated` matches the ARB
-sources. Format changed files with `dart format <paths>`.
+The same commands run in CI, plus checks that `lib/l10n/generated` matches the ARB sources
+and that `dart format` changes nothing. Format changed files with `dart format <paths>`.
 
 ## Things that are easy to get wrong
 

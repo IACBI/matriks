@@ -521,24 +521,30 @@ void main() {
     });
   });
 
-  test('a 3x3 matrix of 15-digit fractions solves well under a second', () {
-    final rng = Random(7);
-    final a = _random(
-      rng,
-      3,
-      () => Rational(
-        _digits(rng, 15) * (rng.nextBool() ? BigInt.one : -BigInt.one),
-        _digits(rng, 15) + BigInt.one,
-      ),
-    );
-    final watch = Stopwatch()..start();
-    final solution = EigenSolver.solve(a);
-    watch.stop();
-    _expectExact(a, solution);
-    // Generous bound so a loaded machine does not fail it; typical timings
-    // are reported in the change notes.
-    expect(watch.elapsedMilliseconds, lessThan(1000));
-  });
+  // The bound is for the Dart VM: JavaScript big integers are several times
+  // slower, and the exact results on Node are covered by the tests above.
+  test(
+    'a 3x3 matrix of 15-digit fractions solves well under a second',
+    testOn: 'vm',
+    () {
+      final rng = Random(7);
+      final a = _random(
+        rng,
+        3,
+        () => Rational(
+          _digits(rng, 15) * (rng.nextBool() ? BigInt.one : -BigInt.one),
+          _digits(rng, 15) + BigInt.one,
+        ),
+      );
+      final watch = Stopwatch()..start();
+      final solution = EigenSolver.solve(a);
+      watch.stop();
+      _expectExact(a, solution);
+      // Generous bound so a loaded machine does not fail it; typical timings
+      // are reported in the change notes.
+      expect(watch.elapsedMilliseconds, lessThan(1000));
+    },
+  );
 }
 
 Matrix _mul(Matrix a, Matrix b) => Matrix([

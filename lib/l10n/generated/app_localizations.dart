@@ -203,7 +203,7 @@ abstract class AppLocalizations {
   /// No description provided for @topicDeterminantDesc.
   ///
   /// In en, this message translates to:
-  /// **'2x2 cross-multiplication, 3x3 Sarrus rule, and row triangularization.'**
+  /// **'2×2 cross-multiplication, 3×3 Sarrus rule, and row triangularization.'**
   String get topicDeterminantDesc;
 
   /// No description provided for @topicInverse.
@@ -215,7 +215,7 @@ abstract class AppLocalizations {
   /// No description provided for @topicInverseDesc.
   ///
   /// In en, this message translates to:
-  /// **'2x2 adjoint formula and [A | I] Gauss-Jordan inversion.'**
+  /// **'2×2 adjoint formula and [A | I] Gauss-Jordan inversion.'**
   String get topicInverseDesc;
 
   /// No description provided for @topicRankNullity.
@@ -251,7 +251,7 @@ abstract class AppLocalizations {
   /// No description provided for @topicTransform2dDesc.
   ///
   /// In en, this message translates to:
-  /// **'Visualize unit square warping, basis vectors (î, ĵ), and determinant area in real-time.'**
+  /// **'See how a matrix moves the unit square, the basis vectors (î, ĵ) and the signed area.'**
   String get topicTransform2dDesc;
 
   /// No description provided for @topicAdd.
@@ -461,7 +461,7 @@ abstract class AppLocalizations {
   /// No description provided for @legendZeroResult.
   ///
   /// In en, this message translates to:
-  /// **'0-Result'**
+  /// **'Zeroed'**
   String get legendZeroResult;
 
   /// No description provided for @cellCalculationTitle.
@@ -557,7 +557,7 @@ abstract class AppLocalizations {
   /// No description provided for @step_row_elimination_desc.
   ///
   /// In en, this message translates to:
-  /// **'Eliminated element in column {col} of Row {target}: R_{target} ← R_{target} - ({multiplier}) · R_{source}.'**
+  /// **'Eliminated element in column {col} of Row {target}: R_{target} ← R_{target} − ({multiplier}) · R_{source}.'**
   String step_row_elimination_desc(
     Object col,
     Object multiplier,
@@ -568,13 +568,13 @@ abstract class AppLocalizations {
   /// No description provided for @det_1x1_title.
   ///
   /// In en, this message translates to:
-  /// **'1x1 Matrix Determinant'**
+  /// **'1×1 Matrix Determinant'**
   String get det_1x1_title;
 
   /// No description provided for @det_1x1_desc.
   ///
   /// In en, this message translates to:
-  /// **'The determinant of a 1x1 matrix is simply its single element: {val}.'**
+  /// **'The determinant of a 1×1 matrix is simply its single element: {val}.'**
   String det_1x1_desc(Object val);
 
   /// No description provided for @det_2x2_main_diagonal_title.
@@ -610,7 +610,7 @@ abstract class AppLocalizations {
   /// No description provided for @det_2x2_final_desc.
   ///
   /// In en, this message translates to:
-  /// **'Determinant = (Main Diagonal) - (Anti-Diagonal): ({main}) - ({anti}) = {det}.'**
+  /// **'Determinant = (Main Diagonal) − (Anti-Diagonal): ({main}) − ({anti}) = {det}.'**
   String det_2x2_final_desc(Object anti, Object det, Object main);
 
   /// No description provided for @det_sarrus_pos_title.
@@ -646,19 +646,19 @@ abstract class AppLocalizations {
   /// No description provided for @det_sarrus_final_desc.
   ///
   /// In en, this message translates to:
-  /// **'Determinant = (Positive Diagonals) - (Negative Diagonals): ({pos}) - ({neg}) = {det}.'**
+  /// **'Determinant = (Positive Diagonals) − (Negative Diagonals): ({pos}) − ({neg}) = {det}.'**
   String det_sarrus_final_desc(Object det, Object neg, Object pos);
 
   /// No description provided for @det_singular_column_title.
   ///
   /// In en, this message translates to:
-  /// **'Zero Column Encountered'**
+  /// **'No Pivot in This Column'**
   String get det_singular_column_title;
 
   /// No description provided for @det_singular_column_desc.
   ///
   /// In en, this message translates to:
-  /// **'All entries in column {col} are zero. The determinant of this matrix is 0.'**
+  /// **'Column {col} has no non-zero entry on or below the main diagonal, so it has no pivot and the determinant is 0.'**
   String det_singular_column_desc(Object col);
 
   /// No description provided for @det_row_swap_title.
@@ -670,7 +670,7 @@ abstract class AppLocalizations {
   /// No description provided for @det_row_swap_desc.
   ///
   /// In en, this message translates to:
-  /// **'Swapping Row {rowA} and Row {rowB} negates the determinant sign.'**
+  /// **'Swapping Row {rowA} and Row {rowB} reverses the sign of the determinant.'**
   String det_row_swap_desc(Object rowA, Object rowB);
 
   /// No description provided for @det_diagonal_product_title.
@@ -742,7 +742,7 @@ abstract class AppLocalizations {
   /// No description provided for @inverse_block_init_desc.
   ///
   /// In en, this message translates to:
-  /// **'Augmented the {n}x{n} matrix A with the identity matrix I.'**
+  /// **'Augmented the {n}×{n} matrix A with the identity matrix I.'**
   String inverse_block_init_desc(Object n);
 
   /// No description provided for @inverse_block_extract_title.
@@ -862,7 +862,7 @@ abstract class AppLocalizations {
   /// No description provided for @eigen_trace_det_desc.
   ///
   /// In en, this message translates to:
-  /// **'For a 2x2 matrix, the characteristic equation is λ² - tr(A)λ + det(A) = 0 with trace = {trace} and det = {det}.'**
+  /// **'For a 2×2 matrix, the characteristic equation is λ² − tr(A)λ + det(A) = 0 with trace = {trace} and det = {det}.'**
   String eigen_trace_det_desc(Object det, Object trace);
 
   /// No description provided for @eigen_complex_title.
@@ -904,7 +904,7 @@ abstract class AppLocalizations {
   /// No description provided for @eigen_3x3_poly_desc.
   ///
   /// In en, this message translates to:
-  /// **'For a 3x3 matrix, the characteristic equation is {poly} with trace = {trace} and det = {det}.'**
+  /// **'For a 3×3 matrix, the characteristic equation is {poly} with trace = {trace} and det = {det}.'**
   String eigen_3x3_poly_desc(Object det, Object poly, Object trace);
 
   /// No description provided for @eigen_roots_surd_desc.
@@ -1015,7 +1015,7 @@ abstract class AppLocalizations {
   /// No description provided for @lu_swap_desc.
   ///
   /// In en, this message translates to:
-  /// **'Pivot was 0. Swapped Row {rowA} with Row {rowB} (requires permutation matrix P).'**
+  /// **'Pivot was 0. Swapped Row {rowA} with Row {rowB} (requires permutation matrix P). Any multipliers already stored in L move with their rows.'**
   String lu_swap_desc(Object rowA, Object rowB);
 
   /// No description provided for @lu_elim_title.
@@ -1027,7 +1027,7 @@ abstract class AppLocalizations {
   /// No description provided for @lu_elim_desc.
   ///
   /// In en, this message translates to:
-  /// **'Multiplier m_{target}{source} = {multiplier} is saved in L at ({target},{source}). Row operation on U: R_{target} ← R_{target} - ({multiplier})R_{source}.'**
+  /// **'Multiplier m_{target}{source} = {multiplier} is saved in L at ({target},{source}). Row operation on U: R_{target} ← R_{target} − ({multiplier})R_{source}.'**
   String lu_elim_desc(Object multiplier, Object source, Object target);
 
   /// No description provided for @lu_final_title.
@@ -1045,7 +1045,7 @@ abstract class AppLocalizations {
   /// No description provided for @practiceTitle.
   ///
   /// In en, this message translates to:
-  /// **'Self-Test (Practice Mode)'**
+  /// **'Self-Test'**
   String get practiceTitle;
 
   /// No description provided for @practiceScore.
@@ -1108,17 +1108,11 @@ abstract class AppLocalizations {
   /// **'Total Score: {score} / {total}'**
   String practiceTotalScore(Object score, Object total);
 
-  /// No description provided for @practicePerfectScore.
+  /// No description provided for @practiceResultNote.
   ///
   /// In en, this message translates to:
-  /// **'Great job! You answered all questions correctly for a perfect score!'**
-  String get practicePerfectScore;
-
-  /// No description provided for @practiceGoodEffort.
-  ///
-  /// In en, this message translates to:
-  /// **'Good effort! Try again to master matrix operations even further.'**
-  String get practiceGoodEffort;
+  /// **'You can repeat these questions or try a round of new ones.'**
+  String get practiceResultNote;
 
   /// No description provided for @practiceReturnTopics.
   ///
@@ -1555,7 +1549,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideDetReason.
   ///
   /// In en, this message translates to:
-  /// **'The determinant measures signed area or volume scaling. Add the products marked + and subtract those marked −; a zero determinant means the transformation loses a dimension.'**
+  /// **'The determinant measures signed area or volume scaling. Add the products marked + and subtract those marked −; a zero determinant means the transformation loses at least one dimension.'**
   String get guideDetReason;
 
   /// No description provided for @settings.
@@ -1798,6 +1792,18 @@ abstract class AppLocalizations {
   /// **'Reset progress'**
   String get resetProgress;
 
+  /// No description provided for @resetProgressConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This clears your finished topics and where you left off. It cannot be undone.'**
+  String get resetProgressConfirm;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
   /// No description provided for @settingsStorageError.
   ///
   /// In en, this message translates to:
@@ -1815,12 +1821,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exact'**
   String get resultExact;
-
-  /// No description provided for @resultApproximate.
-  ///
-  /// In en, this message translates to:
-  /// **'Approximate'**
-  String get resultApproximate;
 
   /// No description provided for @checkTitle.
   ///
@@ -1879,7 +1879,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkEigen.
   ///
   /// In en, this message translates to:
-  /// **'A only stretches v: Av equals λv.'**
+  /// **'A only scales v: Av equals λv.'**
   String get checkEigen;
 
   /// No description provided for @seeAsTransform.
@@ -1893,12 +1893,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Complete'**
   String get resultComplete;
-
-  /// No description provided for @resultPartial.
-  ///
-  /// In en, this message translates to:
-  /// **'Partial'**
-  String get resultPartial;
 
   /// No description provided for @resultUnsupported.
   ///
@@ -2047,7 +2041,7 @@ abstract class AppLocalizations {
   /// No description provided for @quizQ3Prompt.
   ///
   /// In en, this message translates to:
-  /// **'The pivot entry in row 2 is -3. Which operation scales this row to produce a leading one (1)?'**
+  /// **'The pivot entry in row 2 is −3. Which operation scales this row to produce a leading one (1)?'**
   String get quizQ3Prompt;
 
   /// No description provided for @quizQ3Explanation.
@@ -2257,7 +2251,7 @@ abstract class AppLocalizations {
   /// No description provided for @genElimFeedbackSign.
   ///
   /// In en, this message translates to:
-  /// **'With the opposite sign the entry grows instead of becoming 0.'**
+  /// **'With the opposite sign the entry doubles instead of becoming 0.'**
   String get genElimFeedbackSign;
 
   /// No description provided for @genElimFeedbackRatio.
@@ -2359,7 +2353,7 @@ abstract class AppLocalizations {
   /// No description provided for @genInverseFeedbackNegated.
   ///
   /// In en, this message translates to:
-  /// **'Every entry is negated here; only b and c change sign.'**
+  /// **'The wrong signs changed: b and c change sign, a and d do not.'**
   String get genInverseFeedbackNegated;
 
   /// No description provided for @newQuestions.
@@ -2455,7 +2449,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideLuReason.
   ///
   /// In en, this message translates to:
-  /// **'Target {entry} ÷ pivot {pivot} = {ratio}. Subtracting {ratio} times the pivot row cancels the target, and the same {ratio} is written into L at ({row}, {column}), so L · U rebuilds A.'**
+  /// **'Target {entry} ÷ pivot {pivot} = {ratio}. Subtracting {ratio} times the pivot row cancels the target, and the same {ratio} is written into L at ({row}, {column}), so L · U rebuilds A with any row swaps applied.'**
   String guideLuReason(
     String entry,
     String pivot,

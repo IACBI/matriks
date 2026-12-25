@@ -109,9 +109,12 @@ class EigenSolver {
       final trace = a + d;
       final det = (a * d) - (b * c);
       final traceFormula =
-          '${operandLatex(a)} + ${operandLatex(d)} = ${trace.toLatex()}';
+          '${formulaOperandLatex(a)} + ${formulaOperandLatex(d)} = ${trace.toLatex()}';
+      String product(Rational x, Rational y) => bracketLatex(
+        '${formulaOperandLatex(x)} \\cdot ${formulaOperandLatex(y)}',
+      );
       final detFormula =
-          '(${operandLatex(a)} \\cdot ${operandLatex(d)}) - (${operandLatex(b)} \\cdot ${operandLatex(c)}) = ${det.toLatex()}';
+          '${product(a, d)} - ${product(b, c)} = ${det.toLatex()}';
       steps.add(
         MatrixStep(
           stepIndex: ++stepCounter,

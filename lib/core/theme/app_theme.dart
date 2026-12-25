@@ -8,7 +8,6 @@ class AppTheme {
   static const accentCyan = Color(0xFF1683A5);
   static const accentGreen = Color(0xFF208466);
   static const accentRed = Color(0xFFD14848);
-  static const accentIndigo = Color(0xFF6575C5);
   static const scaffoldLight = Color(0xFFF5F7FA);
   static const surfaceLight = Color(0xFFFFFFFF);
   static const surfaceVariantLight = Color(0xFFEDF0F4);
@@ -78,7 +77,15 @@ class AppTheme {
           surface: surface,
           onSurface: ink,
           onSurfaceVariant: secondaryInk,
+          // Every tone Material picks a component's surface from. Left out,
+          // they keep the seed's own greys, and the menus did.
+          surfaceContainerLowest: surface,
+          surfaceContainerLow: surface,
+          surfaceContainer: surface,
+          surfaceContainerHigh: surface,
           surfaceContainerHighest: variant,
+          surfaceBright: surface,
+          surfaceDim: background,
           outline: dark ? borderSubtleDark : borderSubtleLight,
           outlineVariant: border,
           error: dark ? const Color(0xFFFFB4AB) : const Color(0xFFB3261E),
@@ -321,6 +328,11 @@ class AppTheme {
           overflow: TextOverflow.visible,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      ),
+      // A menu opens over cards of its own colour, so it has their border.
+      popupMenuTheme: PopupMenuThemeData(
+        color: surface,
+        shape: shape.copyWith(side: BorderSide(color: border)),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: surface,

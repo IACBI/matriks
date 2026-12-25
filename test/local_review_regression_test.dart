@@ -555,6 +555,90 @@ void main() {
     }
   });
 
+  test('Every other character the app shows is in the bundled text font', () {
+    final symbols = _cmapFormat4(
+      File('assets/fonts/MatriksSymbols-Regular.ttf').readAsBytesSync(),
+    );
+    final sources = [
+      for (final locale in ['en', 'tr', 'es', 'ru'])
+        File('lib/l10n/app_$locale.arb'),
+      for (final folder in ['lib', 'packages/matrix_engine/lib'])
+        for (final file in Directory(folder).listSync(recursive: true))
+          if (file is File &&
+              file.path.endsWith('.dart') &&
+              !file.path.contains('generated'))
+            file,
+    ];
+    final comment = RegExp(r'^\s*//.*$', multiLine: true);
+    final used = <int>{
+      for (final file in sources)
+        for (final rune
+            in file.readAsStringSync().replaceAll(comment, '').runes)
+          if (rune >= 0x20 && rune < 0x2E80 && !symbols.contains(rune)) rune,
+    };
+    // Not only ASCII: Turkish, Cyrillic and typographic signs count.
+    expect(used, containsAll('ğЖ−√λ'.runes));
+    for (final (style, weight) in [
+      ('Regular', 400),
+      ('Medium', 500),
+      ('Bold', 700),
+    ]) {
+      final missing = used.difference(
+        _cmapFormat4(File('assets/fonts/Roboto-$style.ttf').readAsBytesSync()),
+      );
+      expect(
+        missing,
+        isEmpty,
+        reason:
+            'rerun tool/build_text_font.py; $style lacks '
+            '${String.fromCharCodes(missing)}',
+      );
+      // CanvasKit draws text in this family only if it carries this name.
+      expect(
+        File('pubspec.yaml').readAsStringSync().replaceAll('\r', ''),
+        matches(
+          RegExp(
+            '- family: Roboto\n(?:.*\n)*?'
+            '.*assets/fonts/Roboto-$style\\.ttf\n *weight: $weight\\b',
+          ),
+        ),
+      );
+    }
+  });
+
+  // On Android and Linux the family's name is also Material's default; text
+  // that asked for it would switch from the system font to the web subset.
+  testWidgets(
+    'Only the web build draws with the bundled Roboto',
+    variant: TargetPlatformVariant.all(),
+    (tester) async {
+      final families = <String?>{};
+      void collect() {
+        for (final text in tester.widgetList<RichText>(
+          find.byType(RichText, skipOffstage: false),
+        )) {
+          text.text.visitChildren((span) {
+            families.add(span.style?.fontFamily);
+            return true;
+          });
+        }
+      }
+
+      await tester.pumpWidget(const MatrixEducatorApp());
+      await tester.pumpAndSettle();
+      collect();
+      for (final MapEntry(key: name, value: solution) in _lessons().entries) {
+        await tester.pumpWidget(
+          _app(StepPlayerScreen(solution: solution, topicTitle: name)),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+        collect();
+      }
+      expect(families, isNotEmpty);
+      expect(families, isNot(contains('Roboto')));
+    },
+  );
+
   // Desktop platforms build ExpansionTile semantics differently from the
   // default test platform; Windows is where the merged name was heard.
   testWidgets(

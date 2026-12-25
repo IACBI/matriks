@@ -203,4 +203,52 @@ void main() {
       }
     },
   );
+
+  test('A slow store keeps the saved progress under early changes', () async {
+    final repository = MemoryPreferences()
+      ..delayedRead = Completer<SettingsState?>()
+      ..saved = const SettingsState(
+        themeMode: ThemeMode.dark,
+        locale: Locale('tr'),
+        lastTopic: 'rref',
+        completedTopics: {'gauss', 'rref'},
+      );
+    final stored = repository.saved!;
+    final cubit = SettingsCubit(repository: repository);
+    addTearDown(cubit.close);
+    final loading = cubit.restore();
+    // The learner is faster than the store.
+    cubit.openTopic('eigen');
+    cubit.completeTopic('eigen');
+    cubit.setDefaultSpeed(2);
+    await cubit.flushed;
+    expect(repository.saved, stored, reason: 'defaults were written');
+
+    repository.delayedRead!.complete(stored);
+    await loading;
+    await cubit.flushed;
+    const merged = SettingsState(
+      themeMode: ThemeMode.dark,
+      locale: Locale('tr'),
+      defaultPlaybackSpeed: 2,
+      lastTopic: 'eigen',
+      completedTopics: {'gauss', 'rref', 'eigen'},
+    );
+    expect(cubit.state, merged);
+    expect(repository.saved, merged);
+  });
+
+  test('Changes made before a failed load are still saved', () async {
+    final repository = MemoryPreferences()
+      ..delayedRead = Completer<SettingsState?>();
+    final cubit = SettingsCubit(repository: repository);
+    addTearDown(cubit.close);
+    final loading = cubit.restore();
+    cubit.setDefaultSpeed(2);
+    repository.delayedRead!.completeError(StateError('unavailable'));
+    await loading;
+    await cubit.flushed;
+    expect(repository.saved!.defaultPlaybackSpeed, 2);
+    expect(cubit.state.storageError, isFalse);
+  });
 }

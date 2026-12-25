@@ -58,19 +58,22 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
   /// eigenvectors. None for complex eigenvalues or a multiple of the
   /// identity, where every direction qualifies.
   List<Offset> get _eigenDirections {
-    final t = _target;
-    if (t.b.abs() < 1e-9 && t.c.abs() < 1e-9 && (t.a - t.d).abs() < 1e-9) {
-      return const [];
+    final spread = a - d;
+    if (b.isZero && c.isZero) {
+      return spread.isZero ? const [] : const [Offset(1, 0), Offset(0, -1)];
     }
-    final trace = t.a + t.d;
-    final disc = trace * trace - 4 * t.determinant;
-    if (disc < -1e-12) return const [];
-    final root = math.sqrt(math.max(disc, 0));
+    // Decided exactly: rounding made the double root of a defective matrix
+    // look complex and left its line out.
+    final disc = spread * spread + QuadraticSurd.fromInt(4) * b * c;
+    if (disc.sign < 0) return const [];
+    final root = math.sqrt(math.max(disc.toDouble(), 0));
+    final gap = spread.toDouble();
     final directions = <Offset>[];
-    for (final lambda in {(trace + root) / 2, (trace - root) / 2}) {
-      var v = Offset(t.b, lambda - t.a);
-      if (v.distance < 1e-9) v = Offset(lambda - t.d, t.c);
-      if (v.distance < 1e-9) continue;
+    for (final r in {root, -root}) {
+      // From the rows of A − λI, with λ = (a + d + r) / 2.
+      final v = b.isZero
+          ? Offset((gap + r) / 2, _target.c)
+          : Offset(_target.b, (r - gap) / 2);
       final unit = Offset(v.dx, -v.dy) / v.distance;
       if (directions.every(
         (u) => (u.dx * unit.dy - u.dy * unit.dx).abs() > 1e-6,
@@ -82,6 +85,7 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
   }
 
   final FocusNode _focusNode = FocusNode();
+  bool _wasShown = false;
 
   @override
   void initState() {
@@ -108,7 +112,16 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Muting a ticker alone still counts elapsed time while the page is hidden.
-    if (!TickerMode.valuesOf(context).enabled) _animController.stop();
+    final shown = TickerMode.valuesOf(context).enabled;
+    if (!shown) _animController.stop();
+    // The tab was opened, or returned to: the focus is still on the tab bar
+    // or on another page, where the shortcuts do nothing.
+    if (shown && !_wasShown) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focusNode.requestFocus();
+      });
+    }
+    _wasShown = shown;
   }
 
   @override
@@ -174,7 +187,12 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
   }
 
   KeyEventResult _handleKeyEvent(KeyEvent event) {
-    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    if (event is! KeyDownEvent ||
+        HardwareKeyboard.instance.isControlPressed ||
+        HardwareKeyboard.instance.isMetaPressed ||
+        HardwareKeyboard.instance.isAltPressed) {
+      return KeyEventResult.ignored;
+    }
     final key = event.logicalKey;
 
     if (key == LogicalKeyboardKey.space) {

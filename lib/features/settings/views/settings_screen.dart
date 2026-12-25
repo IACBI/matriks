@@ -204,7 +204,7 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     if (s.completedTopics.isNotEmpty || s.lastTopic != null)
                       TextButton.icon(
-                        onPressed: cubit.resetProgress,
+                        onPressed: () => _confirmReset(context, cubit),
                         icon: const Icon(Icons.flag_outlined),
                         label: Text(l.resetProgress),
                       ),
@@ -216,6 +216,28 @@ class SettingsScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _confirmReset(BuildContext context, SettingsCubit cubit) async {
+    final l = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l.resetProgress),
+        content: Text(l.resetProgressConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l.resetProgress),
+          ),
+        ],
+      ),
+    );
+    if (confirmed ?? false) cubit.resetProgress();
   }
 
   Future<void> _capture(

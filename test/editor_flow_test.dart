@@ -1,0 +1,76 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:matriks/app.dart';
+import 'package:matriks/features/matrix_input/views/matrix_input_screen.dart';
+import 'package:matriks/features/step_player/views/step_player_screen.dart';
+import 'package:matriks/features/topics/models/topic_item.dart';
+import 'package:matriks/features/topics/views/topics_screen.dart';
+
+Future<void> openEditor(WidgetTester tester) async {
+  await tester.pumpWidget(const MatrixEducatorApp());
+  await tester.pumpAndSettle();
+  unawaited(
+    Navigator.of(tester.element(find.byType(TopicsScreen))).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MatrixInputScreen(topic: TopicItem.of(TopicType.rref)),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('The undo notice of a preset goes away with the editor', (
+    tester,
+  ) async {
+    await openEditor(tester);
+    await tester.tap(find.byTooltip('Clear'));
+    await tester.pumpAndSettle();
+    expect(find.text('Undo'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(MatrixInputScreen), findsNothing);
+    expect(find.text('Undo'), findsNothing);
+  });
+
+  testWidgets('The undo notice of a preset expires', (tester) async {
+    await openEditor(tester);
+    await tester.tap(find.byTooltip('Clear'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Undo'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(find.text('Undo'), findsNothing);
+  });
+
+  testWidgets('Leaving the editor during a solve opens no lesson', (
+    tester,
+  ) async {
+    await openEditor(tester);
+    await tester.runAsync(() async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      // The solve finishes during the exit transition, while the editor is
+      // still mounted.
+      await tester.pageBack();
+      await tester.pump(const Duration(milliseconds: 16));
+      final deadline = DateTime.now().add(const Duration(seconds: 20));
+      while (find.byType(CircularProgressIndicator).evaluate().isNotEmpty &&
+          DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await tester.pump();
+      }
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+    await tester.pumpAndSettle();
+    expect(find.byType(StepPlayerScreen), findsNothing);
+    expect(find.byType(TopicsScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

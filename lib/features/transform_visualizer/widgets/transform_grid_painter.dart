@@ -41,6 +41,9 @@ class TransformGridPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // A window can pass through a size with no room for the canvas; the
+    // number of grid lines would be infinite.
+    if (size.isEmpty) return;
     final center = Offset(size.width / 2, size.height / 2);
     final unitScale = math.min(size.width, size.height) / (2 * viewRadius);
 
@@ -231,7 +234,7 @@ class TransformGridPainter extends CustomPainter {
         text: isZero ? '$label = 0' : label,
         style: TextStyle(
           color: color,
-          fontWeight: FontWeight.w900,
+          fontWeight: FontWeight.w800,
           fontSize: 13 * textScale,
           // î and ĵ come from the bundled symbol font, not a runtime fetch.
           fontFamilyFallback: AppTheme.symbolFallback,
