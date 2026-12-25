@@ -8,8 +8,7 @@ import 'features/settings/data/preferences_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // The bundled symbol and CJK fonts are renamed subsets; their licenses
-  // travel with them.
+  // The bundled fonts are subsets; their licenses travel with them.
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(const [
       'MatriksSymbols (DejaVu Sans subset)',
@@ -19,6 +18,11 @@ Future<void> main() async {
     yield LicenseEntryWithLineBreaks(const [
       'MatriksCJK (Noto Sans SC subset)',
     ], await rootBundle.loadString('assets/fonts/LICENSE-MatriksCJK.txt'));
+  });
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(const [
+      'Roboto (subset)',
+    ], await rootBundle.loadString('assets/fonts/LICENSE-Roboto.txt'));
   });
   final preferences = LocalPreferencesRepository();
   // Read saved preferences before the first frame so a dark-mode or

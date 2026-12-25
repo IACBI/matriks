@@ -32,6 +32,7 @@ flutter:
     - assets/flags/
     - assets/fonts/LICENSE-MatriksSymbols.txt
     - assets/fonts/LICENSE-MatriksCJK.txt
+    - assets/fonts/LICENSE-Roboto.txt
   generate: true
   uses-material-design: true
 
@@ -46,4 +47,16 @@ flutter:
       fonts:
         - asset: assets/fonts/MatriksCJK-Regular.ttf
         - asset: assets/fonts/MatriksCJK-Bold.ttf
+          weight: 700
+    # The web build's text font. Bundled under this name it replaces the
+    # engine's single regular weight, from which bold text was smeared. No
+    # style names the family, so other platforms keep their system font.
+    # Rebuild with tool/build_text_font.py.
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-Bold.ttf
           weight: 700
