@@ -60,12 +60,46 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
   bool get _matrixHasFocus =>
       _cellNodes.any((row) => row.any((node) => node.hasPrimaryFocus));
 
+  /// The whole-page scroll of the stacked editor on a short screen.
+  final _page = ScrollController();
+  bool _movedByKeypad = false;
+
+  /// Scrolls the selected cell into view. A move made on the keypad leaves
+  /// the page alone: the key being tapped is on it and would slide away.
+  void _revealSelectedCell() {
+    final state = context.read<MatrixInputCubit>().state;
+    final cell = _cellNodes[state.focusedRow][state.focusedCol].context;
+    if (cell == null) return;
+    // As Scrollable.ensureVisible does, but it cannot skip the page.
+    final target = cell.findRenderObject()!;
+    var inner = target;
+    var scrollable = Scrollable.maybeOf(cell);
+    while (scrollable != null) {
+      if (!_movedByKeypad || scrollable.widget.controller != _page) {
+        for (final edge in [
+          ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        ]) {
+          scrollable.position.ensureVisible(
+            inner,
+            targetRenderObject: target,
+            duration: AppTheme.motion(context, 150),
+            alignmentPolicy: edge,
+          );
+        }
+      }
+      inner = scrollable.context.findRenderObject()!;
+      scrollable = Scrollable.maybeOf(scrollable.context);
+    }
+  }
+
   void _focusSelectedCell() {
     final state = context.read<MatrixInputCubit>().state;
     _cellNodes[state.focusedRow][state.focusedCol].requestFocus();
   }
 
   void _selectCell(int row, int col) {
+    _movedByKeypad = false;
     context.read<MatrixInputCubit>().setFocus(row, col);
     _focusSelectedCell();
   }
@@ -84,6 +118,7 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
   /// the keyboard; otherwise it moves to the matrix, so that Enter afterwards
   /// solves instead of pressing a button used earlier.
   void _onKeypad(VoidCallback action) {
+    _movedByKeypad = true;
     action();
     final focused = FocusManager.instance.primaryFocus?.context;
     if (focused?.findAncestorWidgetOfExactType<CustomNumpad>() == null) {
@@ -93,6 +128,7 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
 
   @override
   void dispose() {
+    _page.dispose();
     for (final row in _cellNodes) {
       for (final node in row) {
         node.dispose();
@@ -117,13 +153,23 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
         screen.width > screen.height &&
         screen.height < 500 &&
         screen.width >= 600;
+    // An error can take half a phone screen at 200% text, so from here on the
+    // hint scrolls with the matrix and the keypad with the page.
+    final isLargeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
 
     return BlocConsumer<MatrixInputCubit, MatrixInputState>(
       listenWhen: (before, after) =>
           before.focusedRow != after.focusedRow ||
-          before.focusedCol != after.focusedCol,
+          before.focusedCol != after.focusedCol ||
+          before.activeMatrix != after.activeMatrix ||
+          before.focusedValue != after.focusedValue,
       listener: (context, state) {
         if (_matrixHasFocus) _focusSelectedCell();
+        // After the frame: the matrix, or a message under it, may just be
+        // appearing.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _revealSelectedCell();
+        });
       },
       builder: (context, state) {
         final cubit = context.read<MatrixInputCubit>();
@@ -153,6 +199,7 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
             return KeyEventResult.ignored;
           }
           final key = event.logicalKey;
+          _movedByKeypad = false;
           // Held down, only the keys that delete or move repeat.
           if (event is KeyRepeatEvent &&
               key != LogicalKeyboardKey.backspace &&
@@ -336,121 +383,148 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
             );
         }
 
-        Widget buildMatrixCanvas() {
-          return Column(
-            children: [
-              Expanded(
-                child: Center(
-                  child: SingleChildScrollView(
-                    child: Column(
+        Widget buildMatrix() => SidewaysScroll(
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MatrixBracket(height: currentRows * 60 - 8, isLeft: true),
+                const SizedBox(width: 4),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List.generate(currentRows, (r) {
+                    return Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SidewaysScroll(
-                          child: Container(
-                            padding: const EdgeInsets.all(12),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                MatrixBracket(
-                                  height: currentRows * 60 - 8,
-                                  isLeft: true,
-                                ),
-                                const SizedBox(width: 4),
-                                Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: List.generate(currentRows, (r) {
-                                    return Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: List.generate(currentCols, (c) {
-                                        final isFocused =
-                                            r == state.focusedRow &&
-                                            c == state.focusedCol;
-                                        final cellVal = currentData[r][c];
-                                        final hasError =
-                                            _invalidCell ==
-                                                (state.activeMatrix, r, c) &&
-                                            Rational.tryParse(cellVal) == null;
+                      children: List.generate(currentCols, (c) {
+                        final isFocused =
+                            r == state.focusedRow && c == state.focusedCol;
+                        final cellVal = currentData[r][c];
+                        final hasError =
+                            _invalidCell == (state.activeMatrix, r, c) &&
+                            Rational.tryParse(cellVal) == null;
 
-                                        final cellWidget = EditorCell(
-                                          focusNode: _cellNodes[r][c],
-                                          label: l10n.inputCell(
-                                            isA ? 'A' : 'B',
-                                            r + 1,
-                                            c + 1,
-                                          ),
-                                          value: cellVal,
-                                          selected: isFocused,
-                                          error: hasError ? _inputError : null,
-                                          onTap: () => _selectCell(r, c),
-                                          onFocused: () => _onCellFocused(r, c),
-                                        );
+                        final cellWidget = EditorCell(
+                          focusNode: _cellNodes[r][c],
+                          label: l10n.inputCell(isA ? 'A' : 'B', r + 1, c + 1),
+                          value: cellVal,
+                          selected: isFocused,
+                          error: hasError ? _inputError : null,
+                          onTap: () => _selectCell(r, c),
+                          onFocused: () => _onCellFocused(r, c),
+                        );
 
-                                        if (topic.isAugmentedSystem &&
-                                            c == currentCols - 2) {
-                                          return Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              cellWidget,
-                                              Container(
-                                                width: 2,
-                                                height: 42,
-                                                margin:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 4,
-                                                    ),
-                                                decoration: BoxDecoration(
-                                                  // Neutral, as in the player: the
-                                                  // divider marks structure, not a
-                                                  // role.
-                                                  color:
-                                                      theme.colorScheme.outline,
-                                                  borderRadius:
-                                                      BorderRadius.circular(1),
-                                                ),
-                                              ),
-                                            ],
-                                          );
-                                        }
+                        if (topic.isAugmentedSystem && c == currentCols - 2) {
+                          return Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              cellWidget,
+                              Container(
+                                width: 2,
+                                height: 42,
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  // Neutral, as in the player: the
+                                  // divider marks structure, not a
+                                  // role.
+                                  color: theme.colorScheme.outline,
+                                  borderRadius: BorderRadius.circular(1),
+                                ),
+                              ),
+                            ],
+                          );
+                        }
 
-                                        return cellWidget;
-                                      }),
-                                    );
-                                  }),
-                                ),
-                                const SizedBox(width: 4),
-                                MatrixBracket(
-                                  height: currentRows * 60 - 8,
-                                  isLeft: false,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        // Under the matrix rather than at the top of the
-                        // panel: on a wide screen a cell's error stayed a
-                        // screen away from the cell it names.
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                          child: Semantics(
-                            liveRegion: true,
-                            child: Text(
-                              visibleError ?? l10n.inputHelp,
-                              textAlign: TextAlign.center,
-                              // An error reads at body size; the standing
-                              // hint stays secondary.
-                              style: visibleError != null
-                                  ? theme.textTheme.bodyMedium?.copyWith(
-                                      color: theme.colorScheme.error,
-                                    )
-                                  : theme.textTheme.bodySmall,
-                            ),
-                          ),
-                        ),
-                      ],
+                        return cellWidget;
+                      }),
+                    );
+                  }),
+                ),
+                const SizedBox(width: 4),
+                MatrixBracket(height: currentRows * 60 - 8, isLeft: false),
+              ],
+            ),
+          ),
+        );
+
+        // What the learner has to read now: the error, or a long entry in
+        // full. It stays in view when the matrix scrolls.
+        final message =
+            visibleError ??
+            (EditorCell.fits(context, state.focusedValue)
+                ? null
+                : '${l10n.inputCell(isA ? 'A' : 'B', state.focusedRow + 1, state.focusedCol + 1)}: ${state.focusedValue}');
+
+        Widget buildHint() {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+            child: Semantics(
+              liveRegion: visibleError != null,
+              // Not the entry written out below: the cell announces its own
+              // value, and a live region would repeat it at every digit.
+              label: visibleError ?? l10n.inputHelp,
+              excludeSemantics: true,
+              child: Stack(
+                alignment: Alignment.topCenter,
+                children: [
+                  // Keeps its room under a message, so that a centred matrix
+                  // does not move while its entry is being typed.
+                  Visibility(
+                    visible: message == null,
+                    maintainSize: true,
+                    maintainAnimation: true,
+                    maintainState: true,
+                    child: Text(
+                      l10n.inputHelp,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall,
                     ),
+                  ),
+                  if (message != null)
+                    Text(
+                      message,
+                      textAlign: TextAlign.center,
+                      // An error reads at body size; the hint and an entry
+                      // stay secondary.
+                      style: visibleError != null
+                          ? theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.error,
+                            )
+                          : theme.textTheme.bodySmall,
+                    ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        // The hint sits under the matrix rather than at the top of the panel:
+        // on a wide screen a cell's error stayed a screen away from the cell
+        // it names.
+        Widget buildMatrixCanvas() {
+          if (isLargeText) {
+            return Center(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [buildMatrix(), buildHint()],
+                ),
+              ),
+            );
+          }
+          return Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [buildMatrix(), if (message == null) buildHint()],
                   ),
                 ),
               ),
+              if (message != null) buildHint(),
             ],
           );
         }
@@ -528,6 +602,9 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
               ],
             ),
             body: SafeArea(
+              // Stacked, the keypad is the last thing on the page and carries
+              // its surface down to the edge of the screen itself.
+              bottom: isShortLandscape || screen.width >= 960,
               child: AbsorbPointer(
                 absorbing: _isSolving,
                 child: LayoutBuilder(
@@ -535,9 +612,7 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
                     final isLandscape =
                         MediaQuery.of(context).orientation ==
                         Orientation.landscape;
-                    final isWide =
-                        constraints.maxWidth >= 960 &&
-                        MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+                    final isWide = constraints.maxWidth >= 960 && !isLargeText;
 
                     if (isWide || isShortLandscape) {
                       return Row(
@@ -638,63 +713,109 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
                       );
                     }
 
-                    // Portrait mode layout
-                    final editorChildren = <Widget>[
-                      // Top Settings: Dimension Selector & Dual Matrix Switcher
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        child: Column(
-                          children: [
-                            if (topic.isDualMatrix) ...[
-                              SegmentedButton<int>(
-                                segments: [
-                                  ButtonSegment(
-                                    value: 0,
-                                    label: Text(l10n.matrixA),
-                                  ),
-                                  ButtonSegment(
-                                    value: 1,
-                                    label: Text(l10n.matrixB),
-                                  ),
-                                ],
-                                selected: {state.activeMatrix},
-                                onSelectionChanged: (set) =>
-                                    cubit.selectMatrix(set.first),
-                              ),
-                              const SizedBox(height: 8),
-                            ],
-                            buildDimensionRow(),
+                    // Top settings: matrix switcher and size.
+                    final settings = Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      child: Column(
+                        children: [
+                          if (topic.isDualMatrix) ...[
+                            SegmentedButton<int>(
+                              segments: [
+                                ButtonSegment(
+                                  value: 0,
+                                  label: Text(l10n.matrixA),
+                                ),
+                                ButtonSegment(
+                                  value: 1,
+                                  label: Text(l10n.matrixB),
+                                ),
+                              ],
+                              selected: {state.activeMatrix},
+                              onSelectionChanged: (set) =>
+                                  cubit.selectMatrix(set.first),
+                            ),
+                            const SizedBox(height: 8),
                           ],
+                          buildDimensionRow(),
+                        ],
+                      ),
+                    );
+                    final solve = buildSolveButton();
+                    final keypad = CustomNumpad(
+                      keyHeight: constraints.maxHeight < 620 ? 38.0 : 46.0,
+                      onKeyPressed: (key) =>
+                          _onKeypad(() => cubit.onKeyPressed(key)),
+                      onBackspace: () => _onKeypad(cubit.onBackspace),
+                      onClear: () => _onKeypad(cubit.onClear),
+                      onNextCell: () => _onKeypad(cubit.onNextCell),
+                      onNextRow: () => _onKeypad(cubit.onNextRow),
+                      onPrevCell: () => _onKeypad(cubit.onPrevCell),
+                    );
+
+                    // Solve and the keypad stay put under a matrix that
+                    // scrolls. Where that would leave less than about three
+                    // rows of it in view, the whole page scrolls instead.
+                    final pinnedHeight =
+                        (topic.isDualMatrix ? 560 : 500) *
+                        MediaQuery.textScalerOf(context).scale(1);
+                    final room =
+                        constraints.maxHeight -
+                        MediaQuery.paddingOf(context).bottom;
+                    if (room >= pinnedHeight && !isLargeText) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Flexible(
+                                  child: SingleChildScrollView(
+                                    child: Column(
+                                      children: [
+                                        settings,
+                                        buildMatrix(),
+                                        if (message == null) buildHint(),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                if (message != null) buildHint(),
+                              ],
+                            ),
+                          ),
+                          solve,
+                          keypad,
+                        ],
+                      );
+                    }
+                    return ListView(
+                      controller: _page,
+                      // The keypad adds the bottom inset inside its surface.
+                      padding: EdgeInsets.zero,
+                      children: [
+                        settings,
+                        // Room for the hint to grow into a message before
+                        // it pushes the keypad down.
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight:
+                                currentRows * 64 +
+                                110 * MediaQuery.textScalerOf(context).scale(1),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [buildMatrix(), buildHint()],
+                          ),
                         ),
-                      ),
-
-                      // Matrix Grid input canvas
-                      SizedBox(
-                        height:
-                            currentRows * 64 +
-                            110 * MediaQuery.textScalerOf(context).scale(1),
-                        child: buildMatrixCanvas(),
-                      ),
-
-                      // Solve Button
-                      buildSolveButton(),
-
-                      // Compact Custom Numpad
-                      CustomNumpad(
-                        keyHeight: constraints.maxHeight < 620 ? 38.0 : 46.0,
-                        onKeyPressed: (key) =>
-                            _onKeypad(() => cubit.onKeyPressed(key)),
-                        onBackspace: () => _onKeypad(cubit.onBackspace),
-                        onClear: () => _onKeypad(cubit.onClear),
-                        onNextCell: () => _onKeypad(cubit.onNextCell),
-                        onNextRow: () => _onKeypad(cubit.onNextRow),
-                        onPrevCell: () => _onKeypad(cubit.onPrevCell),
-                      ),
-                    ];
-                    return ListView(children: editorChildren);
+                        solve,
+                        keypad,
+                      ],
+                    );
                   },
                 ),
               ),

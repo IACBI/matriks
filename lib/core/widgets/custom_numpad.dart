@@ -105,98 +105,103 @@ class CustomNumpad extends StatelessWidget {
           ),
         ),
       ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: keysMaxWidth),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Every key has one job: the cell moves are previous cell, next
-              // row and next cell (tab); the sign key toggles the sign.
-              // Row 1: 1, 2, 3, Previous cell, Next row
-              Row(
-                children: [
-                  buildKey('1'),
-                  buildKey('2'),
-                  buildKey('3'),
-                  buildKey(
-                    'prev',
-                    onTap: onPrevCell,
-                    color: controlBg,
-                    semanticLabel: l10n?.keyPreviousCell ?? 'Previous cell',
-                    child: const Icon(Icons.arrow_back_rounded, size: 20),
-                  ),
-                  buildKey(
-                    'down',
-                    onTap: onNextRow ?? onNextCell,
-                    color: controlBg,
-                    semanticLabel: l10n?.keyNextRow ?? 'Next row',
-                    child: const Icon(Icons.arrow_downward_rounded, size: 20),
-                  ),
-                ],
-              ),
-              // Row 2: 4, 5, 6, Sign, Fraction
-              Row(
-                children: [
-                  buildKey('4'),
-                  buildKey('5'),
-                  buildKey('6'),
-                  buildKey(
-                    '±',
-                    onTap: () => onKeyPressed('-'),
-                    textColor: theme.colorScheme.primary,
-                    semanticLabel: l10n?.keySign ?? 'Toggle sign',
-                  ),
-                  buildKey(
-                    '/',
-                    textColor: theme.colorScheme.primary,
-                    semanticLabel: l10n?.keyFraction ?? 'Fraction slash',
-                  ),
-                ],
-              ),
-              // Row 3: 7, 8, 9, Backspace (wide flex: 2)
-              Row(
-                children: [
-                  buildKey('7'),
-                  buildKey('8'),
-                  buildKey('9'),
-                  buildKey(
-                    'backspace',
-                    onTap: onBackspace,
-                    color: controlBg,
-                    flex: 2,
-                    semanticLabel: l10n?.keyBackspace ?? 'Backspace',
-                    child: const Icon(Icons.backspace_outlined, size: 19),
-                  ),
-                ],
-              ),
-              // Row 4: Clear (C), Zero (0, wide), Dot (.), Tab (⇥)
-              Row(
-                children: [
-                  buildKey(
-                    'C',
-                    onTap: onClear,
-                    color: theme.colorScheme.error.withValues(
-                      alpha: isDark ? .16 : .1,
+      // Inside the surface, which reaches the edge of the screen when the
+      // keypad is at the bottom of it.
+      child: SafeArea(
+        top: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: keysMaxWidth),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Every key has one job: the cell moves are previous cell, next
+                // row and next cell (tab); the sign key toggles the sign.
+                // Row 1: 1, 2, 3, Previous cell, Next row
+                Row(
+                  children: [
+                    buildKey('1'),
+                    buildKey('2'),
+                    buildKey('3'),
+                    buildKey(
+                      'prev',
+                      onTap: onPrevCell,
+                      color: controlBg,
+                      semanticLabel: l10n?.keyPreviousCell ?? 'Previous cell',
+                      child: const Icon(Icons.arrow_back_rounded, size: 20),
                     ),
-                    textColor: theme.colorScheme.error,
-                    semanticLabel: l10n?.keyClear ?? 'Clear cell',
-                  ),
-                  buildKey('0', semanticLabel: '0', flex: 2),
-                  buildKey(
-                    '.',
-                    semanticLabel: l10n?.keyDecimal ?? 'Decimal point',
-                  ),
-                  buildKey(
-                    'tab',
-                    onTap: onNextCell,
-                    color: controlBg,
-                    semanticLabel: l10n?.keyNextCell ?? 'Next cell tab',
-                    child: const Icon(Icons.keyboard_tab_rounded, size: 20),
-                  ),
-                ],
-              ),
-            ],
+                    buildKey(
+                      'down',
+                      onTap: onNextRow ?? onNextCell,
+                      color: controlBg,
+                      semanticLabel: l10n?.keyNextRow ?? 'Next row',
+                      child: const Icon(Icons.arrow_downward_rounded, size: 20),
+                    ),
+                  ],
+                ),
+                // Row 2: 4, 5, 6, Sign, Fraction
+                Row(
+                  children: [
+                    buildKey('4'),
+                    buildKey('5'),
+                    buildKey('6'),
+                    buildKey(
+                      '±',
+                      onTap: () => onKeyPressed('-'),
+                      textColor: theme.colorScheme.primary,
+                      semanticLabel: l10n?.keySign ?? 'Toggle sign',
+                    ),
+                    buildKey(
+                      '/',
+                      textColor: theme.colorScheme.primary,
+                      semanticLabel: l10n?.keyFraction ?? 'Fraction slash',
+                    ),
+                  ],
+                ),
+                // Row 3: 7, 8, 9, Backspace (wide flex: 2)
+                Row(
+                  children: [
+                    buildKey('7'),
+                    buildKey('8'),
+                    buildKey('9'),
+                    buildKey(
+                      'backspace',
+                      onTap: onBackspace,
+                      color: controlBg,
+                      flex: 2,
+                      semanticLabel: l10n?.keyBackspace ?? 'Backspace',
+                      child: const Icon(Icons.backspace_outlined, size: 19),
+                    ),
+                  ],
+                ),
+                // Row 4: Clear (C), Zero (0, wide), Dot (.), Tab (⇥)
+                Row(
+                  children: [
+                    buildKey(
+                      'C',
+                      onTap: onClear,
+                      color: theme.colorScheme.error.withValues(
+                        alpha: isDark ? .16 : .1,
+                      ),
+                      textColor: theme.colorScheme.error,
+                      semanticLabel: l10n?.keyClear ?? 'Clear cell',
+                    ),
+                    buildKey('0', semanticLabel: '0', flex: 2),
+                    buildKey(
+                      '.',
+                      semanticLabel: l10n?.keyDecimal ?? 'Decimal point',
+                    ),
+                    buildKey(
+                      'tab',
+                      onTap: onNextCell,
+                      color: controlBg,
+                      semanticLabel: l10n?.keyNextCell ?? 'Next cell tab',
+                      child: const Icon(Icons.keyboard_tab_rounded, size: 20),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
