@@ -72,8 +72,7 @@ class InstructionLesson {
     final original = before ?? after;
     final trans = transformation;
     // Only a negative operand needs brackets: 5 - 2 \cdot 2, but 5 - (-2).
-    String math(Rational value) =>
-        value.isNegative ? '(${value.toLatex()})' : value.toLatex();
+    const math = formulaOperandLatex;
     if (trans is MatrixElementAdditionTransformation) {
       return InstructionLesson._(
         source: l10n?.guideAddSource ?? 'Match the same position in A and B.',

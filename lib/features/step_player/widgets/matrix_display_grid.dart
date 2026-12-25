@@ -1183,8 +1183,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     double progress,
     List<int> changing,
   ) {
-    String factor(Rational value) =>
-        value.isNegative ? '(${value.toLatex()})' : value.toLatex();
+    const factor = formulaOperandLatex;
     final before = widget.snapshotBefore;
     final activeColumn =
         changing[(progress * changing.length).floor().clamp(
@@ -1434,7 +1433,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     }
     if (trans is RowScaleTransformation) {
       return MathText(
-        'R_{${trans.row + 1}} \\leftarrow (${trans.scalar.toLatex()}) R_{${trans.row + 1}}',
+        'R_{${trans.row + 1}} \\leftarrow ${formulaOperandLatex(trans.scalar)} R_{${trans.row + 1}}',
         fontSize: 20,
       );
     }
