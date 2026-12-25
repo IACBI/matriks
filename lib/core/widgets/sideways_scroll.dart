@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Content that scrolls sideways when it is wider than the screen, with a
 /// visible scrollbar.
