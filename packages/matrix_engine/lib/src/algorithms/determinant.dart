@@ -258,7 +258,7 @@ class DeterminantSolver {
       }
 
       if (pivotRow == -1) {
-        // Zero column found below diagonal -> determinant is 0!
+        // Zeros on and below the diagonal: no pivot, so the determinant is 0.
         final snap = MatrixSnapshot.fromMatrix(current);
         steps.add(
           MatrixStep(
@@ -270,7 +270,7 @@ class DeterminantSolver {
             matrixBefore: snap,
             matrixAfter: snap,
             transformation: InformationalStepTransformation(
-              'Zero column encountered; determinant is 0',
+              'No pivot in this column; determinant is 0',
             ),
             highlights: [
               for (int r = col; r < n; r++)

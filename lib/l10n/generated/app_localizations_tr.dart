@@ -332,11 +332,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get det_singular_column_title => 'Sıfır Sütun Tespit Edildi';
+  String get det_singular_column_title => 'Bu Sütunda Pivot Yok';
 
   @override
   String det_singular_column_desc(Object col) {
-    return '$col. sütundaki tüm elemanlar sıfırdır. Bu matrisin determinantı 0\'dır.';
+    return '$col. sütunda, asal köşegen üzerinde veya altında sıfırdan farklı eleman yok. Bu yüzden pivot bulunamaz ve determinant 0 olur.';
   }
 
   @override
@@ -596,7 +596,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String lu_swap_desc(Object rowA, Object rowB) {
-    return 'Pivot 0 idi. Satır $rowA ile Satır $rowB takas edildi (permütasyon matrisi P gerekir).';
+    return 'Pivot 0 idi. Satır $rowA ile Satır $rowB takas edildi (permütasyon matrisi P gerekir). L matrisine daha önce yazılan çarpanlar da satırlarıyla birlikte yer değiştirir.';
   }
 
   @override

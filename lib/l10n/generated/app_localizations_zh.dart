@@ -322,11 +322,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get det_singular_column_title => '零列';
+  String get det_singular_column_title => '此列没有主元';
 
   @override
   String det_singular_column_desc(Object col) {
-    return '第 $col 列全为零，行列式为 0。';
+    return '第 $col 列对角线及其下方的元素全为零，因此没有主元，行列式为 0。';
   }
 
   @override
@@ -575,7 +575,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String lu_swap_desc(Object rowA, Object rowB) {
-    return '主元为 0。交换第 $rowA 行与第 $rowB 行，需要置换矩阵 P。';
+    return '主元为 0。交换第 $rowA 行与第 $rowB 行，需要置换矩阵 P。已存入 L 的倍数也随行移动。';
   }
 
   @override

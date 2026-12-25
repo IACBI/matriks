@@ -333,11 +333,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get det_singular_column_title => 'Columna nula';
+  String get det_singular_column_title => 'Sin pivote en esta columna';
 
   @override
   String det_singular_column_desc(Object col) {
-    return 'La columna $col es nula. El determinante es 0.';
+    return 'En la columna $col no hay ningún elemento no nulo en la diagonal ni debajo de ella; por eso no hay pivote y el determinante es 0.';
   }
 
   @override
@@ -614,7 +614,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String lu_swap_desc(Object rowA, Object rowB) {
-    return 'El pivote era 0. Intercambiamos las filas $rowA y $rowB; se necesita la matriz de permutación P.';
+    return 'El pivote era 0. Intercambiamos las filas $rowA y $rowB; se necesita la matriz de permutación P. Los multiplicadores ya guardados en L se mueven con sus filas.';
   }
 
   @override

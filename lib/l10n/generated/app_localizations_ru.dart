@@ -330,11 +330,12 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get det_singular_column_title => 'Нулевой столбец';
+  String get det_singular_column_title =>
+      'В этом столбце нет ведущего элемента';
 
   @override
   String det_singular_column_desc(Object col) {
-    return 'Столбец $col нулевой. Определитель равен 0.';
+    return 'В столбце $col на диагонали и ниже неё нет ненулевых элементов, поэтому ведущего элемента нет и определитель равен 0.';
   }
 
   @override
@@ -599,7 +600,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String lu_swap_desc(Object rowA, Object rowB) {
-    return 'Ведущий элемент равен 0. Меняем строки $rowA и $rowB; нужна матрица перестановки P.';
+    return 'Ведущий элемент равен 0. Меняем строки $rowA и $rowB; нужна матрица перестановки P. Множители, уже записанные в L, переставляются вместе со своими строками.';
   }
 
   @override

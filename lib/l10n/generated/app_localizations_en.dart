@@ -333,11 +333,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get det_singular_column_title => 'Zero Column Encountered';
+  String get det_singular_column_title => 'No Pivot in This Column';
 
   @override
   String det_singular_column_desc(Object col) {
-    return 'All entries in column $col are zero. The determinant of this matrix is 0.';
+    return 'Column $col has no non-zero entry on or below the main diagonal, so it has no pivot and the determinant is 0.';
   }
 
   @override
@@ -615,7 +615,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lu_swap_desc(Object rowA, Object rowB) {
-    return 'Pivot was 0. Swapped Row $rowA with Row $rowB (requires permutation matrix P).';
+    return 'Pivot was 0. Swapped Row $rowA with Row $rowB (requires permutation matrix P). Any multipliers already stored in L move with their rows.';
   }
 
   @override

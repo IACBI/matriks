@@ -652,13 +652,13 @@ abstract class AppLocalizations {
   /// No description provided for @det_singular_column_title.
   ///
   /// In en, this message translates to:
-  /// **'Zero Column Encountered'**
+  /// **'No Pivot in This Column'**
   String get det_singular_column_title;
 
   /// No description provided for @det_singular_column_desc.
   ///
   /// In en, this message translates to:
-  /// **'All entries in column {col} are zero. The determinant of this matrix is 0.'**
+  /// **'Column {col} has no non-zero entry on or below the main diagonal, so it has no pivot and the determinant is 0.'**
   String det_singular_column_desc(Object col);
 
   /// No description provided for @det_row_swap_title.
@@ -1015,7 +1015,7 @@ abstract class AppLocalizations {
   /// No description provided for @lu_swap_desc.
   ///
   /// In en, this message translates to:
-  /// **'Pivot was 0. Swapped Row {rowA} with Row {rowB} (requires permutation matrix P).'**
+  /// **'Pivot was 0. Swapped Row {rowA} with Row {rowB} (requires permutation matrix P). Any multipliers already stored in L move with their rows.'**
   String lu_swap_desc(Object rowA, Object rowB);
 
   /// No description provided for @lu_elim_title.
