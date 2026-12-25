@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:matrix_engine/matrix_engine.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/math_text.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
@@ -8,12 +9,17 @@ class PredictionCard extends StatefulWidget {
   final RowEliminationTransformation transformation;
   final VoidCallback onContinue;
 
+  /// Called once, when an option is chosen: the scene may then show the
+  /// factor it has been hiding.
+  final VoidCallback? onAnswered;
+
   /// Varies where the correct choice appears; the step index is enough.
   final int seed;
   const PredictionCard({
     super.key,
     required this.transformation,
     required this.onContinue,
+    this.onAnswered,
     this.seed = 0,
   });
 
@@ -43,6 +49,55 @@ class PredictionCard extends StatefulWidget {
 
 class _PredictionCardState extends State<PredictionCard> {
   Rational? _answer;
+
+  void _choose(Rational value) {
+    setState(() => _answer = value);
+    widget.onAnswered?.call();
+  }
+
+  /// Once answered, the right option and a wrong choice carry the colour and
+  /// icon that practice gives them.
+  Widget _option(Rational value, {required bool isCorrect}) {
+    final chosen = value == _answer;
+    final mark = _answer == null
+        ? null
+        : isCorrect
+        ? (AppTheme.accentGreen, Icons.check_circle_rounded)
+        : chosen
+        ? (AppTheme.accentRed, Icons.cancel_rounded)
+        : null;
+    final scheme = Theme.of(context).colorScheme;
+    final dark = scheme.brightness == Brightness.dark;
+    final button = OutlinedButton(
+      onPressed: _answer == null ? () => _choose(value) : null,
+      style: mark == null
+          ? null
+          : OutlinedButton.styleFrom(
+              disabledBackgroundColor: mark.$1.withValues(
+                alpha: dark ? .28 : .15,
+              ),
+              side: BorderSide(color: mark.$1, width: 1.5),
+            ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MathText(value.toLatex(), fontSize: 20, color: scheme.onSurface),
+          if (mark != null) ...[
+            const SizedBox(width: 8),
+            Icon(mark.$2, color: mark.$1, size: 20),
+          ],
+        ],
+      ),
+    );
+    // Merged, so "selected" belongs to the button itself.
+    return MergeSemantics(
+      child: Semantics(
+        selected: _answer == null ? null : chosen,
+        child: button,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -76,12 +131,7 @@ class _PredictionCardState extends State<PredictionCard> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 for (final value in options)
-                  OutlinedButton(
-                    onPressed: _answer == null
-                        ? () => setState(() => _answer = value)
-                        : null,
-                    child: MathText(value.toLatex(), fontSize: 20),
-                  ),
+                  _option(value, isCorrect: value == correct),
               ],
             ),
             if (_answer != null) ...[

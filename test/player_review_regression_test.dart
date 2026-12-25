@@ -1,0 +1,208 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:matriks/core/theme/app_theme.dart';
+import 'package:matriks/core/widgets/math_text.dart';
+import 'package:matriks/features/settings/cubit/settings_cubit.dart';
+import 'package:matriks/features/settings/cubit/settings_state.dart';
+import 'package:matriks/features/step_player/cubit/player_cubit.dart';
+import 'package:matriks/features/step_player/views/step_player_screen.dart';
+import 'package:matriks/features/step_player/widgets/matrix_display_grid.dart';
+import 'package:matriks/features/step_player/widgets/prediction_card.dart';
+import 'package:matriks/l10n/generated/app_localizations.dart';
+import 'package:matrix_engine/matrix_engine.dart';
+
+/// Defects found by the review of the step player (2026-12-25).
+
+Widget _app(
+  Widget home, {
+  SettingsState settings = const SettingsState(),
+  String locale = 'en',
+  bool dark = false,
+}) => BlocProvider(
+  create: (_) => SettingsCubit(initial: settings),
+  child: MaterialApp(
+    theme: AppTheme.studio(dark),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    locale: Locale(locale),
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context)
+          .copyWith(disableAnimations: settings.reduceMotion),
+      child: child!,
+    ),
+    home: home,
+  ),
+);
+
+void _size(WidgetTester tester, Size size) {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
+PlayerCubit _player(WidgetTester tester) =>
+    tester.element(find.byType(MatrixDisplayGrid)).read<PlayerCubit>();
+
+/// The factor, 7, appears nowhere in the matrix itself.
+StepSolution _elimination() => GaussJordanSolver.solve(
+  Matrix.fromInts([
+    [1, 2, 3],
+    [7, 5, 4],
+    [0, 1, 2],
+  ]),
+);
+
+/// Every text and formula inside the lesson stage that is actually painted.
+List<String> _visibleTexts(WidgetTester tester) {
+  final texts = <String>[];
+  for (final element
+      in find
+          .descendant(
+            of: find.byType(MatrixDisplayGrid),
+            matching: find.byWidgetPredicate((w) => w is Text || w is MathText),
+          )
+          .evaluate()) {
+    // Calculation lines not revealed yet are laid out but not painted.
+    var hidden = false;
+    element.visitAncestorElements((ancestor) {
+      final widget = ancestor.widget;
+      if (widget is Visibility && !widget.visible) hidden = true;
+      return !hidden;
+    });
+    if (hidden) continue;
+    final widget = element.widget;
+    texts.add(widget is MathText ? widget.latex : (widget as Text).data ?? '');
+  }
+  return texts;
+}
+
+final _options = find.descendant(
+  of: find.byType(PredictionCard),
+  matching: find.byType(OutlinedButton),
+);
+
+Finder _option(String latex) => find.ancestor(
+  of: find.byWidgetPredicate((w) => w is MathText && w.latex == latex),
+  matching: _options,
+);
+
+void main() {
+  for (final (name, settings) in const [
+    ('default settings', SettingsState()),
+    ('reduced motion', SettingsState(reduceMotion: true)),
+    (
+      'detailed explanations',
+      SettingsState(explanationLevel: ExplanationLevel.detailed),
+    ),
+  ]) {
+    testWidgets('A prediction hides its answer until answered: $name', (
+      tester,
+    ) async {
+      _size(tester, const Size(900, 1600));
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _app(
+          StepPlayerScreen(
+            solution: _elimination(),
+            topicTitle: 'Gauss',
+            workedExample: true,
+          ),
+          settings: settings,
+        ),
+      );
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(find.byType(PredictionCard), findsOneWidget);
+      // The entry being cancelled is a 7 too, so that one cell may show it.
+      final before = _visibleTexts(tester);
+      expect(before.where((t) => t.contains('7')), ['7']);
+      expect(before, contains(r'R_{2} \leftarrow R_{2} - ? R_{1}'));
+      expect(find.bySemanticsLabel(RegExp(r'R₂ - \? ?R₁')), findsOneWidget);
+      expect(find.byKey(const ValueKey('operation-inspector')), findsNothing);
+      // The changing cells offer no formula sheet while the question is open.
+      expect(
+        tester
+            .widget<MatrixDisplayGrid>(find.byType(MatrixDisplayGrid))
+            .subCalculations,
+        isEmpty,
+      );
+
+      await tester.tap(_option('7'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(_visibleTexts(tester).any((t) => t.contains('- 7 R_{1}')), isTrue);
+      expect(find.byKey(const ValueKey('operation-inspector')), findsOneWidget);
+      semantics.dispose();
+    });
+  }
+
+  testWidgets('L hides the factor its open question asks for', (tester) async {
+    _size(tester, const Size(900, 1600));
+    await tester.pumpWidget(
+      _app(
+        StepPlayerScreen(
+          solution: LUDecompositionSolver.solve(
+            Matrix.fromInts([
+              [1, 2],
+              [7, 5],
+            ]),
+          ),
+          topicTitle: 'LU',
+          workedExample: true,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    final player = _player(tester);
+    final at = player.state.solution.steps.indexWhere(
+      (s) => s.transformation is LUEliminationTransformation,
+    );
+    player.jumpToStep(at);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byType(PredictionCard), findsOneWidget);
+    expect(_visibleTexts(tester).where((t) => t == '?'), hasLength(1));
+    expect(_visibleTexts(tester).where((t) => t.contains('7')), ['7']);
+  });
+
+  testWidgets('An answered prediction marks the right and the chosen option', (
+    tester,
+  ) async {
+    _size(tester, const Size(900, 1600));
+    await tester.pumpWidget(
+      _app(
+        StepPlayerScreen(
+          solution: _elimination(),
+          topicTitle: 'Gauss',
+          workedExample: true,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    Finder iconIn(Finder button, IconData icon) =>
+        find.descendant(of: button, matching: find.byIcon(icon));
+    await tester.tap(_option('-7'));
+    await tester.pump();
+    expect(iconIn(_option('7'), Icons.check_circle_rounded), findsOneWidget);
+    expect(iconIn(_option('-7'), Icons.cancel_rounded), findsOneWidget);
+    expect(
+      iconIn(_options, Icons.cancel_rounded),
+      findsOneWidget,
+      reason: 'the option not chosen stays unmarked',
+    );
+
+    // Left without Continue and visited again, the question starts over.
+    _player(tester).nextStep();
+    await tester.pump(const Duration(milliseconds: 200));
+    _player(tester).prevStep();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byIcon(Icons.cancel_rounded), findsNothing);
+    expect(
+      _visibleTexts(tester),
+      contains(r'R_{2} \leftarrow R_{2} - ? R_{1}'),
+    );
+  });
+}

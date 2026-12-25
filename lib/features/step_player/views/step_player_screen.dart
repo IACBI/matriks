@@ -87,6 +87,9 @@ class _StepPlayerViewState extends State<_StepPlayerView>
     with WidgetsBindingObserver {
   final _matrixKey = GlobalKey();
   final Set<int> _predicted = {};
+
+  /// The step whose open question has been answered but not yet left.
+  int? _answered;
   int? _pendingPrediction;
   (StepSolution, bool, MatrixLayoutHint)? _layout;
   String get topicTitle => widget.topicTitle;
@@ -208,8 +211,14 @@ class _StepPlayerViewState extends State<_StepPlayerView>
               state.mode == SolutionMode.guided &&
               currentStep.transformation is RowEliminationTransformation &&
               !_predicted.contains(state.currentStepIndex);
-          if (prediction && _pendingPrediction != state.currentStepIndex) {
+          if (!prediction) {
+            _pendingPrediction = null;
+            _answered = null;
+          } else if (_pendingPrediction != state.currentStepIndex) {
+            // Also when a step left without Continue is visited again: its
+            // question starts over.
             _pendingPrediction = state.currentStepIndex;
+            _answered = null;
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted &&
                   playerCubit.state.currentStepIndex == _pendingPrediction) {
@@ -217,6 +226,7 @@ class _StepPlayerViewState extends State<_StepPlayerView>
               }
             });
           }
+          final concealed = prediction && _answered != state.currentStepIndex;
           // Converted here rather than at each display: the heading, the card and
           // the step list all show this as prose, and a title carrying TeX reached
           // the heading unconverted when only the card was wrapped.
@@ -333,7 +343,8 @@ class _StepPlayerViewState extends State<_StepPlayerView>
             snapshot: currentStep.matrixAfter,
             snapshotBefore: currentStep.matrixBefore,
             highlights: currentStep.highlights,
-            subCalculations: cellFormulas
+            // Tapping a cell opens its formula, which holds the factor.
+            subCalculations: cellFormulas && !concealed
                 ? currentStep.subCalculations
                 : const [],
             transformation: currentStep.transformation,
@@ -352,6 +363,7 @@ class _StepPlayerViewState extends State<_StepPlayerView>
             detailsInitiallyExpanded:
                 settingsState.explanationLevel == ExplanationLevel.detailed,
             onDetailsOpened: playerCubit.pause,
+            concealOperation: concealed,
           );
           final lessonEnd = state.isLastStep && state.hasCompletedAnimation
               ? _LessonComplete(
@@ -489,6 +501,9 @@ class _StepPlayerViewState extends State<_StepPlayerView>
                                         currentStep.transformation
                                             as RowEliminationTransformation,
                                     seed: state.currentStepIndex,
+                                    onAnswered: () => setState(
+                                      () => _answered = state.currentStepIndex,
+                                    ),
                                     onContinue: () => setState(() {
                                       _predicted.add(state.currentStepIndex);
                                       _pendingPrediction = null;

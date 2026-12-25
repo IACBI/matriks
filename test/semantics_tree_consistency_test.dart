@@ -100,8 +100,11 @@ void main() {
     await tester.tap(find.text('Topics').first);
     await settle(tester);
 
-    // A lesson, whose Details drawer holds the scrub slider.
+    // A lesson, whose Details drawer holds the scrub slider. The drawer is
+    // there once the opening question is out of the way.
     await tester.tap(find.text('1 · Create zeros'));
+    await settle(tester);
+    await tester.tap(find.text('Skip'));
     await settle(tester);
     final details = find.byKey(const ValueKey('operation-inspector'));
     await tester.ensureVisible(details);

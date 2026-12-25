@@ -130,6 +130,11 @@ class MatrixDisplayGrid extends StatefulWidget {
   /// drawer does not scroll away under them.
   final VoidCallback? onDetailsOpened;
 
+  /// A question about this row operation is open. The scene stays at its
+  /// start, also with reduced motion, and nothing in it (the operation label,
+  /// L, the calculations, the drawer) gives the factor away.
+  final bool concealOperation;
+
   const MatrixDisplayGrid({
     this.sceneFormula,
     this.staticStep = false,
@@ -154,6 +159,7 @@ class MatrixDisplayGrid extends StatefulWidget {
     this.detailsInitiallyExpanded = false,
     this.note,
     this.onDetailsOpened,
+    this.concealOperation = false,
   });
 
   @override
@@ -221,6 +227,10 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     return (32.0 + digits * _fontSize * .65).clamp(52.0, 400.0) *
         MediaQuery.textScalerOf(context).scale(1);
   }
+
+  double get _operationProgress => widget.concealOperation
+      ? 0
+      : _timeline.operationProgress(_animController.value);
 
   bool get _running => !widget.staticStep && (widget.isAnimating ?? true);
 
@@ -389,8 +399,10 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     final gridHeight = widget.snapshot.rows * cellHeight;
     final bracketHeight = (widget.snapshot.rows * cellHeight) - 8.0;
     final gridWidth = widget.snapshot.cols * cellWidth;
+    // Whether the finished step is shown at once instead of being played.
     final reduceMotion =
-        widget.staticStep || MediaQuery.disableAnimationsOf(context);
+        !widget.concealOperation &&
+        (widget.staticStep || MediaQuery.disableAnimationsOf(context));
     final sarrusCopies = _showSarrusCopies;
     final trans = widget.transformation;
     final rowLabels = List.generate(
@@ -494,9 +506,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
             child: AnimatedBuilder(
               animation: _animController,
               builder: (context, _) {
-                final progress = reduceMotion
-                    ? 1.0
-                    : _timeline.operationProgress(_animController.value);
+                final progress = reduceMotion ? 1.0 : _operationProgress;
                 // Numeric cells change at column boundaries, not on every frame.
                 final stage = (progress * stageCount).floor();
                 _followActiveColumn(trans, progress, reduceMotion, changing);
@@ -678,10 +688,10 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
               builder: (context, _) {
                 final phase = reduceMotion
                     ? InstructionPhase.result
+                    : widget.concealOperation
+                    ? InstructionPhase.source
                     : _timeline.phase(_animController.value);
-                final progress = _timeline.operationProgress(
-                  _animController.value,
-                );
+                final progress = _operationProgress;
                 final active = termCount <= 0
                     ? -1
                     : (progress * termCount).floor().clamp(0, termCount - 1);
@@ -705,7 +715,8 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
             widget.note!,
           ],
           const SizedBox(height: 8),
-          if (!widget.staticStep || widget.details != null)
+          if (!widget.concealOperation &&
+              (!widget.staticStep || widget.details != null))
             // A Slider keeps an OverlayPortal open whose semantics node hangs
             // off the slider's own. Collapsed (offstage) or clipped to zero at
             // the start of an expand animation, the slider has no node and the
@@ -1284,6 +1295,10 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                       child: MathText(
                         pending(r, c)
                             ? r'\cdot'
+                            : widget.concealOperation &&
+                                  r == trans.lowerRow &&
+                                  c == trans.lowerCol
+                            ? '?'
                             : widget.isDecimalView
                             ? decimalLatex(lower.get(r, c))
                             : lower.get(r, c).toLatex(),
@@ -1374,8 +1389,11 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
       final factor = trans.factor.abs() == Rational.one
           ? ''
           : trans.factor.abs().toLatex();
+      // "- ? R" also states the form the question asks for: the multiple of
+      // the source row that is subtracted.
+      final term = widget.concealOperation ? '- ?' : '$sign $factor';
       final operation = MathText(
-        'R_{${trans.targetRow + 1}} \\leftarrow R_{${trans.targetRow + 1}} $sign $factor R_{${trans.sourceRow + 1}}',
+        'R_{${trans.targetRow + 1}} \\leftarrow R_{${trans.targetRow + 1}} $term R_{${trans.sourceRow + 1}}',
         fontSize: 20,
       );
       if (trans is! LUEliminationTransformation) return operation;
