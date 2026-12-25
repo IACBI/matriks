@@ -70,6 +70,46 @@ void main() {
     }
   });
 
+  test('Formula brackets are as tall as a fraction; step texts stay plain', () {
+    final half = Rational(1, 2);
+    final whole = Rational(3);
+    final a = Matrix([
+      [half, -half],
+      [-whole, whole],
+    ]);
+    final cell = MatrixArithmeticSolver.multiply(a, a).steps.first;
+    expect(
+      cell.subCalculations.single.formulaLatex,
+      r'\left(\frac{1}{2} \cdot \frac{1}{2}\right) + '
+      r'\left(\left(-\frac{1}{2}\right) \cdot (-3)\right) = \frac{7}{4}',
+    );
+    // Prose has no renderer for \left and \right.
+    for (final solution in [
+      MatrixArithmeticSolver.multiply(a, a),
+      MatrixArithmeticSolver.add(a, a),
+      DeterminantSolver.solve(a),
+      DeterminantSolver.solve(a, method: DeterminantMethod.triangular),
+      InverseSolver.solve(a),
+      LUDecompositionSolver.solve(a),
+      LinearSystemsSolver.solve(a),
+      EigenSolver.solve(a),
+    ]) {
+      for (final step in solution.steps) {
+        for (final value in step.explanationParams.values) {
+          expect('$value', isNot(contains(r'\left(')));
+        }
+      }
+    }
+    final integers = DeterminantSolver.solve(
+      Matrix.fromInts([
+        [1, 2],
+        [3, 4],
+      ]),
+      method: DeterminantMethod.triangular,
+    ).steps.first;
+    expect(integers.subCalculations.last.formulaLatex, r'4 - 3 \cdot 2 = -2');
+  });
+
   test('2×2 diagonal products bracket negative factors', () {
     final steps = DeterminantSolver.solve(
       Matrix.fromInts([

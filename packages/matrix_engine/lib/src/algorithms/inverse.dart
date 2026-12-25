@@ -138,28 +138,28 @@ class InverseSolver {
             targetRow: 0,
             targetCol: 0,
             formulaLatex:
-                '${operandLatex(d)} \\cdot ${operandLatex(invDet)} = ${invMatrix.get(0, 0).toLatex()}',
+                '${formulaOperandLatex(d)} \\cdot ${formulaOperandLatex(invDet)} = ${invMatrix.get(0, 0).toLatex()}',
             result: invMatrix.get(0, 0),
           ),
           SubCalculation(
             targetRow: 0,
             targetCol: 1,
             formulaLatex:
-                '${operandLatex(-b)} \\cdot ${operandLatex(invDet)} = ${invMatrix.get(0, 1).toLatex()}',
+                '${formulaOperandLatex(-b)} \\cdot ${formulaOperandLatex(invDet)} = ${invMatrix.get(0, 1).toLatex()}',
             result: invMatrix.get(0, 1),
           ),
           SubCalculation(
             targetRow: 1,
             targetCol: 0,
             formulaLatex:
-                '${operandLatex(-c)} \\cdot ${operandLatex(invDet)} = ${invMatrix.get(1, 0).toLatex()}',
+                '${formulaOperandLatex(-c)} \\cdot ${formulaOperandLatex(invDet)} = ${invMatrix.get(1, 0).toLatex()}',
             result: invMatrix.get(1, 0),
           ),
           SubCalculation(
             targetRow: 1,
             targetCol: 1,
             formulaLatex:
-                '${operandLatex(a)} \\cdot ${operandLatex(invDet)} = ${invMatrix.get(1, 1).toLatex()}',
+                '${formulaOperandLatex(a)} \\cdot ${formulaOperandLatex(invDet)} = ${invMatrix.get(1, 1).toLatex()}',
             result: invMatrix.get(1, 1),
           ),
         ],

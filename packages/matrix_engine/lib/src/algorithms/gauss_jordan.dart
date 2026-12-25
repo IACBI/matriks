@@ -129,7 +129,7 @@ class GaussJordanSolver {
               targetRow: r,
               targetCol: c,
               formulaLatex:
-                  '${operandLatex(original)} \\cdot ${operandLatex(factor)} = ${calculated.toLatex()}',
+                  '${formulaOperandLatex(original)} \\cdot ${formulaOperandLatex(factor)} = ${calculated.toLatex()}',
               result: calculated,
             ),
           );
@@ -224,7 +224,7 @@ class GaussJordanSolver {
               targetRow: targetRow,
               targetCol: c,
               formulaLatex:
-                  '${origTarget.toLatex()} $signStr \\cdot (${sourceVal.toLatex()}) = ${resVal.toLatex()}',
+                  '${origTarget.toLatex()} $signStr \\cdot ${formulaOperandLatex(sourceVal)} = ${resVal.toLatex()}',
               result: resVal,
             ),
           );

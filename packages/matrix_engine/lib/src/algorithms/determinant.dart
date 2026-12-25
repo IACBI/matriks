@@ -365,7 +365,7 @@ class DeterminantSolver {
               targetRow: r,
               targetCol: c,
               formulaLatex:
-                  '${origTarget.toLatex()} - (${multiplier.toLatex()}) \\cdot (${sourceVal.toLatex()}) = ${resVal.toLatex()}',
+                  '${origTarget.toLatex()} - ${formulaOperandLatex(multiplier)} \\cdot ${formulaOperandLatex(sourceVal)} = ${resVal.toLatex()}',
               result: resVal,
             ),
           );

@@ -1,5 +1,6 @@
 import '../model/matrix.dart';
 import '../model/step.dart';
+import 'operand.dart';
 
 class LUResult {
   final Matrix lMatrix;
@@ -133,7 +134,7 @@ class LUDecompositionSolver {
               targetRow: row,
               targetCol: c,
               formulaLatex:
-                  '${orig.toLatex()} - (${multiplier.toLatex()}) \\cdot (${src.toLatex()}) = ${res.toLatex()}',
+                  '${orig.toLatex()} - ${formulaOperandLatex(multiplier)} \\cdot ${formulaOperandLatex(src)} = ${res.toLatex()}',
               result: res,
             ),
           );
