@@ -100,4 +100,22 @@ void main() {
     expect(cubit.state.dataA[0][0], '-0.5');
     expect(cubit.state.toMatrixA().get(0, 0), Rational(-1, 2));
   });
+
+  test('A random eigen example is never a multiple of the identity', () {
+    final cubit = MatrixInputCubit(TopicItem.of(TopicType.eigen));
+    addTearDown(cubit.close);
+    for (final size in [2, 3]) {
+      cubit.setDimensionsA(size, size);
+      for (var i = 0; i < 200; i++) {
+        cubit.presetRandom();
+        final m = cubit.state.toMatrixA();
+        final scalar = [
+          for (var r = 0; r < size; r++)
+            for (var c = 0; c < size; c++)
+              m.get(r, c) == (r == c ? m.get(0, 0) : Rational.zero),
+        ].every((same) => same);
+        expect(scalar, isFalse, reason: '${m.toLatex()} on try $i');
+      }
+    }
+  });
 }
