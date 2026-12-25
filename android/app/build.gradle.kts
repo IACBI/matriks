@@ -35,7 +35,7 @@ android {
     // The upload key stays with the release owner: android/key.properties and
     // the keystore it names are git-ignored and never committed. Without them a
     // release build is signed with the debug key, which no store accepts, so
-    // CI and local release runs still build; see docs/YAYINLAMA.md.
+    // CI and local release runs still build; see docs/PUBLISHING.md.
     val keyProperties = Properties().apply {
         val file = rootProject.file("key.properties")
         if (file.exists()) file.inputStream().use { load(it) }

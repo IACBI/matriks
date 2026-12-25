@@ -1,0 +1,38 @@
+# Decisions and accepted limits
+
+Why the project is the way it is, where the code alone does not say. Dated audit reports are in the git history: `git log -- docs/PROJECT_REVIEW.md`.
+
+## Mathematics
+
+- **No value is rounded.** The app is used as an academic calculator, so results, the decimal view and the transformation screen are exact. Eigen analysis supports 2×2 and 3×3 only, where every root is written in closed form.
+- **Large coefficients give long closed forms.** Radicands may keep square factors above 10⁵. This is still exact.
+- **Unused engine members stay.** `Matrix.getCol`, `Matrix.transpose`, `Rational.toDisplayString` and the result types are public API of `matrix_engine`; removing one needs a version change.
+- **`BigInt.gcd` was measured and rejected** for `Rational`: 10–25% faster on the VM, slower than the loop in JavaScript at 200 bits.
+
+## Playback and interface
+
+- **One clock.** The visible animation advances a lesson, never a separate timer, so a slow device cannot skip a step.
+- **Two row-operation hues.** Amber marks the row used and cyan the row that changes. A choice of accent colours was removed because it collided with them. Roles also carry text, since the hues have nearly equal luminance.
+- **Wide matrices scroll on phones.** A 3×6 [A | I] does not fit at 320–411 px without making its values too small to read.
+- **Keypad keys are 46 px high,** above the project's 44 px minimum but under Android's 48 dp guideline.
+- **Example matrices instead of the identity.** Topics open on a small worked example, because the identity's steps and eigenvalues teach little.
+- **Turkish suffixes never follow a placeholder.** The suffix depends on how the number is read (1'i, 2'yi, 3'ü), so the sentence puts it on the next noun.
+- **Search folds ı and i together** but not и and й, which are different letters.
+- **Matrices and quiz answers are never saved.** Only preferences, the last topic and the finished topics are.
+
+## Web and delivery
+
+- **CanvasKit and all fonts ship with the site** (`--no-web-resources-cdn`, `MatriksSymbols`, `MatriksCJK`). Only characters a learner types outside the subsets are fetched at runtime.
+- **Network first, cache on failure.** `web/offline_worker.js` always gives online visitors the latest deployment. A file not fetched on the last online visit can come from an older deployment when offline.
+- **The base path comes from `configure-pages`**, so a rename or a custom domain needs no edit.
+- **The site shares its origin** with the owner's other GitHub Pages projects. Accepted until it has its own domain; see [SECURITY.md](../SECURITY.md).
+- **The web app solves on the UI thread:** about 0.2–0.7 s for a 3×3 of 15-digit fractions.
+- **The repository is public** because GitHub's free plan serves Pages only from public repositories.
+- **No code of conduct.** With one maintainer it would promise an enforcement process that does not exist.
+
+## Never verified
+
+- A learner study, a physical phone, or a session with a real screen reader. Accessibility was checked through Flutter's guidelines and the Windows, Android and web accessibility trees.
+- iOS and macOS builds.
+- GPU frame times on a low-end device. The benchmarks in `tool/` measure test pumps, not frames.
+- Spanish, Russian and Chinese terminology by a native mathematician.

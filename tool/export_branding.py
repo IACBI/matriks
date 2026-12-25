@@ -1,4 +1,11 @@
-"""Export platform-sized launcher assets from the ImageGen master. Requires Pillow."""
+"""Exports every platform icon from assets/branding/matriks.png. Requires Pillow.
+
+The master was generated for this project with ImageGen. The language flags in
+assets/flags are not exported here; they came from FlagCDN (w80 PNGs of tr, gb,
+cn, es and ru).
+
+Usage: python tool/export_branding.py
+"""
 import json
 from pathlib import Path
 from PIL import Image
