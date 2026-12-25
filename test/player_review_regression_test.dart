@@ -344,4 +344,42 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(_player(tester).state.currentStepIndex, 1);
   });
+
+  for (final width in [360.0, 390.0]) {
+    testWidgets(
+      'Sarrus and its copied columns fit a ${width.round()} px phone',
+      (tester) async {
+        _size(tester, Size(width, 844));
+        await tester.pumpWidget(
+          _app(
+            StepPlayerScreen(
+              solution: DeterminantSolver.solve(
+                Matrix.fromInts([
+                  [1, -2, 3],
+                  [4, 5, -6],
+                  [7, 8, 9],
+                ]),
+              ),
+              topicTitle: 'Determinant',
+            ),
+          ),
+        );
+        final player = _player(tester);
+        for (var step = 0; step < player.state.totalSteps; step++) {
+          player.jumpToStep(step);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 300));
+          final scroll = tester.state<ScrollableState>(
+            find
+                .descendant(
+                  of: find.byKey(const ValueKey('matrix-viewport')),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          );
+          expect(scroll.position.maxScrollExtent, 0, reason: 'step $step');
+        }
+      },
+    );
+  }
 }

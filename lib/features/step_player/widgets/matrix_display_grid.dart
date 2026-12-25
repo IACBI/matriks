@@ -218,13 +218,18 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
   /// column of a Sarrus scene: bracket margin, bracket and a gap.
   static const _sarrusGap = 4.0 + 10 + 8;
 
+  double get _minCellWidth => _showSarrusCopies ? 42 : 52;
+
   double _measureCellWidth() {
     var digits = widget.layoutHint?.minimumDigits ?? 1;
     for (final snapshot in [widget.snapshot, widget.snapshotBefore]) {
       if (snapshot == null) continue;
       digits = math.max(digits, _widestEntry(snapshot, widget.isDecimalView));
     }
-    return (32.0 + digits * _fontSize * .65).clamp(52.0, 400.0) *
+    // Five columns of a Sarrus scene share a phone's width, so its cells keep
+    // only the room their own margin, border and padding take.
+    final frame = _showSarrusCopies ? 24.0 : 32.0;
+    return (frame + digits * _fontSize * .65).clamp(_minCellWidth, 400.0) *
         MediaQuery.textScalerOf(context).scale(1);
   }
 
@@ -348,17 +353,22 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     final extras =
         64 * scale +
         (_reserveSwapLane ? 20 : 0) +
-        (widget.snapshot.augmentedColIndex != null ? 10 : 0);
+        (widget.snapshot.augmentedColIndex != null ? 10 : 0) +
+        // The gap before the copies, and slack for a row label wider than the
+        // 64 above allows: every pixel over would make the scene scroll.
+        (_showSarrusCopies ? 16 : 0);
+    // The two copied columns of a Sarrus scene need room like the others.
+    final columns = widget.snapshot.cols + (_showSarrusCopies ? 2 : 0);
     final previousGeometry = (_cellWidth, _cellHeight, _fontSize);
     _fontSize = 22;
     var naturalWidth = _measureCellWidth();
-    if (naturalWidth * widget.snapshot.cols + extras > available) {
+    if (naturalWidth * columns + extras > available) {
       _fontSize = 18;
       naturalWidth = _measureCellWidth();
     }
     final preferredWidth = available.isFinite
-        ? ((available - extras) / widget.snapshot.cols).clamp(
-            52 * scale,
+        ? ((available - extras) / columns).clamp(
+            _minCellWidth * scale,
             96 * scale,
           )
         : 88 * scale;
@@ -381,7 +391,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
       // that does not fit shrinks to 14 px and then scrolls inside its cell,
       // which is better than pushing a whole column off a phone screen.
       final fitting = available.isFinite
-          ? (available - extras) / widget.snapshot.cols
+          ? (available - extras) / columns
           : double.infinity;
       _cellWidth = math.max(_cellWidth, math.min(120 * scale, fitting));
     }
