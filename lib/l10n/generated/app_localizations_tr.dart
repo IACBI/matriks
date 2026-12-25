@@ -90,7 +90,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get topicTransform2dDesc =>
-      'Birim karenin bükülmesini, taban vektörlerini (î, ĵ) ve determinant alanını etkileşimli incele.';
+      'Bir matrisin birim kareyi, baz vektörlerini (î, ĵ) ve işaretli alanı nasıl değiştirdiğini gör.';
 
   @override
   String get topicAdd => 'Matris Toplama';
@@ -1107,7 +1107,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Determinantı sıfır olmayan en büyük kare alt matris rankı verir; kalan sütunlar sıfırlığı verir.';
 
   @override
-  String get checkEigen => 'A, v\'yi yalnızca uzatır: Av, λv\'ye eşittir.';
+  String get checkEigen => 'A, v\'yi yalnızca ölçekler: Av, λv\'ye eşittir.';
 
   @override
   String get seeAsTransform => 'Dönüşüm olarak gör';
@@ -1155,7 +1155,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get quizQ1Hint =>
-      'Hedef satırdaki elemanı (2), pivot satırının (1) katı ile çıkararak sıfırla.';
+      'Hedef satırdan pivot satırının uygun bir katını çıkararak sıfır elde et.';
 
   @override
   String get quizQ1Feedback0 =>
@@ -1186,7 +1186,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get quizQ2Hint =>
-      'Sıfır olan bir pivotla bölme yapılamaz; sıfır olmayan bir satırla yer değiştir.';
+      'Sıfır pivotla diğer satırlar sıfırlanamaz; ilk elemanı sıfırdan farklı bir satırla takas et.';
 
   @override
   String get quizQ2Feedback0 =>
@@ -1346,7 +1346,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get genElimFeedbackSign =>
-      'Ters işaretle eleman sıfırlanmak yerine büyür.';
+      'Ters işaretle eleman sıfırlanmaz, iki katına çıkar.';
 
   @override
   String get genElimFeedbackRatio =>
@@ -1415,7 +1415,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get genInverseFeedbackNegated =>
-      'Burada bütün elemanların işareti değişmiş; yalnızca b ile c\'nin işareti değişir.';
+      'İşaret değiştiren elemanlar yanlış: a ile d değil, b ile c işaret değiştirir.';
 
   @override
   String get newQuestions => 'Yeni sorular';
@@ -1479,7 +1479,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String row,
     String column,
   ) {
-    return 'Hedefteki $entry ÷ pivot $pivot = $ratio. Pivot satırının $ratio katını çıkarmak hedefi sıfırlar; aynı $ratio değeri L matrisinin ($row, $column) konumuna yazılır, böylece L · U yeniden A olur.';
+    return 'Hedefteki $entry ÷ pivot $pivot = $ratio. Pivot satırının $ratio katını çıkarmak hedefi sıfırlar; aynı $ratio değeri L matrisinin ($row, $column) konumuna yazılır. Böylece L · U, varsa satır takasları uygulanmış A matrisini verir.';
   }
 
   @override

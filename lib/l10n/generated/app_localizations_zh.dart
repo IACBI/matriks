@@ -897,7 +897,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guideDotReason => 'C 的一个元素使用 A 的整行与 B 的整列。对应元素相乘，再求和。';
 
   @override
-  String get guideDetReason => '行列式衡量有向面积或体积的缩放。加上正项，减去负项；行列式为零表示损失了一个维度。';
+  String get guideDetReason => '行列式衡量有向面积或体积的缩放。加上正项，减去负项；行列式为零表示变换会损失维度。';
 
   @override
   String get settings => '设置';
@@ -1059,7 +1059,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checkRank => '行列式非零的最大方子矩阵的阶数就是秩；其余列数就是零度。';
 
   @override
-  String get checkEigen => 'A 只拉伸 v：Av 等于 λv。';
+  String get checkEigen => 'A 只对 v 作倍乘：Av 等于 λv。';
 
   @override
   String get seeAsTransform => '作为变换查看';
@@ -1256,7 +1256,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get genElimFeedbackSign => '符号相反时，元素会变大而不是变为零。';
+  String get genElimFeedbackSign => '符号相反时，元素会变为原来的两倍，而不是变为零。';
 
   @override
   String get genElimFeedbackRatio => '比值颠倒了：应当用元素除以主元，而不是主元除以元素。';
@@ -1314,7 +1314,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get genInverseFeedbackSwap => 'b 和 c 已变号，但 a 和 d 也要交换位置。';
 
   @override
-  String get genInverseFeedbackNegated => '这里所有元素都变了号；只有 b 和 c 需要变号。';
+  String get genInverseFeedbackNegated => '变号的元素不对：应当变号的是 b 和 c，不是 a 和 d。';
 
   @override
   String get newQuestions => '新题目';
@@ -1373,7 +1373,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String row,
     String column,
   ) {
-    return '目标 $entry ÷ 主元 $pivot = $ratio。减去主元行的 $ratio 倍可消去目标元素，同一个 $ratio 写入 L 的 ($row, $column) 位置，因此 L · U 可还原 A。';
+    return '目标 $entry ÷ 主元 $pivot = $ratio。减去主元行的 $ratio 倍可消去目标元素，同一个 $ratio 写入 L 的 ($row, $column) 位置，因此 L · U 可还原 A（若交换过行，则为交换后的 A）。';
   }
 
   @override

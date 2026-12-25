@@ -91,7 +91,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get topicTransform2dDesc =>
-      'Visualize unit square warping, basis vectors (î, ĵ), and determinant area in real-time.';
+      'See how a matrix moves the unit square, the basis vectors (î, ĵ) and the signed area.';
 
   @override
   String get topicAdd => 'Matrix Addition';
@@ -953,7 +953,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideDetReason =>
-      'The determinant measures signed area or volume scaling. Add the products marked + and subtract those marked −; a zero determinant means the transformation loses a dimension.';
+      'The determinant measures signed area or volume scaling. Add the products marked + and subtract those marked −; a zero determinant means the transformation loses at least one dimension.';
 
   @override
   String get settings => 'Settings';
@@ -1125,7 +1125,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The largest square submatrix with a nonzero determinant gives the rank; the remaining columns give the nullity.';
 
   @override
-  String get checkEigen => 'A only stretches v: Av equals λv.';
+  String get checkEigen => 'A only scales v: Av equals λv.';
 
   @override
   String get seeAsTransform => 'See it as a transformation';
@@ -1363,7 +1363,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get genElimFeedbackSign =>
-      'With the opposite sign the entry grows instead of becoming 0.';
+      'With the opposite sign the entry doubles instead of becoming 0.';
 
   @override
   String get genElimFeedbackRatio =>
@@ -1431,7 +1431,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get genInverseFeedbackNegated =>
-      'Every entry is negated here; only b and c change sign.';
+      'The wrong signs changed: b and c change sign, a and d do not.';
 
   @override
   String get newQuestions => 'New questions';
@@ -1495,7 +1495,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String row,
     String column,
   ) {
-    return 'Target $entry ÷ pivot $pivot = $ratio. Subtracting $ratio times the pivot row cancels the target, and the same $ratio is written into L at ($row, $column), so L · U rebuilds A.';
+    return 'Target $entry ÷ pivot $pivot = $ratio. Subtracting $ratio times the pivot row cancels the target, and the same $ratio is written into L at ($row, $column), so L · U rebuilds A with any row swaps applied.';
   }
 
   @override

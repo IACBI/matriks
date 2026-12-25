@@ -24,7 +24,7 @@
   "topicEigen": "Eigenvalues & Eigenvectors",
   "topicEigenDesc": "Explore eigenvalues and eigenvectors of 2×2 and 3×3 matrices, all computed exactly, including irrational and complex ones.",
   "topicTransform2d": "2D Geometric Transformation",
-  "topicTransform2dDesc": "Visualize unit square warping, basis vectors (î, ĵ), and determinant area in real-time.",
+  "topicTransform2dDesc": "See how a matrix moves the unit square, the basis vectors (î, ĵ) and the signed area.",
   "topicAdd": "Matrix Addition",
   "topicAddDesc": "Element-wise matrix addition with interactive cell animations.",
   "topicMultiply": "Matrix Multiplication",
@@ -418,7 +418,7 @@
     }
   },
   "guideDotReason": "One output entry uses a whole row of A and a whole column of B. Multiply entries in matching positions, then add their contributions.",
-  "guideDetReason": "The determinant measures signed area or volume scaling. Add the products marked + and subtract those marked −; a zero determinant means the transformation loses a dimension.",
+  "guideDetReason": "The determinant measures signed area or volume scaling. Add the products marked + and subtract those marked −; a zero determinant means the transformation loses at least one dimension.",
   "settings": "Settings",
   "practiceNav": "Practice",
   "transformNav": "Transformations",
@@ -472,7 +472,7 @@
   "checkLu": "Multiplying L by U gives back A, with its rows in the order P records.",
   "checkSystem": "Substituting x back into the equations gives b.",
   "checkRank": "The largest square submatrix with a nonzero determinant gives the rank; the remaining columns give the nullity.",
-  "checkEigen": "A only stretches v: Av equals λv.",
+  "checkEigen": "A only scales v: Av equals λv.",
   "seeAsTransform": "See it as a transformation",
   "resultComplete": "Complete",
   "resultPartial": "Partial",
@@ -566,7 +566,7 @@
       }
     }
   },
-  "genElimFeedbackSign": "With the opposite sign the entry grows instead of becoming 0.",
+  "genElimFeedbackSign": "With the opposite sign the entry doubles instead of becoming 0.",
   "genElimFeedbackRatio": "That ratio is upside down: divide the entry by the pivot, not the pivot by the entry.",
   "genElimFeedbackRow": "That changes row 1, the pivot row. The row that must change is row 2.",
   "genProductTitle": "An entry of a product",
@@ -608,7 +608,7 @@
   },
   "genInverseFeedbackSigns": "The diagonal is swapped, but b and c also change sign.",
   "genInverseFeedbackSwap": "b and c change sign, but a and d must also trade places.",
-  "genInverseFeedbackNegated": "Every entry is negated here; only b and c change sign.",
+  "genInverseFeedbackNegated": "The wrong signs changed: b and c change sign, a and d do not.",
   "newQuestions": "New questions",
   "spaceKey": "Space",
   "matrixCellPendingLabel": "Row {row}, column {column}, not calculated yet",
@@ -641,7 +641,7 @@
   "transformShortcutsHint": "Keyboard: Space plays or reverses, S shear, P projection, R identity.",
   "transformLegendOriginal": "Faint grid: the plane before the transformation.",
   "transformLegendEigen": "Dashed lines: real eigenvector directions, which stay on their own line.",
-  "guideLuReason": "Target {entry} ÷ pivot {pivot} = {ratio}. Subtracting {ratio} times the pivot row cancels the target, and the same {ratio} is written into L at ({row}, {column}), so L · U rebuilds A.",
+  "guideLuReason": "Target {entry} ÷ pivot {pivot} = {ratio}. Subtracting {ratio} times the pivot row cancels the target, and the same {ratio} is written into L at ({row}, {column}), so L · U rebuilds A with any row swaps applied.",
   "@guideLuReason": {
     "placeholders": {
       "entry": {

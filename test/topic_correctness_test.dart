@@ -1,8 +1,10 @@
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:matrix_engine/matrix_engine.dart';
 import 'package:matriks/features/step_player/widgets/instruction_lesson.dart';
 import 'package:matriks/features/practice/models/quiz_question.dart';
 import 'package:matriks/features/transform_visualizer/models/transform_matrix.dart';
+import 'package:matriks/l10n/generated/app_localizations.dart';
 
 void main() {
   test('Triangular determinant lesson retains the row permutation sign', () {
@@ -82,4 +84,41 @@ void main() {
       expect(TransformMatrix.preset('shear').determinant, 1);
     },
   );
+
+  test('LU after a row swap gives P·A, and the lesson says so', () {
+    final a = Matrix.fromInts([
+      [0, 1, 1],
+      [1, 2, 1],
+      [2, 7, 9],
+    ]);
+    final solution = LUDecompositionSolver.solve(a);
+    final result = solution.result as LUResult;
+    final product =
+        MatrixArithmeticSolver.multiply(result.lMatrix, result.uMatrix).result
+            as Matrix;
+    final permuted =
+        MatrixArithmeticSolver.multiply(result.pMatrix!, a).result as Matrix;
+    expect(product, permuted);
+    expect(product, isNot(a));
+
+    final step = solution.steps.firstWhere(
+      (s) => s.transformation is LUEliminationTransformation,
+    );
+    const swap = {
+      'en': 'swap',
+      'tr': 'takas',
+      'es': 'intercambio',
+      'ru': 'перестанов',
+      'zh': '交换',
+    };
+    for (final MapEntry(key: language, value: word) in swap.entries) {
+      final lesson = InstructionLesson.forStep(
+        transformation: step.transformation,
+        before: step.matrixBefore,
+        after: step.matrixAfter,
+        l10n: lookupAppLocalizations(Locale(language)),
+      );
+      expect(lesson.rationale, contains(word), reason: language);
+    }
+  });
 }

@@ -932,7 +932,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get guideDetReason =>
-      'Определитель задаёт изменение ориентированной площади или объёма. Сложите произведения + и вычтите −; ноль означает потерю размерности.';
+      'Определитель задаёт изменение ориентированной площади или объёма. Сложите произведения + и вычтите −; ноль означает потерю хотя бы одного измерения.';
 
   @override
   String get settings => 'Настройки';
@@ -1106,7 +1106,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Наибольшая квадратная подматрица с ненулевым определителем даёт ранг; оставшиеся столбцы дают дефект.';
 
   @override
-  String get checkEigen => 'A лишь растягивает v: Av равно λv.';
+  String get checkEigen => 'A лишь умножает v на число: Av равно λv.';
 
   @override
   String get seeAsTransform => 'Показать как преобразование';
@@ -1153,7 +1153,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Целевой элемент 2, ведущий 1: вычитаем удвоенную первую строку и получаем 2 − 2×1 = 0.';
 
   @override
-  String get quizQ1Hint => 'Вычтите кратную ведущей строки.';
+  String get quizQ1Hint =>
+      'Вычтите ведущую строку, умноженную на подходящее число.';
 
   @override
   String get quizQ1Feedback0 => 'Вычитание удвоенной строки 1 даёт 2 − 2 = 0.';
@@ -1331,7 +1332,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get genElimFeedbackSign =>
-      'С противоположным знаком элемент растёт, а не обнуляется.';
+      'С противоположным знаком элемент удваивается, а не обнуляется.';
 
   @override
   String get genElimFeedbackRatio =>
@@ -1400,7 +1401,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get genInverseFeedbackNegated =>
-      'Здесь знак сменили все элементы; меняют знак только b и c.';
+      'Знак сменили не те элементы: менять знак должны b и c, а не a и d.';
 
   @override
   String get newQuestions => 'Новые вопросы';
@@ -1464,7 +1465,7 @@ class AppLocalizationsRu extends AppLocalizations {
     String row,
     String column,
   ) {
-    return 'Цель $entry ÷ опорный $pivot = $ratio. Вычитание $ratio опорных строк обнуляет цель, а то же $ratio записывается в L на место ($row, $column), поэтому L · U снова даёт A.';
+    return 'Целевой элемент $entry ÷ ведущий $pivot = $ratio. Если вычесть ведущую строку, умноженную на $ratio, целевой элемент обнулится. То же число $ratio записывается в L на место ($row, $column), поэтому L · U снова даёт A с учётом перестановок строк.';
   }
 
   @override

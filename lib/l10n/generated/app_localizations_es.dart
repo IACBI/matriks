@@ -950,7 +950,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get guideDetReason =>
-      'El determinante mide el cambio de área o volumen con signo. Suma los productos + y resta los −; si es cero, se pierde una dimensión.';
+      'El determinante mide el cambio de área o volumen con signo. Suma los productos + y resta los −; si es cero, se pierde al menos una dimensión.';
 
   @override
   String get settings => 'Ajustes';
@@ -1124,7 +1124,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'La mayor submatriz cuadrada con determinante no nulo da el rango; las columnas restantes dan la nulidad.';
 
   @override
-  String get checkEigen => 'A solo estira v: Av es igual a λv.';
+  String get checkEigen => 'A solo escala v: Av es igual a λv.';
 
   @override
   String get seeAsTransform => 'Verlo como transformación';
@@ -1350,7 +1350,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get genElimFeedbackSign =>
-      'Con el signo contrario la entrada crece en lugar de anularse.';
+      'Con el signo contrario el elemento se duplica en lugar de anularse.';
 
   @override
   String get genElimFeedbackRatio =>
@@ -1419,7 +1419,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get genInverseFeedbackNegated =>
-      'Aquí cambian de signo todas las entradas; solo cambian b y c.';
+      'Cambiaron de signo los elementos equivocados: deben cambiar b y c, no a y d.';
 
   @override
   String get newQuestions => 'Nuevas preguntas';
@@ -1483,7 +1483,7 @@ class AppLocalizationsEs extends AppLocalizations {
     String row,
     String column,
   ) {
-    return 'Objetivo $entry ÷ pivote $pivot = $ratio. Restar $ratio veces la fila pivote anula el objetivo, y el mismo $ratio se escribe en L en ($row, $column), de modo que L · U reconstruye A.';
+    return 'Objetivo $entry ÷ pivote $pivot = $ratio. Restar $ratio veces la fila pivote anula el objetivo, y el mismo $ratio se escribe en L en ($row, $column), de modo que L · U reconstruye A con los intercambios de filas ya aplicados.';
   }
 
   @override

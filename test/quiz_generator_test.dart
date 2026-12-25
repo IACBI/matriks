@@ -67,4 +67,45 @@ void main() {
       }
     }
   });
+
+  test('The wrong options have the signs their feedback names', () {
+    final l = lookupAppLocalizations(const Locale('en'));
+    var inverses = 0, multipliers = 0;
+    for (var seed = 0; seed < 200; seed++) {
+      for (final q in QuizGenerator.generate(seed, l)) {
+        final m = q.matrix;
+        final a = m.get(0, 0), b = m.get(0, 1);
+        final c = m.get(1, 0), d = m.get(1, 1);
+        String optionFor(String feedback) =>
+            q.optionsLatex[q.optionFeedback.indexOf(feedback)];
+        switch (q.id.split('-').last) {
+          case 'inverse':
+            // a and d changed sign here; b and c, which should have, did not.
+            expect(
+              optionFor(l.genInverseFeedbackNegated),
+              endsWith(
+                '\\begin{pmatrix} ${-d} & $b \\\\ $c & ${-a} \\end{pmatrix}',
+              ),
+            );
+            inverses++;
+          case 'multiplier':
+            final k = c / a;
+            final wrong = k.isNegative ? '- ${-k}' : '+ $k';
+            expect(
+              optionFor(l.genElimFeedbackSign),
+              'R_2 \\leftarrow R_2 ${wrong}R_1',
+            );
+            expect(c + k * a, Rational.fromInt(2) * c);
+            multipliers++;
+        }
+      }
+    }
+    expect(inverses, greaterThan(0));
+    expect(multipliers, greaterThan(0));
+    for (final locale in AppLocalizations.supportedLocales) {
+      final text = lookupAppLocalizations(locale).genInverseFeedbackNegated;
+      expect(text, matches(RegExp(r'\bb\b.*\bc\b')), reason: '$locale');
+      expect(text, matches(RegExp(r'\ba\b.*\bd\b')), reason: '$locale');
+    }
+  });
 }

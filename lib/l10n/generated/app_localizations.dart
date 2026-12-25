@@ -251,7 +251,7 @@ abstract class AppLocalizations {
   /// No description provided for @topicTransform2dDesc.
   ///
   /// In en, this message translates to:
-  /// **'Visualize unit square warping, basis vectors (î, ĵ), and determinant area in real-time.'**
+  /// **'See how a matrix moves the unit square, the basis vectors (î, ĵ) and the signed area.'**
   String get topicTransform2dDesc;
 
   /// No description provided for @topicAdd.
@@ -1555,7 +1555,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideDetReason.
   ///
   /// In en, this message translates to:
-  /// **'The determinant measures signed area or volume scaling. Add the products marked + and subtract those marked −; a zero determinant means the transformation loses a dimension.'**
+  /// **'The determinant measures signed area or volume scaling. Add the products marked + and subtract those marked −; a zero determinant means the transformation loses at least one dimension.'**
   String get guideDetReason;
 
   /// No description provided for @settings.
@@ -1879,7 +1879,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkEigen.
   ///
   /// In en, this message translates to:
-  /// **'A only stretches v: Av equals λv.'**
+  /// **'A only scales v: Av equals λv.'**
   String get checkEigen;
 
   /// No description provided for @seeAsTransform.
@@ -2257,7 +2257,7 @@ abstract class AppLocalizations {
   /// No description provided for @genElimFeedbackSign.
   ///
   /// In en, this message translates to:
-  /// **'With the opposite sign the entry grows instead of becoming 0.'**
+  /// **'With the opposite sign the entry doubles instead of becoming 0.'**
   String get genElimFeedbackSign;
 
   /// No description provided for @genElimFeedbackRatio.
@@ -2359,7 +2359,7 @@ abstract class AppLocalizations {
   /// No description provided for @genInverseFeedbackNegated.
   ///
   /// In en, this message translates to:
-  /// **'Every entry is negated here; only b and c change sign.'**
+  /// **'The wrong signs changed: b and c change sign, a and d do not.'**
   String get genInverseFeedbackNegated;
 
   /// No description provided for @newQuestions.
@@ -2455,7 +2455,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideLuReason.
   ///
   /// In en, this message translates to:
-  /// **'Target {entry} ÷ pivot {pivot} = {ratio}. Subtracting {ratio} times the pivot row cancels the target, and the same {ratio} is written into L at ({row}, {column}), so L · U rebuilds A.'**
+  /// **'Target {entry} ÷ pivot {pivot} = {ratio}. Subtracting {ratio} times the pivot row cancels the target, and the same {ratio} is written into L at ({row}, {column}), so L · U rebuilds A with any row swaps applied.'**
   String guideLuReason(
     String entry,
     String pivot,
