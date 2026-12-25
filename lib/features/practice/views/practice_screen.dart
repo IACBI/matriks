@@ -37,10 +37,24 @@ class _PracticeScreenState extends State<PracticeScreen> {
   bool _hasAnswered = false;
   bool _showHint = false;
   final FocusNode _focusNode = FocusNode();
+  bool _wasShown = false;
+
+  /// Gives the page the keyboard. Its shortcuts need that, and the button
+  /// last pressed (an option, Next) is disabled or gone afterwards.
+  void _focusPage() => _focusNode.requestFocus();
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // The tab was opened, or returned to: the focus is still on the tab bar
+    // or on another page.
+    final shown = TickerMode.valuesOf(context).enabled;
+    if (shown && !_wasShown) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focusPage();
+      });
+    }
+    _wasShown = shown;
     _language = Localizations.localeOf(context).languageCode;
     _questions = _buildQuestions();
   }
@@ -72,6 +86,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
         _score += 10;
       }
     });
+    _focusPage();
   }
 
   void _nextQuestion() {
@@ -82,6 +97,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
         _hasAnswered = false;
         _showHint = false;
       });
+      _focusPage();
     } else {
       _showCompletionDialog();
     }
@@ -99,10 +115,16 @@ class _PracticeScreenState extends State<PracticeScreen> {
       _hasAnswered = false;
       _showHint = false;
     });
+    _focusPage();
   }
 
   KeyEventResult _handleKeyEvent(KeyEvent event) {
-    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    if (event is! KeyDownEvent ||
+        HardwareKeyboard.instance.isControlPressed ||
+        HardwareKeyboard.instance.isMetaPressed ||
+        HardwareKeyboard.instance.isAltPressed) {
+      return KeyEventResult.ignored;
+    }
 
     final key = event.logicalKey;
     if (!_hasAnswered) {
@@ -293,10 +315,15 @@ class _PracticeScreenState extends State<PracticeScreen> {
                                     background: scheme.primary.withValues(
                                       alpha: isDark ? 0.2 : 0.1,
                                     ),
-                                    child: Text(
-                                      questionProgressLabel,
-                                      style: theme.textTheme.labelLarge
-                                          ?.copyWith(color: scheme.primary),
+                                    // Announces the next question, which
+                                    // takes the place of the answered one.
+                                    child: Semantics(
+                                      liveRegion: true,
+                                      child: Text(
+                                        questionProgressLabel,
+                                        style: theme.textTheme.labelLarge
+                                            ?.copyWith(color: scheme.primary),
+                                      ),
                                     ),
                                   ),
                                   _Pill(

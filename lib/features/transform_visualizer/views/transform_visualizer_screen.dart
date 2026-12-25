@@ -82,6 +82,7 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
   }
 
   final FocusNode _focusNode = FocusNode();
+  bool _wasShown = false;
 
   @override
   void initState() {
@@ -108,7 +109,16 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Muting a ticker alone still counts elapsed time while the page is hidden.
-    if (!TickerMode.valuesOf(context).enabled) _animController.stop();
+    final shown = TickerMode.valuesOf(context).enabled;
+    if (!shown) _animController.stop();
+    // The tab was opened, or returned to: the focus is still on the tab bar
+    // or on another page, where the shortcuts do nothing.
+    if (shown && !_wasShown) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focusNode.requestFocus();
+      });
+    }
+    _wasShown = shown;
   }
 
   @override
@@ -174,7 +184,12 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
   }
 
   KeyEventResult _handleKeyEvent(KeyEvent event) {
-    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    if (event is! KeyDownEvent ||
+        HardwareKeyboard.instance.isControlPressed ||
+        HardwareKeyboard.instance.isMetaPressed ||
+        HardwareKeyboard.instance.isAltPressed) {
+      return KeyEventResult.ignored;
+    }
     final key = event.logicalKey;
 
     if (key == LogicalKeyboardKey.space) {
