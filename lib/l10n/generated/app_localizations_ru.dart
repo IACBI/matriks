@@ -402,7 +402,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String arithmetic_add_cell_title(Object col, Object row) {
-    return 'Сложить элемент ($row, $col)';
+    return 'Сложить элементы ($row, $col)';
   }
 
   @override
@@ -727,7 +727,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get stepAlreadyReducedDesc =>
-      'Строковые операции не нужны. Показанная матрица — результат.';
+      'Преобразования строк не нужны. Показанная матрица — результат.';
 
   @override
   String get keyPreviousCell => 'Предыдущий элемент';
@@ -905,7 +905,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String guideEliminateReason(String entry, String pivot, String ratio) {
-    return 'Целевой элемент $entry ÷ ведущий $pivot = $ratio. Вычтите этот кратный исходной строки, чтобы получить ноль.';
+    return 'Целевой элемент $entry ÷ ведущий $pivot = $ratio. Вычтите исходную строку, умноженную на это число, чтобы получить ноль.';
   }
 
   @override
@@ -1455,7 +1455,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get transformLegendEigen =>
-      'Пунктир: направления вещественных собственных векторов, остающиеся на своей прямой.';
+      'Пунктир: направления действительных собственных векторов, остающиеся на своей прямой.';
 
   @override
   String guideLuReason(

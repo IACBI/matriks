@@ -203,7 +203,7 @@ abstract class AppLocalizations {
   /// No description provided for @topicDeterminantDesc.
   ///
   /// In en, this message translates to:
-  /// **'2x2 cross-multiplication, 3x3 Sarrus rule, and row triangularization.'**
+  /// **'2×2 cross-multiplication, 3×3 Sarrus rule, and row triangularization.'**
   String get topicDeterminantDesc;
 
   /// No description provided for @topicInverse.
@@ -215,7 +215,7 @@ abstract class AppLocalizations {
   /// No description provided for @topicInverseDesc.
   ///
   /// In en, this message translates to:
-  /// **'2x2 adjoint formula and [A | I] Gauss-Jordan inversion.'**
+  /// **'2×2 adjoint formula and [A | I] Gauss-Jordan inversion.'**
   String get topicInverseDesc;
 
   /// No description provided for @topicRankNullity.
@@ -461,7 +461,7 @@ abstract class AppLocalizations {
   /// No description provided for @legendZeroResult.
   ///
   /// In en, this message translates to:
-  /// **'0-Result'**
+  /// **'Zeroed'**
   String get legendZeroResult;
 
   /// No description provided for @cellCalculationTitle.
@@ -557,7 +557,7 @@ abstract class AppLocalizations {
   /// No description provided for @step_row_elimination_desc.
   ///
   /// In en, this message translates to:
-  /// **'Eliminated element in column {col} of Row {target}: R_{target} ← R_{target} - ({multiplier}) · R_{source}.'**
+  /// **'Eliminated element in column {col} of Row {target}: R_{target} ← R_{target} − ({multiplier}) · R_{source}.'**
   String step_row_elimination_desc(
     Object col,
     Object multiplier,
@@ -568,13 +568,13 @@ abstract class AppLocalizations {
   /// No description provided for @det_1x1_title.
   ///
   /// In en, this message translates to:
-  /// **'1x1 Matrix Determinant'**
+  /// **'1×1 Matrix Determinant'**
   String get det_1x1_title;
 
   /// No description provided for @det_1x1_desc.
   ///
   /// In en, this message translates to:
-  /// **'The determinant of a 1x1 matrix is simply its single element: {val}.'**
+  /// **'The determinant of a 1×1 matrix is simply its single element: {val}.'**
   String det_1x1_desc(Object val);
 
   /// No description provided for @det_2x2_main_diagonal_title.
@@ -610,7 +610,7 @@ abstract class AppLocalizations {
   /// No description provided for @det_2x2_final_desc.
   ///
   /// In en, this message translates to:
-  /// **'Determinant = (Main Diagonal) - (Anti-Diagonal): ({main}) - ({anti}) = {det}.'**
+  /// **'Determinant = (Main Diagonal) − (Anti-Diagonal): ({main}) − ({anti}) = {det}.'**
   String det_2x2_final_desc(Object anti, Object det, Object main);
 
   /// No description provided for @det_sarrus_pos_title.
@@ -646,7 +646,7 @@ abstract class AppLocalizations {
   /// No description provided for @det_sarrus_final_desc.
   ///
   /// In en, this message translates to:
-  /// **'Determinant = (Positive Diagonals) - (Negative Diagonals): ({pos}) - ({neg}) = {det}.'**
+  /// **'Determinant = (Positive Diagonals) − (Negative Diagonals): ({pos}) − ({neg}) = {det}.'**
   String det_sarrus_final_desc(Object det, Object neg, Object pos);
 
   /// No description provided for @det_singular_column_title.
@@ -670,7 +670,7 @@ abstract class AppLocalizations {
   /// No description provided for @det_row_swap_desc.
   ///
   /// In en, this message translates to:
-  /// **'Swapping Row {rowA} and Row {rowB} negates the determinant sign.'**
+  /// **'Swapping Row {rowA} and Row {rowB} reverses the sign of the determinant.'**
   String det_row_swap_desc(Object rowA, Object rowB);
 
   /// No description provided for @det_diagonal_product_title.
@@ -742,7 +742,7 @@ abstract class AppLocalizations {
   /// No description provided for @inverse_block_init_desc.
   ///
   /// In en, this message translates to:
-  /// **'Augmented the {n}x{n} matrix A with the identity matrix I.'**
+  /// **'Augmented the {n}×{n} matrix A with the identity matrix I.'**
   String inverse_block_init_desc(Object n);
 
   /// No description provided for @inverse_block_extract_title.
@@ -862,7 +862,7 @@ abstract class AppLocalizations {
   /// No description provided for @eigen_trace_det_desc.
   ///
   /// In en, this message translates to:
-  /// **'For a 2x2 matrix, the characteristic equation is λ² - tr(A)λ + det(A) = 0 with trace = {trace} and det = {det}.'**
+  /// **'For a 2×2 matrix, the characteristic equation is λ² − tr(A)λ + det(A) = 0 with trace = {trace} and det = {det}.'**
   String eigen_trace_det_desc(Object det, Object trace);
 
   /// No description provided for @eigen_complex_title.
@@ -904,7 +904,7 @@ abstract class AppLocalizations {
   /// No description provided for @eigen_3x3_poly_desc.
   ///
   /// In en, this message translates to:
-  /// **'For a 3x3 matrix, the characteristic equation is {poly} with trace = {trace} and det = {det}.'**
+  /// **'For a 3×3 matrix, the characteristic equation is {poly} with trace = {trace} and det = {det}.'**
   String eigen_3x3_poly_desc(Object det, Object poly, Object trace);
 
   /// No description provided for @eigen_roots_surd_desc.
@@ -1027,7 +1027,7 @@ abstract class AppLocalizations {
   /// No description provided for @lu_elim_desc.
   ///
   /// In en, this message translates to:
-  /// **'Multiplier m_{target}{source} = {multiplier} is saved in L at ({target},{source}). Row operation on U: R_{target} ← R_{target} - ({multiplier})R_{source}.'**
+  /// **'Multiplier m_{target}{source} = {multiplier} is saved in L at ({target},{source}). Row operation on U: R_{target} ← R_{target} − ({multiplier})R_{source}.'**
   String lu_elim_desc(Object multiplier, Object source, Object target);
 
   /// No description provided for @lu_final_title.
@@ -2047,7 +2047,7 @@ abstract class AppLocalizations {
   /// No description provided for @quizQ3Prompt.
   ///
   /// In en, this message translates to:
-  /// **'The pivot entry in row 2 is -3. Which operation scales this row to produce a leading one (1)?'**
+  /// **'The pivot entry in row 2 is −3. Which operation scales this row to produce a leading one (1)?'**
   String get quizQ3Prompt;
 
   /// No description provided for @quizQ3Explanation.

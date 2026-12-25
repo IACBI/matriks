@@ -63,14 +63,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get topicDeterminantDesc =>
-      '2x2 cross-multiplication, 3x3 Sarrus rule, and row triangularization.';
+      '2×2 cross-multiplication, 3×3 Sarrus rule, and row triangularization.';
 
   @override
   String get topicInverse => 'Matrix Inverse (A⁻¹)';
 
   @override
   String get topicInverseDesc =>
-      '2x2 adjoint formula and [A | I] Gauss-Jordan inversion.';
+      '2×2 adjoint formula and [A | I] Gauss-Jordan inversion.';
 
   @override
   String get topicRankNullity => 'Rank & Nullity';
@@ -202,7 +202,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legendTarget => 'Target';
 
   @override
-  String get legendZeroResult => '0-Result';
+  String get legendZeroResult => 'Zeroed';
 
   @override
   String cellCalculationTitle(Object col, Object row) {
@@ -273,15 +273,15 @@ class AppLocalizationsEn extends AppLocalizations {
     Object source,
     Object target,
   ) {
-    return 'Eliminated element in column $col of Row $target: R_$target ← R_$target - ($multiplier) · R_$source.';
+    return 'Eliminated element in column $col of Row $target: R_$target ← R_$target − ($multiplier) · R_$source.';
   }
 
   @override
-  String get det_1x1_title => '1x1 Matrix Determinant';
+  String get det_1x1_title => '1×1 Matrix Determinant';
 
   @override
   String det_1x1_desc(Object val) {
-    return 'The determinant of a 1x1 matrix is simply its single element: $val.';
+    return 'The determinant of a 1×1 matrix is simply its single element: $val.';
   }
 
   @override
@@ -305,7 +305,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String det_2x2_final_desc(Object anti, Object det, Object main) {
-    return 'Determinant = (Main Diagonal) - (Anti-Diagonal): ($main) - ($anti) = $det.';
+    return 'Determinant = (Main Diagonal) − (Anti-Diagonal): ($main) − ($anti) = $det.';
   }
 
   @override
@@ -329,7 +329,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String det_sarrus_final_desc(Object det, Object neg, Object pos) {
-    return 'Determinant = (Positive Diagonals) - (Negative Diagonals): ($pos) - ($neg) = $det.';
+    return 'Determinant = (Positive Diagonals) − (Negative Diagonals): ($pos) − ($neg) = $det.';
   }
 
   @override
@@ -345,7 +345,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String det_row_swap_desc(Object rowA, Object rowB) {
-    return 'Swapping Row $rowA and Row $rowB negates the determinant sign.';
+    return 'Swapping Row $rowA and Row $rowB reverses the sign of the determinant.';
   }
 
   @override
@@ -391,7 +391,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String inverse_block_init_desc(Object n) {
-    return 'Augmented the ${n}x$n matrix A with the identity matrix I.';
+    return 'Augmented the $n×$n matrix A with the identity matrix I.';
   }
 
   @override
@@ -498,7 +498,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String eigen_trace_det_desc(Object det, Object trace) {
-    return 'For a 2x2 matrix, the characteristic equation is λ² - tr(A)λ + det(A) = 0 with trace = $trace and det = $det.';
+    return 'For a 2×2 matrix, the characteristic equation is λ² − tr(A)λ + det(A) = 0 with trace = $trace and det = $det.';
   }
 
   @override
@@ -530,7 +530,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String eigen_3x3_poly_desc(Object det, Object poly, Object trace) {
-    return 'For a 3x3 matrix, the characteristic equation is $poly with trace = $trace and det = $det.';
+    return 'For a 3×3 matrix, the characteristic equation is $poly with trace = $trace and det = $det.';
   }
 
   @override
@@ -625,7 +625,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lu_elim_desc(Object multiplier, Object source, Object target) {
-    return 'Multiplier m_$target$source = $multiplier is saved in L at ($target,$source). Row operation on U: R_$target ← R_$target - ($multiplier)R_$source.';
+    return 'Multiplier m_$target$source = $multiplier is saved in L at ($target,$source). Row operation on U: R_$target ← R_$target − ($multiplier)R_$source.';
   }
 
   @override
@@ -1225,7 +1225,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quizQ3Prompt =>
-      'The pivot entry in row 2 is -3. Which operation scales this row to produce a leading one (1)?';
+      'The pivot entry in row 2 is −3. Which operation scales this row to produce a leading one (1)?';
 
   @override
   String get quizQ3Explanation =>

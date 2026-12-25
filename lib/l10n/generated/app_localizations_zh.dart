@@ -67,7 +67,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get topicInverseDesc => '2×2 伴随矩阵法与 [A ∣ I] 高斯－若尔当法。';
 
   @override
-  String get topicRankNullity => '秩与零度';
+  String get topicRankNullity => '秩与零化度';
 
   @override
   String get topicRankNullityDesc => '计算秩与零空间维数，验证它们的和。';
@@ -449,12 +449,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String rank_nullity_title(Object nullity, Object rank) {
-    return '秩 = $rank，零度 = $nullity';
+    return '秩 = $rank，零化度 = $nullity';
   }
 
   @override
   String rank_nullity_desc(Object cols, num nullity, num rank) {
-    return '有 $rank 个主元列和 $nullity 个自由列。秩 + 零度 = $cols。';
+    return '有 $rank 个主元列和 $nullity 个自由列。秩 + 零化度 = $cols。';
   }
 
   @override
@@ -1056,7 +1056,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checkSystem => '将 x 代回方程组得到 b。';
 
   @override
-  String get checkRank => '行列式非零的最大方子矩阵的阶数就是秩；其余列数就是零度。';
+  String get checkRank => '行列式非零的最大方子矩阵的阶数就是秩；其余列数就是零化度。';
 
   @override
   String get checkEigen => 'A 只对 v 作倍乘：Av 等于 λv。';
