@@ -198,4 +198,23 @@ void main() {
     expect((cubit.state.focusedRow, cubit.state.focusedCol), (0, 1));
     handle.dispose();
   });
+
+  testWidgets('A decimal comma types a decimal point', (tester) async {
+    final cubit = await open(tester);
+    await press(tester, LogicalKeyboardKey.digit2);
+    await press(tester, LogicalKeyboardKey.comma);
+    await press(tester, LogicalKeyboardKey.digit5);
+    expect(cubit.state.dataA[0][0], '2.5');
+  });
+
+  testWidgets('Alt with an arrow is left to the browser', (tester) async {
+    final cubit = await open(tester);
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    await tester.pumpAndSettle();
+    expect(cubit.state.focusedCol, 1);
+  });
 }

@@ -146,7 +146,9 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
           if (event is KeyUpEvent || _isSolving) {
             return KeyEventResult.ignored;
           }
+          // Alt+Left is Back in a browser and on Windows.
           if (HardwareKeyboard.instance.isControlPressed ||
+              HardwareKeyboard.instance.isAltPressed ||
               HardwareKeyboard.instance.isMetaPressed) {
             return KeyEventResult.ignored;
           }
@@ -182,7 +184,7 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
             cubit.setFocus((now.focusedRow - 1 + rows) % rows, now.focusedCol);
           } else if (event.character != null && event.character!.isNotEmpty) {
             final ch = event.character!;
-            if (ch.length != 1 || !'0123456789-./'.contains(ch)) {
+            if (ch.length != 1 || !'0123456789-./,'.contains(ch)) {
               return KeyEventResult.ignored;
             }
             cubit.onKeyPressed(ch);

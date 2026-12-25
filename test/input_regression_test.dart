@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:matrix_engine/matrix_engine.dart';
 import 'package:matriks/features/matrix_input/matrix_input_cubit.dart';
 import 'package:matriks/features/topics/models/topic_item.dart';
 
@@ -87,5 +88,16 @@ void main() {
       ..onBackspace()
       ..onClear();
     expect(cubit.state.dataA[before.focusedRow][before.focusedCol], '0');
+  });
+
+  test('A point after a lone minus reads as a negative decimal', () {
+    final cubit = MatrixInputCubit(TopicItem.of(TopicType.rref));
+    addTearDown(cubit.close);
+    cubit.onClear();
+    for (final key in ['-', '.', '5']) {
+      cubit.onKeyPressed(key);
+    }
+    expect(cubit.state.dataA[0][0], '-0.5');
+    expect(cubit.state.toMatrixA().get(0, 0), Rational(-1, 2));
   });
 }
