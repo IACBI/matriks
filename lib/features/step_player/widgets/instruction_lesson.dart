@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:flutter/material.dart';
 import 'package:matrix_engine/matrix_engine.dart';
 
@@ -384,6 +386,28 @@ class InstructionExplanation extends StatelessWidget {
     this.announce = true,
   });
 
+  double _tallestSentence(
+    BuildContext context,
+    TextStyle? style,
+    double width,
+  ) {
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+    );
+    final effective = DefaultTextStyle.of(context).style.merge(style);
+    var height = 0.0;
+    for (final sentence in [lesson.source, lesson.operation, lesson.result]) {
+      painter
+        ..text = TextSpan(text: sentence, style: effective)
+        ..layout(maxWidth: width);
+      height = max(height, painter.height);
+    }
+    painter.dispose();
+    return height;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -410,6 +434,10 @@ class InstructionExplanation extends StatelessWidget {
             start,
             lesson.calculations.length,
           );
+    final sentenceStyle = theme.textTheme.bodyLarge?.copyWith(
+      height: 1.45,
+      fontWeight: FontWeight.w500,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -428,35 +456,50 @@ class InstructionExplanation extends StatelessWidget {
           ),
           const SizedBox(height: 10),
         ],
-        // One sentence at a time, like a subtitle under the matrix.
-        AnimatedSwitcher(
-          duration: AppTheme.motion(context, AppTheme.stateMs),
-          // Start-aligned like the phase dots and calculations around it;
-          // the default layout would centre each sentence.
-          layoutBuilder: (current, previous) => Stack(
-            alignment: AlignmentDirectional.topStart,
-            children: [...previous, ?current],
-          ),
-          // Fades through, like the cell values: the old sentence is gone
-          // before the new one appears, so two never overlap mid-change.
-          transitionBuilder: (child, animation) => FadeTransition(
-            opacity: CurvedAnimation(
-              parent: animation,
-              curve: const Interval(.5, 1),
+        if (showAllPhases)
+          Text(
+            '${lesson.source}\n\n${lesson.operation}\n\n${lesson.result}',
+            style: sentenceStyle,
+          )
+        else
+          // One sentence at a time, like a subtitle under the matrix. The
+          // sentences wrap to different numbers of lines, so the tallest one
+          // sets the height: a phase change moves nothing below.
+          LayoutBuilder(
+            builder: (context, constraints) => ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: _tallestSentence(
+                  context,
+                  sentenceStyle,
+                  constraints.maxWidth,
+                ),
+              ),
+              child: AnimatedSwitcher(
+                duration: AppTheme.motion(context, AppTheme.stateMs),
+                // Start-aligned like the phase dots and calculations around
+                // it; the default layout would centre each sentence.
+                layoutBuilder: (current, previous) => Stack(
+                  alignment: AlignmentDirectional.topStart,
+                  children: [...previous, ?current],
+                ),
+                // Fades through, like the cell values: the old sentence is
+                // gone before the new one appears, so two never overlap
+                // mid-change.
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: CurvedAnimation(
+                    parent: animation,
+                    curve: const Interval(.5, 1),
+                  ),
+                  child: child,
+                ),
+                child: Text(
+                  description,
+                  key: ValueKey(phase.index),
+                  style: sentenceStyle,
+                ),
+              ),
             ),
-            child: child,
           ),
-          child: Text(
-            showAllPhases
-                ? '${lesson.source}\n\n${lesson.operation}\n\n${lesson.result}'
-                : description,
-            key: ValueKey(showAllPhases ? -1 : phase.index),
-            style: theme.textTheme.bodyLarge?.copyWith(
-              height: 1.45,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
         if (lesson.calculations.isNotEmpty) ...[
           const SizedBox(height: 12),
           // Lines not revealed yet keep their space, invisible and silent,

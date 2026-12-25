@@ -8,6 +8,7 @@ import 'package:matriks/features/settings/cubit/settings_cubit.dart';
 import 'package:matriks/features/settings/cubit/settings_state.dart';
 import 'package:matriks/features/step_player/cubit/player_cubit.dart';
 import 'package:matriks/features/step_player/views/step_player_screen.dart';
+import 'package:matriks/features/step_player/widgets/instruction_lesson.dart';
 import 'package:matriks/features/step_player/widgets/matrix_display_grid.dart';
 import 'package:matriks/features/step_player/widgets/prediction_card.dart';
 import 'package:matriks/l10n/generated/app_localizations.dart';
@@ -381,5 +382,34 @@ void main() {
         }
       },
     );
+  }
+
+  for (final locale in ['en', 'ru']) {
+    testWidgets('Phases change without moving the drawer: $locale', (
+      tester,
+    ) async {
+      _size(tester, const Size(390, 844));
+      await tester.pumpWidget(
+        _app(
+          StepPlayerScreen(solution: _elimination(), topicTitle: 'Gauss'),
+          locale: locale,
+        ),
+      );
+      final drawer = find.byKey(const ValueKey('operation-inspector'));
+      final sentences = <String>{};
+      final positions = <double>{};
+      await tester.pump();
+      while (_player(tester).state.currentStepIndex == 0) {
+        await tester.pump(const Duration(milliseconds: 100));
+        if (_player(tester).state.currentStepIndex != 0) break;
+        final explanation = tester.widget<InstructionExplanation>(
+          find.byType(InstructionExplanation),
+        );
+        sentences.add(explanation.phase.name);
+        positions.add(tester.getTopLeft(drawer).dy);
+      }
+      expect(sentences, {'source', 'operation', 'result'});
+      expect(positions, hasLength(1));
+    });
   }
 }
