@@ -205,4 +205,78 @@ void main() {
       contains(r'R_{2} \leftarrow R_{2} - ? R_{1}'),
     );
   });
+
+  for (final mode in [SolutionMode.guided, SolutionMode.steps]) {
+    testWidgets('Dragging a finished last step keeps its end: ${mode.name}', (
+      tester,
+    ) async {
+      _size(tester, const Size(390, 844));
+      await tester.pumpWidget(
+        _app(
+          StepPlayerScreen(
+            solution: InverseSolver.solve(
+              Matrix.fromInts([
+                [1, 2, 3],
+                [0, 1, 4],
+                [5, 6, 0],
+              ]),
+            ),
+            topicTitle: 'Inverse',
+          ),
+          settings: SettingsState(solutionMode: mode),
+        ),
+      );
+      await tester.pump();
+      final player = _player(tester);
+      player.jumpToStep(player.state.totalSteps - 1);
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+      final end = find.byKey(const ValueKey('lesson-complete'));
+      expect(end, findsOneWidget);
+      final matrix = find.byKey(const ValueKey('matrix-viewport'));
+      await tester.drag(matrix, const Offset(120, 0));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(end, findsOneWidget);
+      expect(player.state.hasCompletedAnimation, isTrue);
+    });
+  }
+
+  testWidgets('Dragging the matrix during an operation pauses it', (
+    tester,
+  ) async {
+    _size(tester, const Size(390, 844));
+    await tester.pumpWidget(
+      _app(
+        StepPlayerScreen(
+          solution: InverseSolver.solve(
+            Matrix.fromInts([
+              [1, 2, 3],
+              [0, 1, 4],
+              [5, 6, 0],
+            ]),
+          ),
+          topicTitle: 'Inverse',
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    final player = _player(tester);
+    expect(player.state.isAnimating, isTrue);
+    await tester.drag(
+      find.byKey(const ValueKey('matrix-viewport')),
+      const Offset(-120, 0),
+    );
+    await tester.pump();
+    expect(player.state.isAnimating, isFalse);
+    expect(player.state.isPlaying, isFalse);
+  });
+
+  test('Scrubbing means nothing outside guided mode', () {
+    final player = PlayerCubit(_elimination(), mode: SolutionMode.steps);
+    addTearDown(player.close);
+    player.scrub();
+    expect(player.state.hasCompletedAnimation, isTrue);
+  });
 }

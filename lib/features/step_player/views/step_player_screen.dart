@@ -362,7 +362,7 @@ class _StepPlayerViewState extends State<_StepPlayerView>
             details: details.isEmpty ? null : details,
             detailsInitiallyExpanded:
                 settingsState.explanationLevel == ExplanationLevel.detailed,
-            onDetailsOpened: playerCubit.pause,
+            onPause: playerCubit.pause,
             concealOperation: concealed,
           );
           final lessonEnd = state.isLastStep && state.hasCompletedAnimation

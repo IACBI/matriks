@@ -126,9 +126,9 @@ class MatrixDisplayGrid extends StatefulWidget {
   /// reason for the step when the caption does not already give it.
   final Widget? note;
 
-  /// Called when the learner opens the drawer; the lesson pauses so the
-  /// drawer does not scroll away under them.
-  final VoidCallback? onDetailsOpened;
+  /// Called when the learner opens the drawer or drags the matrix sideways;
+  /// the lesson pauses so nothing scrolls away under them.
+  final VoidCallback? onPause;
 
   /// A question about this row operation is open. The scene stays at its
   /// start, also with reduced motion, and nothing in it (the operation label,
@@ -158,7 +158,7 @@ class MatrixDisplayGrid extends StatefulWidget {
     this.details,
     this.detailsInitiallyExpanded = false,
     this.note,
-    this.onDetailsOpened,
+    this.onPause,
     this.concealOperation = false,
   });
 
@@ -739,7 +739,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
               ),
               onExpansionChanged: (open) {
                 if (!open || widget.staticStep) return;
-                (widget.onDetailsOpened ?? widget.onScrubStart)?.call();
+                (widget.onPause ?? widget.onScrubStart)?.call();
               },
               children: [
                 ?widget.details,
@@ -785,7 +785,11 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
   Widget _buildMatrixViewport({required Widget child}) {
     return NotificationListener<ScrollStartNotification>(
       onNotification: (notification) {
-        if (notification.dragDetails != null) widget.onScrubStart?.call();
+        // Looking around a wide matrix pauses the lesson; it is not a scrub,
+        // which would take back a finished step's completion.
+        if (notification.dragDetails != null) {
+          (widget.onPause ?? widget.onScrubStart)?.call();
+        }
         return false;
       },
       child: Scrollbar(

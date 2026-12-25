@@ -47,13 +47,18 @@ class PlayerCubit extends Cubit<PlayerState> {
 
   void pause() => emit(state.copyWith(isPlaying: false, isAnimating: false));
 
-  void scrub() => emit(
-    state.copyWith(
-      isPlaying: false,
-      isAnimating: false,
-      hasCompletedAnimation: false,
-    ),
-  );
+  /// The learner took over the operation's timeline, so the step is no longer
+  /// finished. Only guided steps have one.
+  void scrub() {
+    if (state.mode != SolutionMode.guided) return;
+    emit(
+      state.copyWith(
+        isPlaying: false,
+        isAnimating: false,
+        hasCompletedAnimation: false,
+      ),
+    );
+  }
 
   void nextStep() {
     if (!state.isLastStep) {
