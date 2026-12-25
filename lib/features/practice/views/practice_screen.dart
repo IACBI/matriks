@@ -90,6 +90,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   void _nextQuestion() {
+    // A second press in the same frame would skip a question.
+    if (!_hasAnswered) return;
     if (_currentIndex < _questions.length - 1) {
       setState(() {
         _currentIndex++;

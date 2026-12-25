@@ -127,4 +127,16 @@ void main() {
       lessThanOrEqualTo(844 - 24),
     );
   });
+
+  testWidgets('Two quick presses on Next move one question', (tester) async {
+    await openApp(tester);
+    await tester.tap(find.text('Practice'));
+    await tester.pumpAndSettle();
+    await press(tester, LogicalKeyboardKey.keyA);
+    final next = find.text('Next Question');
+    await tester.tap(next);
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(find.text('Question 2 / 5'), findsOneWidget);
+  });
 }
