@@ -66,9 +66,22 @@ Matrix _column(List<Rational> values) => Matrix([
   for (final v in values) [v],
 ]);
 
-/// Checks for [solution]; empty when the operation has no independent
+/// The last list [resultChecks] built for a solution, dropped with it.
+final _checks = Expando<(String locale, List<ResultCheck>)>();
+
+/// Checks for [solution], computed once per solution and language: exact
+/// arithmetic on long fractions costs about as much as solving, and the last
+/// step is rebuilt on every pause, drag or speed change. Empty when the operation has no independent
 /// check worth showing (a sum, a product, an echelon form) or failed.
 List<ResultCheck> resultChecks(StepSolution solution, AppLocalizations l) {
+  final known = _checks[solution];
+  if (known != null && known.$1 == l.localeName) return known.$2;
+  final checks = List<ResultCheck>.unmodifiable(_compute(solution, l));
+  _checks[solution] = (l.localeName, checks);
+  return checks;
+}
+
+List<ResultCheck> _compute(StepSolution solution, AppLocalizations l) {
   if (!solution.isSuccess) return const [];
   final a = solution.initialMatrix;
   final result = solution.result;

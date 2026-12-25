@@ -7,6 +7,7 @@ import 'package:matriks/core/widgets/math_text.dart';
 import 'package:matriks/features/settings/cubit/settings_cubit.dart';
 import 'package:matriks/features/settings/cubit/settings_state.dart';
 import 'package:matriks/features/step_player/cubit/player_cubit.dart';
+import 'package:matriks/features/step_player/result_check.dart';
 import 'package:matriks/features/step_player/views/step_player_screen.dart';
 import 'package:matriks/features/step_player/widgets/instruction_lesson.dart';
 import 'package:matriks/features/step_player/widgets/matrix_cell_widget.dart';
@@ -625,4 +626,41 @@ void main() {
       }
     });
   }
+
+  testWidgets('Result checks are computed and laid out once per language', (
+    tester,
+  ) async {
+    _size(tester, const Size(900, 1600));
+    final solution = InverseSolver.solve(
+      Matrix.fromInts([
+        [2, 1],
+        [5, 3],
+      ]),
+    );
+    final l = lookupAppLocalizations(const Locale('en'));
+    expect(resultChecks(solution, l), same(resultChecks(solution, l)));
+    final turkish = resultChecks(
+      solution,
+      lookupAppLocalizations(const Locale('tr')),
+    );
+    expect(
+      turkish.first.description,
+      isNot(resultChecks(solution, l).first.description),
+    );
+
+    await tester.pumpWidget(
+      _app(
+        StepPlayerScreen(solution: solution, topicTitle: 'Inverse'),
+        settings: const SettingsState(solutionMode: SolutionMode.steps),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final player = _player(tester)..jumpToStep(99);
+    await tester.pumpAndSettle();
+    Widget card() => tester.widget(find.byKey(const ValueKey('result-checks')));
+    final first = card();
+    player.setPlaybackSpeed(2);
+    await tester.pump();
+    expect(card(), same(first));
+  });
 }

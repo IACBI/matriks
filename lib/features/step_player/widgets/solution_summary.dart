@@ -178,12 +178,36 @@ class SolutionSummary extends StatelessWidget {
 
 /// Independent confirmations of the result (A·A⁻¹ = I, Av = λv, ...),
 /// computed exactly; nothing is shown for operations without one.
-class ResultChecks extends StatelessWidget {
+class ResultChecks extends StatefulWidget {
   final StepSolution solution;
   const ResultChecks({super.key, required this.solution});
 
   @override
-  Widget build(BuildContext context) {
+  State<ResultChecks> createState() => _ResultChecksState();
+}
+
+class _ResultChecksState extends State<ResultChecks> {
+  /// Kept until the solution, theme, language or text size changes: laying
+  /// out long exact formulas is the slowest part of a last-step rebuild.
+  Widget? _card;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _card = null;
+  }
+
+  @override
+  void didUpdateWidget(ResultChecks oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.solution, widget.solution)) _card = null;
+  }
+
+  @override
+  Widget build(BuildContext context) => _card ??= _build(context);
+
+  Widget _build(BuildContext context) {
+    final solution = widget.solution;
     final l = AppLocalizations.of(context)!;
     final checks = resultChecks(solution, l);
     if (checks.isEmpty) return const SizedBox.shrink();
