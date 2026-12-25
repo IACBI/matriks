@@ -36,10 +36,6 @@ void main() {
       // 3. Tap Solve
       final solveBtn = find.text('Solve');
       await tester.tap(solveBtn);
-      // Allow real background isolate to finish
-      await tester.runAsync(() async {
-        await Future.delayed(const Duration(milliseconds: 400));
-      });
       await pauseInitialPlayback(tester);
 
       expect(find.byIcon(Icons.skip_next_rounded), findsOneWidget);

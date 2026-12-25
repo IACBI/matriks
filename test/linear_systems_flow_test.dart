@@ -39,10 +39,6 @@ void main() {
       final solveBtn = find.text('Solve');
       await tester.tap(solveBtn);
 
-      // Allow real isolate to process
-      await tester.runAsync(() async {
-        await Future.delayed(const Duration(milliseconds: 500));
-      });
       await pauseInitialPlayback(tester);
 
       // 5. We should be on StepPlayerScreen

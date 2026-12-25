@@ -32,9 +32,6 @@ void main() {
 
       // 3. Solve with background isolate
       await tester.tap(find.text('Solve'));
-      await tester.runAsync(() async {
-        await Future.delayed(const Duration(milliseconds: 300));
-      });
       await pauseInitialPlayback(tester);
 
       // 4. Verify StepPlayerScreen opens with LU Factorization steps
