@@ -576,7 +576,14 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
             appBar: AppBar(
               // Material's app bar height for a phone in landscape.
               toolbarHeight: isShortLandscape ? 48 : null,
-              title: Text(topic.title(l10n)),
+              // The player's title style; two lines keep "Gaussian
+              // Elimination (REF)" and "(RREF)" apart on a phone.
+              title: Text(
+                topic.title(l10n),
+                style: theme.textTheme.titleMedium,
+                maxLines: 2,
+                softWrap: true,
+              ),
               actions: [
                 IconButton(
                   tooltip: l10n.presetRandom,

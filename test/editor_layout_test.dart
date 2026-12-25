@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,7 +7,9 @@ import 'package:matriks/core/widgets/custom_numpad.dart';
 import 'package:matriks/features/matrix_input/matrix_input_cubit.dart';
 import 'package:matriks/features/matrix_input/views/matrix_input_screen.dart';
 import 'package:matriks/features/topics/models/topic_item.dart';
+import 'package:matriks/l10n/generated/app_localizations.dart';
 
+import 'all_shapes_ui_test.dart' show editorTopics;
 import 'product_accessibility_test.dart' show host;
 
 Finder cell(int row, int col) =>
@@ -190,5 +193,47 @@ void main() {
     expect(tester.getRect(zero).bottom, lessThanOrEqualTo(640 - 24));
     expect(find.text('Solve').hitTestable(), findsOneWidget);
     expect(cell(1, 1).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('Topic titles are shown whole in every language', (tester) async {
+    // The test font is about twice as wide as Roboto, so 600 px stands for
+    // the room a title gets on a 390 px phone.
+    tester.view.physicalSize = const Size(600, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final locale in AppLocalizations.supportedLocales) {
+      for (final topic in editorTopics) {
+        await tester.pumpWidget(
+          host(
+            MatrixInputScreen(
+              key: ValueKey((locale, topic)),
+              topic: TopicItem.of(topic),
+            ),
+            language: locale.languageCode,
+          ),
+        );
+        await tester.pumpAndSettle();
+        final title = find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byType(RichText),
+        );
+        final paragraph = tester
+            .renderObjectList<RenderParagraph>(title)
+            .firstWhere(
+              (p) =>
+                  p.text.toPlainText().length > 1 &&
+                  p.text.style?.fontFamily != 'MaterialIcons',
+            );
+        expect(
+          paragraph.didExceedMaxLines,
+          isFalse,
+          reason: '$locale: ${paragraph.text.toPlainText()}',
+        );
+        expect(
+          paragraph.getMaxIntrinsicHeight(paragraph.size.width),
+          lessThanOrEqualTo(56),
+        );
+      }
+    }
   });
 }
