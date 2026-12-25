@@ -30,6 +30,51 @@
     <button id="retry" type="button" hidden>Try again</button>
     <noscript>Enable JavaScript to use the interactive workspace.</noscript>
   </main>
+  <script>
+    // Inline, so it can still report a failure when no other file arrives.
+    // flutter_bootstrap.js calls finish() once the app is running.
+    (() => {
+      const messages = {
+        en: ['Try again', 'Preparing your linear algebra workspace…', 'The workspace could not load. Check your connection and try again.', 'Still loading. A slow connection can take a while; if nothing changes, try again.'],
+        tr: ['Tekrar dene', 'Lineer cebir çalışma alanınız hazırlanıyor…', 'Çalışma alanı yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.', 'Hâlâ yükleniyor. Yavaş bağlantıda bu biraz sürebilir; değişen bir şey olmazsa tekrar deneyin.'],
+        es: ['Reintentar', 'Preparando tu espacio de álgebra lineal…', 'No se pudo cargar el espacio. Revisa la conexión e inténtalo de nuevo.', 'Todavía se está cargando. Con una conexión lenta puede tardar; si no avanza, inténtalo de nuevo.'],
+        ru: ['Повторить', 'Подготовка пространства линейной алгебры…', 'Не удалось загрузить приложение. Проверьте подключение и повторите попытку.', 'Загрузка продолжается. При медленном соединении это занимает время; если ничего не меняется, повторите попытку.'],
+        zh: ['重试', '正在准备线性代数工作区……', '无法加载工作区。请检查网络连接后重试。', '仍在加载。网络较慢时需要一些时间；如果一直没有变化，请重试。'],
+      };
+      const language = navigator.language.toLowerCase().split('-')[0];
+      const [again, preparing, failed, slow] = messages[language] || messages.en;
+      const status = document.getElementById('startup-status');
+      const retry = document.getElementById('retry');
+      document.documentElement.lang = messages[language] ? language : 'en';
+      status.textContent = preparing;
+      retry.textContent = again;
+      retry.addEventListener('click', () => window.location.reload());
+
+      const show = (text) => {
+        window.clearTimeout(slowTimer);
+        status.textContent = text;
+        retry.hidden = false;
+      };
+      const slowTimer = window.setTimeout(() => show(slow), 30000);
+      const fail = () => show(failed);
+      // Flutter's loader reports neither a script it could not load nor a
+      // failed CanvasKit download to its caller; only these events do.
+      const onError = (event) => {
+        if (event.target instanceof HTMLScriptElement) fail();
+      };
+      window.addEventListener('error', onError, true);
+      window.addEventListener('unhandledrejection', fail);
+      window.matriksStartup = {
+        fail,
+        finish() {
+          window.clearTimeout(slowTimer);
+          window.removeEventListener('error', onError, true);
+          window.removeEventListener('unhandledrejection', fail);
+          document.getElementById('startup').remove();
+        },
+      };
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
