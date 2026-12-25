@@ -88,7 +88,8 @@ jobs:
 
   # The verify job builds only the web app. A change to the native shells
   # (manifests, runners, Xcode projects) is otherwise compiled nowhere before
-  # it merges. The Apple builds are unsigned. Pull requests only: main already passed this as a PR.
+  # it merges. The Apple builds are unsigned. Pull requests only: main already
+  # passed this as a PR.
   platforms:
     name: Build ${{ matrix.target }}
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'

@@ -234,7 +234,7 @@ class TransformGridPainter extends CustomPainter {
         text: isZero ? '$label = 0' : label,
         style: TextStyle(
           color: color,
-          fontWeight: FontWeight.w900,
+          fontWeight: FontWeight.w800,
           fontSize: 13 * textScale,
           // î and ĵ come from the bundled symbol font, not a runtime fetch.
           fontFamilyFallback: AppTheme.symbolFallback,

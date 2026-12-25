@@ -25,9 +25,10 @@ Before editing, read the relevant implementation and nearby tests. Use `README.m
 - `tool/export_branding.py`: rebuilds every platform icon from `assets/branding/matriks.png`; needs Pillow.
 - `packages/matrix_engine/tool/adversarial_input_benchmark_test.dart`: optional timing and exactness run of every solver on the largest inputs the editor allows (32-character cells, 5×5); run it from `packages/matrix_engine` after solver changes.
 - `tool/build_symbol_font.py`: rebuilds `assets/fonts/MatriksSymbols-Regular.ttf` (a subset of DejaVu Sans, renamed as its Bitstream Vera license requires; see `assets/fonts/LICENSE-MatriksSymbols.txt`); needs `fontTools`.
+- `tool/build_text_font.py`: rebuilds the three `assets/fonts/Roboto-*.ttf` weights the web build draws text with, from the Flutter SDK's Roboto files; needs `fontTools`. No style may name the family, so other platforms keep their system font.
 - `tool/build_cjk_font.py`: rebuilds `assets/fonts/MatriksCJK-Regular.ttf` and `-Bold.ttf` (a Noto Sans SC subset of the CJK characters in `app_zh.arb` and the Dart sources, renamed; see `assets/fonts/LICENSE-MatriksCJK.txt`); needs `fontTools`. Rerun it whenever Chinese strings change; a test fails if a character is missing.
 
-`web/offline_worker.js` makes the installed web app work offline after one online visit: network first for every same-origin GET (online users always get the latest deployment), the cache only when the network fails. The app calculates locally. There is no application backend, account system, or persistent sensitive-data store. Do not introduce these or change preference persistence incidentally.
+`web/offline_worker.js` makes the installed web app work offline after one online visit: network first for every same-origin GET (online users always get the latest deployment), the cache only when the network or the server (a 5xx status) fails. The app calculates locally. There is no application backend, account system, or persistent sensitive-data store. Do not introduce these or change preference persistence incidentally.
 
 ## Implementation boundaries
 

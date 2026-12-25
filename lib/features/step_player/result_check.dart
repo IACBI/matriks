@@ -71,8 +71,9 @@ final _checks = Expando<(String locale, List<ResultCheck>)>();
 
 /// Checks for [solution], computed once per solution and language: exact
 /// arithmetic on long fractions costs about as much as solving, and the last
-/// step is rebuilt on every pause, drag or speed change. Empty when the operation has no independent
-/// check worth showing (a sum, a product, an echelon form) or failed.
+/// step is rebuilt on every pause, drag or speed change. Empty when the
+/// operation has no independent check worth showing (a sum, a product, an
+/// echelon form) or failed.
 List<ResultCheck> resultChecks(StepSolution solution, AppLocalizations l) {
   final known = _checks[solution];
   if (known != null && known.$1 == l.localeName) return known.$2;
