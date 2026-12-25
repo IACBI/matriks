@@ -412,4 +412,39 @@ void main() {
       expect(positions, hasLength(1));
     });
   }
+
+  testWidgets('The step list opens at the current step', (tester) async {
+    _size(tester, const Size(390, 844));
+    await tester.pumpWidget(
+      _app(
+        StepPlayerScreen(
+          solution: MatrixArithmeticSolver.multiply(
+            Matrix.identity(5),
+            Matrix.identity(5),
+          ),
+          topicTitle: 'Multiply',
+        ),
+        settings: const SettingsState(solutionMode: SolutionMode.steps),
+      ),
+    );
+    await tester.pump();
+    for (final step in [20, 24, 0]) {
+      _player(tester).jumpToStep(step);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('choose-lesson-step')));
+      await tester.pumpAndSettle();
+      final current = find.byWidgetPredicate(
+        (w) => w is ListTile && w.selected,
+      );
+      expect(current.hitTestable(), findsOneWidget, reason: 'step $step');
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+    }
+    // A step is still chosen by its row.
+    await tester.tap(find.byKey(const ValueKey('choose-lesson-step')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, '3'));
+    await tester.pumpAndSettle();
+    expect(_player(tester).state.currentStepIndex, 2);
+  });
 }
