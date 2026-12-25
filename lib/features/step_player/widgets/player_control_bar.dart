@@ -98,8 +98,9 @@ class PlayerControlBar extends StatelessWidget {
                             );
                           },
                   ),
-                  // Speed Selector
-                  if (showPlayback && animationEnabled)
+                  // Also there while a prediction holds playback, so the bar
+                  // keeps its height and the buttons their place.
+                  if (showPlayback)
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [

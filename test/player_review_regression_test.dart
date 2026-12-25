@@ -11,6 +11,7 @@ import 'package:matriks/features/step_player/views/step_player_screen.dart';
 import 'package:matriks/features/step_player/widgets/instruction_lesson.dart';
 import 'package:matriks/features/step_player/widgets/matrix_cell_widget.dart';
 import 'package:matriks/features/step_player/widgets/matrix_display_grid.dart';
+import 'package:matriks/features/step_player/widgets/player_control_bar.dart';
 import 'package:matriks/features/step_player/widgets/prediction_card.dart';
 import 'package:matriks/l10n/generated/app_localizations.dart';
 import 'package:matrix_engine/matrix_engine.dart';
@@ -492,4 +493,34 @@ void main() {
       expect(lights.last / lights.first, greaterThanOrEqualTo(3));
     });
   }
+
+  testWidgets('The control bar keeps its layout after a prediction', (
+    tester,
+  ) async {
+    _size(tester, const Size(390, 844));
+    await tester.pumpWidget(
+      _app(
+        StepPlayerScreen(
+          solution: _elimination(),
+          topicTitle: 'Gauss',
+          workedExample: true,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    final play = find.byType(FloatingActionButton);
+    final before = (
+      tester.getRect(find.byType(PlayerControlBar)),
+      tester.getRect(play),
+    );
+    expect(tester.widget<FloatingActionButton>(play).onPressed, isNull);
+    await tester.ensureVisible(find.text('Skip'));
+    await tester.tap(find.text('Skip'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(tester.widget<FloatingActionButton>(play).onPressed, isNotNull);
+    expect((
+      tester.getRect(find.byType(PlayerControlBar)),
+      tester.getRect(play),
+    ), before);
+  });
 }
