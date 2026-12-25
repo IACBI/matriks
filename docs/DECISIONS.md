@@ -7,7 +7,7 @@ Why the project is the way it is, where the code alone does not say. Dated audit
 - **No value is rounded.** The app is used as an academic calculator, so results, the decimal view and the transformation screen are exact. Eigen analysis supports 2×2 and 3×3 only, where every root is written in closed form.
 - **Large coefficients give long closed forms.** Radicands may keep square factors above 10⁵. This is still exact.
 - **Unused engine members stay.** `Matrix.getCol`, `Matrix.transpose`, `Rational.toDisplayString` and the result types are public API of `matrix_engine`; removing one needs a version change.
-- **`BigInt.gcd` was measured and rejected** for `Rational`: 10–25% faster on the VM, slower than the loop in JavaScript at 200 bits.
+- **`BigInt.gcd` was measured and rejected** for `Rational`: 10–25% faster on the VM, slower than Euclid's loop in JavaScript at 200 bits. `Rational` uses Lehmer's algorithm instead: on 5×5 fractional input that cut JavaScript solve times by a third to a half, and caching the LaTeX text as well brought them down to about a third.
 
 ## Playback and interface
 
