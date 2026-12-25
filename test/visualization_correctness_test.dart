@@ -483,4 +483,27 @@ void main() {
     }
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('A canvas with no room paints nothing', (tester) async {
+    for (final size in const [Size(0, 100), Size(100, 0), Size.zero]) {
+      await tester.pumpWidget(
+        Center(
+          child: SizedBox.fromSize(
+            size: size,
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: TransformGridPainter(
+                a: 1,
+                b: 1,
+                c: 0,
+                d: 1,
+                isDark: false,
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull, reason: '$size');
+    }
+  });
 }
