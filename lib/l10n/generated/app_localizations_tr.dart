@@ -1076,9 +1076,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get resultExact => 'Kesin';
 
   @override
-  String get resultApproximate => 'Yaklaşık';
-
-  @override
   String get checkTitle => 'Sonucu doğrula';
 
   @override
@@ -1117,9 +1114,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get resultComplete => 'Tam';
-
-  @override
-  String get resultPartial => 'Kısmi';
 
   @override
   String get resultUnsupported => 'Desteklenmiyor';

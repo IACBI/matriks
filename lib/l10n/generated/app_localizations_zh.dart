@@ -1032,9 +1032,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resultExact => '精确';
 
   @override
-  String get resultApproximate => '近似';
-
-  @override
   String get checkTitle => '验证结果';
 
   @override
@@ -1069,9 +1066,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get resultComplete => '完整';
-
-  @override
-  String get resultPartial => '部分';
 
   @override
   String get resultUnsupported => '不支持';

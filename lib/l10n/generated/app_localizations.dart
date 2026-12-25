@@ -1822,12 +1822,6 @@ abstract class AppLocalizations {
   /// **'Exact'**
   String get resultExact;
 
-  /// No description provided for @resultApproximate.
-  ///
-  /// In en, this message translates to:
-  /// **'Approximate'**
-  String get resultApproximate;
-
   /// No description provided for @checkTitle.
   ///
   /// In en, this message translates to:
@@ -1899,12 +1893,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Complete'**
   String get resultComplete;
-
-  /// No description provided for @resultPartial.
-  ///
-  /// In en, this message translates to:
-  /// **'Partial'**
-  String get resultPartial;
 
   /// No description provided for @resultUnsupported.
   ///

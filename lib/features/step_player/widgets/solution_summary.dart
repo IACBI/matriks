@@ -16,6 +16,12 @@ class SolutionStatus extends StatelessWidget {
   const SolutionStatus({super.key, required this.solution});
   @override
   Widget build(BuildContext context) {
+    // No solver rounds or stops short, so there are no words for it here.
+    assert(
+      !solution.isSuccess ||
+          solution.accuracy == ResultAccuracy.exact &&
+              solution.completeness == ResultCompleteness.complete,
+    );
     final l = AppLocalizations.of(context)!;
     final eigen = solution.result is EigenResult
         ? solution.result as EigenResult
@@ -35,25 +41,14 @@ class SolutionStatus extends StatelessWidget {
           spacing: 8,
           runSpacing: 4,
           children: [
-            if (solution.isSuccess)
+            if (solution.isSuccess) ...[
               status(
-                solution.accuracy == ResultAccuracy.exact
-                    ? l.resultExact
-                    : l.resultApproximate,
-                avatar: Icon(
-                  solution.accuracy == ResultAccuracy.exact
-                      ? Icons.verified_outlined
-                      : Icons.data_usage_rounded,
-                  size: 18,
-                ),
+                l.resultExact,
+                avatar: const Icon(Icons.verified_outlined, size: 18),
               ),
-            if (solution.isSuccess ||
-                solution.completeness == ResultCompleteness.unsupported)
-              status(switch (solution.completeness) {
-                ResultCompleteness.complete => l.resultComplete,
-                ResultCompleteness.partial => l.resultPartial,
-                ResultCompleteness.unsupported => l.resultUnsupported,
-              }),
+              status(l.resultComplete),
+            ] else if (solution.completeness == ResultCompleteness.unsupported)
+              status(l.resultUnsupported),
           ],
         ),
         if (eigen != null) ...[

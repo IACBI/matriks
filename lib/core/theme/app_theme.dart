@@ -8,7 +8,6 @@ class AppTheme {
   static const accentCyan = Color(0xFF1683A5);
   static const accentGreen = Color(0xFF208466);
   static const accentRed = Color(0xFFD14848);
-  static const accentIndigo = Color(0xFF6575C5);
   static const scaffoldLight = Color(0xFFF5F7FA);
   static const surfaceLight = Color(0xFFFFFFFF);
   static const surfaceVariantLight = Color(0xFFEDF0F4);

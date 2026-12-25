@@ -1093,9 +1093,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultExact => 'Exact';
 
   @override
-  String get resultApproximate => 'Approximate';
-
-  @override
   String get checkTitle => 'Check the result';
 
   @override
@@ -1135,9 +1132,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resultComplete => 'Complete';
-
-  @override
-  String get resultPartial => 'Partial';
 
   @override
   String get resultUnsupported => 'Unsupported';

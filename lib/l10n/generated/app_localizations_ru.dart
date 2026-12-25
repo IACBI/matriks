@@ -1074,9 +1074,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resultExact => 'Точно';
 
   @override
-  String get resultApproximate => 'Приближённо';
-
-  @override
   String get checkTitle => 'Проверка результата';
 
   @override
@@ -1116,9 +1113,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get resultComplete => 'Полностью';
-
-  @override
-  String get resultPartial => 'Частично';
 
   @override
   String get resultUnsupported => 'Не поддерживается';
