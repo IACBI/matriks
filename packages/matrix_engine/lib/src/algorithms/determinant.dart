@@ -4,10 +4,18 @@ import '../rational/rational.dart';
 import 'operand.dart';
 
 enum DeterminantMethod {
-  auto, // 2x2: formula, 3x3: Sarrus/Cofactor, NxN: Triangularization / Row reduction
-  cofactor, // Laplace cofactor expansion
-  sarrus, // Sarrus rule (for 3x3)
-  triangular, // Gaussian elimination to upper triangular
+  /// 2×2: ad - bc; 3×3: Sarrus' rule; larger: [triangular].
+  auto,
+
+  /// No expansion is implemented: solved like [triangular]. Kept because the
+  /// value is public.
+  cofactor,
+
+  /// Like [auto]: the diagonal rules exist only up to 3×3.
+  sarrus,
+
+  /// Row reduction to an upper triangular matrix.
+  triangular,
 }
 
 class DeterminantSolver {
@@ -302,11 +310,7 @@ class DeterminantSolver {
             titleKey: 'det_row_swap_title',
             titleParams: {'rowA': col + 1, 'rowB': pivotRow + 1},
             explanationKey: 'det_row_swap_desc',
-            explanationParams: {
-              'rowA': col + 1,
-              'rowB': pivotRow + 1,
-              'sign': signMultiplier.toLatex(),
-            },
+            explanationParams: {'rowA': col + 1, 'rowB': pivotRow + 1},
             matrixBefore: beforeSnap,
             matrixAfter: afterSnap,
             transformation: RowSwapTransformation(col, pivotRow),
