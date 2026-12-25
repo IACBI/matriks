@@ -13,6 +13,7 @@ import 'package:matriks/features/step_player/widgets/matrix_cell_widget.dart';
 import 'package:matriks/features/step_player/widgets/matrix_display_grid.dart';
 import 'package:matriks/features/step_player/widgets/player_control_bar.dart';
 import 'package:matriks/features/step_player/widgets/prediction_card.dart';
+import 'package:matriks/features/step_player/widgets/solution_summary.dart';
 import 'package:matriks/l10n/generated/app_localizations.dart';
 import 'package:matrix_engine/matrix_engine.dart';
 
@@ -547,5 +548,30 @@ void main() {
       tester.getRect(find.byType(MatrixDisplayGrid)).left,
       greaterThanOrEqualTo(40),
     );
+  });
+
+  testWidgets('An eigen lesson states its status only once it is finished', (
+    tester,
+  ) async {
+    _size(tester, const Size(390, 844));
+    await tester.pumpWidget(
+      _app(
+        StepPlayerScreen(
+          solution: EigenSolver.solve(
+            Matrix.fromInts([
+              [4, 1],
+              [2, 3],
+            ]),
+          ),
+          topicTitle: 'Eigen',
+        ),
+        settings: const SettingsState(solutionMode: SolutionMode.steps),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(SolutionStatus), findsNothing);
+    _player(tester).jumpToStep(99);
+    await tester.pumpAndSettle();
+    expect(find.byType(SolutionStatus), findsOneWidget);
   });
 }

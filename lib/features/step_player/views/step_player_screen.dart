@@ -533,12 +533,14 @@ class _StepPlayerViewState extends State<_StepPlayerView>
                                   ),
                                   child: matrixGridWidget,
                                 ),
-                                if (state.solution.result is EigenResult)
-                                  SolutionStatus(solution: state.solution),
                                 if (lessonEnd != null) ...[
                                   const SizedBox(height: 16),
                                   lessonEnd,
                                   const SizedBox(height: 12),
+                                  if (state.solution.result is EigenResult) ...[
+                                    SolutionStatus(solution: state.solution),
+                                    const SizedBox(height: 12),
+                                  ],
                                   ResultChecks(solution: state.solution),
                                 ],
                               ],
