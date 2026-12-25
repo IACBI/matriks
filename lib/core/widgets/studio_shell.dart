@@ -70,7 +70,12 @@ class _StudioShellState extends State<StudioShell> {
         for (var i = 0; i < pages.length; i++)
           TickerMode(
             enabled: i == _index,
-            child: _visited.contains(i) ? pages[i] : const SizedBox.shrink(),
+            // A tooltip still fading out when its tab is left would stay on
+            // screen: the ticker that ends the fade stops with the tab.
+            child: TooltipVisibility(
+              visible: i == _index,
+              child: _visited.contains(i) ? pages[i] : const SizedBox.shrink(),
+            ),
           ),
       ],
     );
