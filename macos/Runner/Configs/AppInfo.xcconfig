@@ -11,4 +11,4 @@ PRODUCT_NAME = matriks
 PRODUCT_BUNDLE_IDENTIFIER = com.matrixeducator.matriks
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.matrixeducator. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright 2026 A.C.B. Licensed under the Apache License 2.0.
