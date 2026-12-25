@@ -523,4 +523,29 @@ void main() {
       tester.getRect(play),
     ), before);
   });
+
+  testWidgets('The control bar covers the gesture area and the notch side', (
+    tester,
+  ) async {
+    _size(tester, const Size(740, 360));
+    tester.view.padding = const FakeViewPadding(
+      left: 40,
+      right: 40,
+      bottom: 24,
+    );
+    tester.view.viewPadding = tester.view.padding;
+    await tester.pumpWidget(
+      _app(StepPlayerScreen(solution: _elimination(), topicTitle: 'Gauss')),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    final bar = tester.getRect(find.byType(PlayerControlBar));
+    expect((bar.left, bar.right, bar.bottom), (0, 740, 360));
+    // Its buttons and the lesson stay clear of both.
+    final play = tester.getRect(find.byType(FloatingActionButton));
+    expect(play.bottom, lessThanOrEqualTo(336));
+    expect(
+      tester.getRect(find.byType(MatrixDisplayGrid)).left,
+      greaterThanOrEqualTo(40),
+    );
+  });
 }

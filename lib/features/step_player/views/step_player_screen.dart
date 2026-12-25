@@ -450,29 +450,33 @@ class _StepPlayerViewState extends State<_StepPlayerView>
                   ),
                 ],
               ),
-              body: SafeArea(
-                child: Column(
-                  children: [
-                    // Top Progress Line
-                    ExcludeSemantics(
-                      child: LinearProgressIndicator(
-                        value: (state.currentStepIndex + 1) / state.totalSteps,
-                        backgroundColor: isDark
-                            ? AppTheme.surfaceVariantDark
-                            : AppTheme.borderLight,
-                        // Follows the accent palette and keeps its contrast on
-                        // the dark surface, which the fixed light-theme blue lost.
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          Theme.of(context).colorScheme.primary,
-                        ),
-                        minHeight: 3,
+              body: Column(
+                children: [
+                  // Top Progress Line
+                  ExcludeSemantics(
+                    child: LinearProgressIndicator(
+                      value: (state.currentStepIndex + 1) / state.totalSteps,
+                      backgroundColor: isDark
+                          ? AppTheme.surfaceVariantDark
+                          : AppTheme.borderLight,
+                      // Follows the accent palette and keeps its contrast on
+                      // the dark surface, which the fixed light-theme blue lost.
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        Theme.of(context).colorScheme.primary,
                       ),
+                      minHeight: 3,
                     ),
+                  ),
 
-                    // One stage at every width: the matrix, its caption and
-                    // the step's reason read top to bottom; wide screens only
-                    // get more room around it.
-                    Expanded(
+                  // One stage at every width: the matrix, its caption and
+                  // the step's reason read top to bottom; wide screens only
+                  // get more room around it.
+                  Expanded(
+                    child: SafeArea(
+                      // The app bar and the control bar take the vertical
+                      // insets themselves.
+                      top: false,
+                      bottom: false,
                       child: SingleChildScrollView(
                         padding: EdgeInsets.symmetric(
                           horizontal: isWideScreen ? 32 : 16,
@@ -543,41 +547,41 @@ class _StepPlayerViewState extends State<_StepPlayerView>
                         ),
                       ),
                     ),
+                  ),
 
-                    // Bottom Player Controls
-                    PlayerControlBar(
-                      // Static steps have nothing to play; only a prediction
-                      // temporarily disables the control.
-                      showPlayback: state.mode == SolutionMode.guided,
-                      animationEnabled:
-                          state.mode == SolutionMode.guided && !prediction,
-                      currentStepIndex: state.currentStepIndex,
-                      totalSteps: state.totalSteps,
-                      stepTitles: state.solution.steps
-                          .map(
-                            (step) => readableMathProse(
-                              localizedStepText(
-                                l10n,
-                                step.titleKey,
-                                step.titleParams,
-                              ),
+                  // Bottom Player Controls
+                  PlayerControlBar(
+                    // Static steps have nothing to play; only a prediction
+                    // temporarily disables the control.
+                    showPlayback: state.mode == SolutionMode.guided,
+                    animationEnabled:
+                        state.mode == SolutionMode.guided && !prediction,
+                    currentStepIndex: state.currentStepIndex,
+                    totalSteps: state.totalSteps,
+                    stepTitles: state.solution.steps
+                        .map(
+                          (step) => readableMathProse(
+                            localizedStepText(
+                              l10n,
+                              step.titleKey,
+                              step.titleParams,
                             ),
-                          )
-                          .toList(),
-                      onOpenSteps: playerCubit.pause,
-                      isPlaying: state.isAnimating,
-                      playbackSpeed: state.playbackSpeed,
-                      onTogglePlayPause:
-                          prediction || state.mode != SolutionMode.guided
-                          ? () {}
-                          : playerCubit.togglePlayPause,
-                      onNextStep: playerCubit.nextStep,
-                      onPrevStep: playerCubit.prevStep,
-                      onSeek: playerCubit.jumpToStep,
-                      onSpeedChanged: playerCubit.setPlaybackSpeed,
-                    ),
-                  ],
-                ),
+                          ),
+                        )
+                        .toList(),
+                    onOpenSteps: playerCubit.pause,
+                    isPlaying: state.isAnimating,
+                    playbackSpeed: state.playbackSpeed,
+                    onTogglePlayPause:
+                        prediction || state.mode != SolutionMode.guided
+                        ? () {}
+                        : playerCubit.togglePlayPause,
+                    onNextStep: playerCubit.nextStep,
+                    onPrevStep: playerCubit.prevStep,
+                    onSeek: playerCubit.jumpToStep,
+                    onSpeedChanged: playerCubit.setPlaybackSpeed,
+                  ),
+                ],
               ),
             ),
           );
