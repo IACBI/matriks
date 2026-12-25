@@ -114,4 +114,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(answered, findsNothing);
   });
+
+  testWidgets('The bottom bar covers the gesture inset', (tester) async {
+    tester.view.padding = const FakeViewPadding(bottom: 24);
+    await openApp(tester, size: const Size(390, 844));
+    final bar = find
+        .ancestor(of: find.text('Practice'), matching: find.byType(Material))
+        .first;
+    expect(tester.getRect(bar).bottom, 844);
+    expect(
+      tester.getRect(find.text('Practice')).bottom,
+      lessThanOrEqualTo(844 - 24),
+    );
+  });
 }
