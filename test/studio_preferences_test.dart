@@ -586,4 +586,64 @@ void main() {
     expect(repository.saved!.completedTopics, {'rref'});
     expect(repository.saved!.lastTopic, 'rref');
   });
+
+  test('A shortcut conflict between tabs leaves other shortcuts alone', () {
+    SettingsState keys(Map<PlayerAction, LogicalKeyboardKey> chosen) =>
+        const SettingsState().copyWith(
+          shortcuts: {
+            ...SettingsState.defaultShortcuts,
+            for (final e in chosen.entries) e.key: e.value.keyId,
+          },
+        );
+    final merged = keys({PlayerAction.next: LogicalKeyboardKey.keyP})
+        .changesSince(
+          const SettingsState(),
+          onto: keys({
+            PlayerAction.replay: LogicalKeyboardKey.keyQ,
+            PlayerAction.play: LogicalKeyboardKey.keyP,
+          }),
+        )
+        .shortcuts;
+    expect(merged, {
+      ...SettingsState.defaultShortcuts,
+      PlayerAction.next: LogicalKeyboardKey.keyP.keyId,
+      PlayerAction.replay: LogicalKeyboardKey.keyQ.keyId,
+    });
+    // Play's earlier key is taken, so it gets the one Next gave up.
+    final swapped = keys({PlayerAction.next: LogicalKeyboardKey.keyP})
+        .changesSince(
+          const SettingsState(),
+          onto: keys({
+            PlayerAction.play: LogicalKeyboardKey.keyP,
+            PlayerAction.replay: LogicalKeyboardKey.space,
+          }),
+        )
+        .shortcuts;
+    expect(swapped[PlayerAction.play], LogicalKeyboardKey.arrowRight.keyId);
+    expect(swapped.values.toSet(), hasLength(swapped.length));
+  });
+
+  test('Choosing the current value does not bring in another tab', () async {
+    final repository = MemoryPreferences()..saved = progress;
+    final cubit = SettingsCubit(repository: repository);
+    addTearDown(cubit.close);
+    await cubit.restore();
+    repository.saved = progress.copyWith(
+      locale: () => const Locale('es'),
+      defaultPlaybackSpeed: 3,
+      shortcuts: {
+        ...progress.shortcuts,
+        PlayerAction.replay: LogicalKeyboardKey.keyQ.keyId,
+      },
+    );
+    cubit
+      ..setLocale(const Locale('tr'))
+      ..setDefaultSpeed(1);
+    expect(
+      cubit.setShortcut(PlayerAction.replay, LogicalKeyboardKey.keyR),
+      isTrue,
+    );
+    await cubit.flushed;
+    expect(cubit.state, progress);
+  });
 }

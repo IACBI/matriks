@@ -275,7 +275,8 @@ class TransformGridPainter extends CustomPainter {
     }
   }
 
-  /// A basis label, laid out, and where it goes beside the tip of its arrow.
+  /// A basis label, laid out, and where it goes beside the tip of its arrow:
+  /// above it, or below where the arrow comes down through that place.
   (TextPainter, Offset) _label(
     String label,
     Color color,
@@ -301,7 +302,9 @@ class TransformGridPainter extends CustomPainter {
       Offset(
         // Beside an upright arrow, not on the axis it runs along.
         end.dx + (6 + 20 * math.cos(angle)) * textScale,
-        end.dy - 20 * textScale - (text.height / 2),
+        end.dy +
+            (end.dy > start.dy + .5 ? 20 : -20) * textScale -
+            text.height / 2,
       ),
     );
   }

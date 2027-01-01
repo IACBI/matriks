@@ -160,6 +160,8 @@ class SettingsCubit extends Cubit<SettingsState> {
         !SettingsState.languages.contains(locale.languageCode)) {
       return;
     }
+    // No change here, so nothing that may bring in another tab's choice.
+    if (locale == state.locale) return;
     update(state.copyWith(locale: () => locale));
   }
 
@@ -167,7 +169,9 @@ class SettingsCubit extends Cubit<SettingsState> {
       update(state.copyWith(isDecimalView: !state.isDecimalView));
   void setDefaultSpeed(double speed) {
     if (!speed.isFinite || speed <= 0) return;
-    update(state.copyWith(defaultPlaybackSpeed: speed.clamp(.25, 4)));
+    final chosen = speed.clamp(.25, 4).toDouble();
+    if (chosen == state.defaultPlaybackSpeed) return;
+    update(state.copyWith(defaultPlaybackSpeed: chosen));
   }
 
   bool setShortcut(PlayerAction action, LogicalKeyboardKey key) {
@@ -177,6 +181,7 @@ class SettingsCubit extends Cubit<SettingsState> {
         )) {
       return false;
     }
+    if (state.shortcuts[action] == key.keyId) return true;
     update(state.copyWith(shortcuts: {...state.shortcuts, action: key.keyId}));
     return true;
   }

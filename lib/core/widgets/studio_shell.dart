@@ -29,6 +29,7 @@ class _StudioShellState extends State<StudioShell> {
   int _index = 0;
   final Set<int> _visited = {0};
   void _select(int index) {
+    if (index == _index) return;
     // Practice and Transformations are topics on the learning path; opened
     // here or from the catalog, they are where the learner left off.
     final topic = switch (index) {

@@ -659,4 +659,23 @@ void main() {
     expect(calls.lastIndexOf(#drawRRect), lessThan(heads.first));
     expect(calls.indexOf(#drawParagraph), greaterThan(heads.last));
   });
+
+  test('An arrow pointing down does not run through its label', () {
+    final canvas = TestRecordingCanvas();
+    TransformGridPainter(
+      a: -.2,
+      b: 1,
+      c: -1,
+      d: 0,
+    ).paint(canvas, const Size(256, 256));
+    final plate =
+        canvas.invocations
+                .firstWhere((c) => c.invocation.memberName == #drawRRect)
+                .invocation
+                .positionalArguments
+                .first
+            as RRect;
+    // The tip of î; its shaft runs up from there to the centre.
+    expect(plate.top, greaterThan(128 + 256 / 7));
+  });
 }

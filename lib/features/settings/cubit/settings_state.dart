@@ -103,10 +103,20 @@ class SettingsState {
   }) {
     T pick<T>(T Function(SettingsState) read) =>
         read(this) == read(before) ? read(onto) : read(this);
-    final keys = {
-      for (final action in PlayerAction.values)
-        action: pick((s) => s.shortcuts[action]!),
-    };
+    final keys = {...onto.shortcuts};
+    for (final action in PlayerAction.values) {
+      final key = shortcuts[action]!;
+      if (key == before.shortcuts[action] || key == keys[action]) continue;
+      final freed = keys[action]!;
+      keys[action] = key;
+      // Chosen for another action meanwhile: that one goes back to the key it
+      // had, or takes the one just given up.
+      for (final other in PlayerAction.values) {
+        if (other == action || keys[other] != key) continue;
+        final earlier = before.shortcuts[other]!;
+        keys[other] = keys.containsValue(earlier) ? freed : earlier;
+      }
+    }
     // One choice in Settings, so never half of each.
     final theme = pick((s) => (s.themeMode, s.chalkboard));
     return SettingsState(
@@ -120,10 +130,7 @@ class SettingsState {
       reduceMotion: pick((s) => s.reduceMotion),
       predictions: pick((s) => s.predictions),
       compact: pick((s) => s.compact),
-      // Two keys chosen apart can collide; this state's own set never does.
-      shortcutOverrides: keys.values.toSet().length == keys.length
-          ? Map.unmodifiable(keys)
-          : shortcutOverrides,
+      shortcutOverrides: Map.unmodifiable(keys),
       storageError: onto.storageError,
       lastTopic: pick((s) => s.lastTopic),
       completedTopics: Set.unmodifiable({

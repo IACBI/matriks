@@ -226,4 +226,19 @@ void main() {
       Brightness.dark,
     );
   });
+
+  testWidgets('Tapping the open tab again is not opening its topic', (
+    tester,
+  ) async {
+    final store = MemoryPreferences();
+    await tester.pumpWidget(MatrixEducatorApp(preferences: store));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.school_outlined).first);
+    await tester.pumpAndSettle();
+    expect(store.saved!.lastTopic, 'practice');
+    store.saved = store.saved!.copyWith(lastTopic: () => 'gauss');
+    await tester.tap(find.text('Practice').last);
+    await tester.pumpAndSettle();
+    expect(store.saved!.lastTopic, 'gauss');
+  });
 }
