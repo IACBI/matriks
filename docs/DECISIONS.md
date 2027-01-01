@@ -21,6 +21,11 @@ Why the project is the way it is, where the code alone does not say. Dated audit
 - **Search folds ı and i together** but not и and й, which are different letters.
 - **Matrices and quiz answers are never saved.** Only preferences, the last topic and the finished topics are.
 
+- **Chalkboard is a dark theme, not a third brightness.** The platform knows only light and dark, so choosing it sets the dark mode and its palette together. That also keeps older saved settings valid.
+- **Bottom navigation labels shrink at large text** instead of wrapping or being cut. The icon and the screen-reader label do not change.
+- **The decimal view leaves worked arithmetic in fractions.** A step that divides by 3 is easier to follow as `1/3` than as a repeating decimal; the values it produces are shown as decimals.
+- **The Chinese names of the chalkboard theme (自习, "self-study") and of a repeating decimal (重复) are second choices.** The usual words need characters that the bundled `MatriksCJK` subset lacks, and rebuilding it needs the Noto Sans SC source font.
+
 ## Web and delivery
 
 - **CanvasKit and all fonts ship with the site** (`--no-web-resources-cdn`, Roboto, `MatriksSymbols`, `MatriksCJK`). Only characters a learner types outside the subsets are fetched at runtime.
@@ -28,7 +33,7 @@ Why the project is the way it is, where the code alone does not say. Dated audit
 - **Network first, cache on failure.** `web/offline_worker.js` always gives online visitors the latest deployment. A file not fetched on the last online visit can come from an older deployment when offline.
 - **The base path comes from `configure-pages`**, so a rename or a custom domain needs no edit.
 - **The site shares its origin** with the owner's other GitHub Pages projects. Accepted until it has its own domain; see [SECURITY.md](../SECURITY.md).
-- **The web app solves on the UI thread:** about 0.2–0.7 s for a 3×3 of 15-digit fractions.
+- **The web app solves on the UI thread:** about 0.2–0.7 s for a 3×3 of 15-digit fractions. The pending state is set but not painted during that time, because `compute()` has no other thread on the web.
 - **The repository is public** because GitHub's free plan serves Pages only from public repositories.
 - **No code of conduct.** With one maintainer it would promise an enforcement process that does not exist.
 

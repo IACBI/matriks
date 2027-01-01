@@ -23,18 +23,18 @@ Matriks teaches linear algebra by showing the work. Twelve topics — from Gauss
 
 Results are labelled honestly. Every solution states its accuracy and completeness; no value is ever rounded, and a size an operation does not support is reported as unsupported rather than answered.
 
-Everything runs on the device. There is no backend, account system or remote data store; only presentation preferences are persisted, never matrices or quiz history.
+Everything runs on the device. There is no backend, account system or remote data store; only preferences, the last topic opened and the list of finished topics are stored, never matrices or quiz answers.
 
 Know the numerical boundaries before relying on it. Most operations accept dimensions 1–5. Eigen analysis covers 2×2 and 3×3 only, and nothing in it is rounded: irrational and complex eigenvalues are written exactly in radicals (Cardano's formula or cosines for an irreducible cubic), every eigenvalue gets exact eigenvectors, and a repeated eigenvalue gets its whole eigenspace. It is not a general-purpose numerical eigensolver. Cell input is capped at 32 characters to bound user-controlled computation.
 
 ### Features
 
 - **Twelve topics on a suggested learning path** — entry-wise operations, elimination (RREF, REF, `Ax = b`), matrix algebra (determinant, inverse), decomposition and spectra (rank-nullity, LU, eigenvalues), and visual practice (2D transformations, quiz) — numbered in that order, with a small drawing of each operation and a "Continue where you left off" card.
-- **Exact arithmetic** throughout. Rationals are stored as `BigInt` numerator and denominator; results are shown as fractions or decimals on demand. The result screen and a finished lesson each recompute the answer with an independent method (for example A·A⁻¹ = I, or Av = λv for an exact eigenpair) when the operation has one to offer.
+- **Exact arithmetic** throughout. Rationals are stored as `BigInt` numerator and denominator; results are shown as fractions, or on demand as exact decimals with the repeating part marked. The result screen and a finished lesson each recompute the answer with an independent method (for example A·A⁻¹ = I, or Av = λv for an exact eigenpair) when the operation has one to offer.
 - **Guided playback** driven by the visible animation rather than a background timer: pause, step forward and back, scrub inside an operation, replay, and scale speed from 0.25× to 4×. Every lesson is a single stage — matrix, role legend, a one-sentence phase caption and a collapsible details drawer — at any screen width.
 - **Readable work.** Long exact expressions shrink to a 14 px floor and then scroll instead of truncating; the full calculation for any cell is one tap away.
 - **Practice** with a curated five-question round plus generated rounds from random small matrices, where every wrong option names the misconception it comes from.
-- **Five languages** (English, Turkish, Simplified Chinese, Spanish, Russian), light and dark themes, adaptive layout from 320 px upwards, system text scaling and reduced-motion support.
+- **Five languages** (English, Turkish, Simplified Chinese, Spanish, Russian), light, dark and chalkboard themes, adaptive layout from 320 px upwards, system text scaling and reduced-motion support.
 
 ### Requirements
 
@@ -115,18 +115,18 @@ Matriks lineer cebiri işlemi göstererek öğretir. Gauss-Jordan eliminasyonund
 
 Sonuçlar dürüstçe etiketlenir. Her çözüm doğruluğunu ve kapsamını belirtir; hiçbir değer yuvarlanmaz, bir işlemin desteklemediği boyut da yanıtlanmak yerine desteklenmiyor olarak bildirilir.
 
-Her şey cihazda çalışır. Arka uç, hesap sistemi veya uzak veri deposu yoktur; yalnızca sunum tercihleri saklanır, matrisler ve test geçmişi saklanmaz.
+Her şey cihazda çalışır. Arka uç, hesap sistemi veya uzak veri deposu yoktur; yalnızca tercihler, son açılan konu ve tamamlanan konuların listesi saklanır; matrisler ve test cevapları saklanmaz.
 
 Güvenmeden önce sayısal sınırları bilin. İşlemlerin çoğu 1–5 boyutlarını kabul eder. Özdeğer analizi yalnızca 2×2 ve 3×3 matrisleri kapsar ve hiçbir değeri yuvarlamaz: irrasyonel ve karmaşık özdeğerler köklü ifadelerle kesin yazılır (indirgenemez kübikte Cardano formülü ya da kosinüslerle), her özdeğerin kesin özvektörleri verilir, tekrarlı bir özdeğer için özuzayın tamamı bulunur. Genel amaçlı bir sayısal özdeğer çözücüsü değildir. Kullanıcı kaynaklı hesaplamayı sınırlamak için hücre girdisi 32 karakterle sınırlıdır.
 
 ### Özellikler
 
 - **Önerilen bir öğrenme yolunda on iki konu** — terim bazlı işlemler, eliminasyon (RREF, REF, `Ax = b`), matris cebiri (determinant, ters), ayrışım ve spektral teori (rank-sıfırlık, LU, özdeğerler) ve görsel alıştırma (2B dönüşümler, test) — bu sırayla numaralandırılır, her biri işlemi anlatan küçük bir çizimle gösterilir ve "Kaldığın yerden devam et" kartı sunulur.
-- **Baştan sona tam aritmetik.** Rasyonel sayılar `BigInt` pay ve payda olarak tutulur; sonuçlar istendiğinde kesir ya da ondalık gösterilir. Sonuç ekranı ve tamamlanan her ders, işlemin bağımsız bir doğrulaması varsa sonucu farklı bir yöntemle yeniden hesaplar (örneğin A·A⁻¹ = I ya da kesin bir özdeğer çifti için Av = λv).
+- **Baştan sona tam aritmetik.** Rasyonel sayılar `BigInt` pay ve payda olarak tutulur; sonuçlar kesir olarak, istenirse devreden kısmı işaretlenmiş tam ondalık olarak gösterilir. Sonuç ekranı ve tamamlanan her ders, işlemin bağımsız bir doğrulaması varsa sonucu farklı bir yöntemle yeniden hesaplar (örneğin A·A⁻¹ = I ya da kesin bir özdeğer çifti için Av = λv).
 - **Rehberli oynatma**, arka planda çalışan bir sayaçla değil görünen animasyonla ilerler: duraklatma, ileri/geri adım, işlem içinde gezinme, tekrar oynatma ve 0,25×–4× arası hız. Her ders, ekran genişliği ne olursa olsun tek bir sahnede gösterilir: matris, rol lejantı, tek cümlelik bir aşama açıklaması ve katlanabilir bir ayrıntı çekmecesi.
 - **Okunabilir işlem.** Uzun tam ifadeler 14 px tabanına kadar küçülür, sonra kırpılmak yerine kaydırılır; herhangi bir hücrenin tam hesabı tek dokunuş uzaklıktadır.
 - **Alıştırma**, elle hazırlanmış beş soruluk bir turla başlar, ardından rastgele küçük matrislerden yeni turlar üretir; her yanlış seçenek hangi yanılgıdan geldiğini söyler.
-- **Beş dil** (İngilizce, Türkçe, Basitleştirilmiş Çince, İspanyolca, Rusça), açık ve koyu tema, 320 px'ten itibaren uyarlanan yerleşim, sistem yazı ölçeği ve azaltılmış hareket desteği.
+- **Beş dil** (İngilizce, Türkçe, Basitleştirilmiş Çince, İspanyolca, Rusça), açık, koyu ve kara tahta temaları, 320 px'ten itibaren uyarlanan yerleşim, sistem yazı ölçeği ve azaltılmış hareket desteği.
 
 ### Gereksinimler
 
