@@ -343,8 +343,8 @@ class MatrixInputCubit extends Cubit<MatrixInputState> {
   MatrixInputState? _beforePreset;
 
   /// Restores the matrix replaced by the last preset. Edits made to the
-  /// other matrix since then stay; it changes size only where the operation
-  /// ties the two together.
+  /// other matrix since then stay, and so do the rows and columns they are in;
+  /// it changes size only where the operation ties the two together.
   void undoPreset() {
     final previous = _beforePreset;
     if (previous == null) return;
@@ -359,19 +359,33 @@ class MatrixInputCubit extends Cubit<MatrixInputState> {
     if (!restoresA || type == TopicType.add) {
       (rowsB, colsB) = (previous.rowsB, previous.colsB);
     }
-    if (type == TopicType.multiply) {
-      restoresA ? rowsB = colsA : colsA = rowsB;
+    // The last row and column of the other matrix that hold more than what a
+    // resize fills in.
+    final other = restoresA ? state.dataB : state.dataA;
+    var (usedRows, usedCols) = (0, 0);
+    for (var r = 0; r < other.length; r++) {
+      for (var c = 0; c < other[r].length; c++) {
+        if (other[r][c] == (!restoresA && r == c ? '1' : '0')) continue;
+        usedRows = max(usedRows, r + 1);
+        usedCols = max(usedCols, c + 1);
+      }
+    }
+    if (type == TopicType.add) {
+      rowsA = rowsB = max(rowsA, usedRows);
+      colsA = colsB = max(colsA, usedCols);
+    } else if (type == TopicType.multiply) {
+      colsA = rowsB = restoresA ? max(colsA, usedRows) : max(rowsB, usedCols);
     }
     // Entries a resize cut off since the preset come back with the size.
     List<List<String>> kept(
       int rows,
       int cols,
-      List<List<String>> now,
-      List<List<String>> then,
+      List<List<String>> first,
+      List<List<String>> second,
     ) => List.generate(
       rows,
       (r) => List.generate(cols, (c) {
-        for (final data in [now, then]) {
+        for (final data in [first, second]) {
           if (r < data.length && c < data[r].length) return data[r][c];
         }
         return '0';
@@ -382,11 +396,11 @@ class MatrixInputCubit extends Cubit<MatrixInputState> {
     emit(
       state.copyWith(
         dataA: restoresA
-            ? previous.dataA
+            ? kept(rowsA, colsA, previous.dataA, state.dataA)
             : kept(rowsA, colsA, state.dataA, previous.dataA),
         dataB: restoresA
             ? kept(rowsB, colsB, state.dataB, previous.dataB)
-            : previous.dataB,
+            : kept(rowsB, colsB, previous.dataB, state.dataB),
         rowsA: rowsA,
         colsA: colsA,
         rowsB: rowsB,

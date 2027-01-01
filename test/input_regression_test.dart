@@ -168,4 +168,37 @@ void main() {
       }
     }
   });
+
+  test('Undoing a preset keeps an edit in a row added since', () {
+    for (final type in [TopicType.add, TopicType.multiply]) {
+      for (final preset in [0, 1]) {
+        final cubit = MatrixInputCubit(TopicItem.of(type));
+        addTearDown(cubit.close);
+        cubit
+          ..setDimensionsA(2, 2)
+          ..selectMatrix(preset);
+        final before = preset == 0 ? cubit.state.dataA : cubit.state.dataB;
+        cubit
+          ..presetClear()
+          ..setDimensionsA(3, 3);
+        // The last entry along the side the two matrices share.
+        final other = 1 - preset;
+        final rows = other == 0 ? cubit.state.rowsA : cubit.state.rowsB;
+        final cols = other == 0 ? cubit.state.colsA : cubit.state.colsB;
+        cubit
+          ..setFocus(rows - 1, cols - 1, other)
+          ..onClear()
+          ..onKeyPressed('9')
+          ..undoPreset();
+        final s = cubit.state;
+        final edited = other == 0 ? s.dataA : s.dataB;
+        final restored = preset == 0 ? s.dataA : s.dataB;
+        expect(edited[rows - 1][cols - 1], '9', reason: '$type $preset');
+        for (var r = 0; r < before.length; r++) {
+          expect(restored[r].take(before[r].length), before[r]);
+        }
+        expect(s.colsA, type == TopicType.multiply ? s.rowsB : s.colsB);
+      }
+    }
+  });
 }

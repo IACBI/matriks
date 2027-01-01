@@ -113,4 +113,27 @@ void main() {
     expect(find.byType(StepPlayerScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('A second undo notice does not wait behind the first', (
+    tester,
+  ) async {
+    await openEditor(tester);
+    await tester.tap(find.byTooltip('Clear'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Identity'));
+    await tester.pump();
+    await tester.runAsync(() async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Undo'), findsNothing);
+      final deadline = DateTime.now().add(const Duration(seconds: 20));
+      while (find.byType(StepPlayerScreen).evaluate().isEmpty &&
+          DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await tester.pump();
+      }
+    });
+    expect(tester.takeException(), isNull);
+  });
 }
