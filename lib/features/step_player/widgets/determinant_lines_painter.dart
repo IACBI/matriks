@@ -39,7 +39,8 @@ class DeterminantLinesPainter extends CustomPainter {
     this.showAll = false,
   });
 
-  List<(List<(int, int)>, Color)> _paths() {
+  /// The products the step draws: the cells of each and its sign's colour.
+  List<(List<(int, int)>, Color)> get paths {
     final paths = <(List<(int, int)>, Color)>[];
     final trans = transformation;
     if (trans is DeterminantCrossProductTransformation &&
@@ -79,7 +80,7 @@ class DeterminantLinesPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paths = _paths();
+    final paths = this.paths;
     if (paths.isEmpty) return;
     final radius = math.min(cellWidth, cellHeight) * .34;
     Offset centre((int, int) cell) =>
@@ -96,7 +97,20 @@ class DeterminantLinesPainter extends CustomPainter {
       }
       return;
     }
-    if (progress <= 0 || progress >= 1) return;
+    if (progress <= 0) return;
+    if (progress >= 1) {
+      // The result is under review: the counted diagonals stay, faded.
+      for (final (cells, color) in paths) {
+        _drawPath(
+          canvas,
+          [for (final cell in cells) centre(cell)],
+          color.withValues(alpha: .3),
+          1,
+          radius,
+        );
+      }
+      return;
+    }
     final scaled = progress * paths.length;
     final index = scaled.floor().clamp(0, paths.length - 1);
     final local = (scaled - index).clamp(0.0, 1.0);

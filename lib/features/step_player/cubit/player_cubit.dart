@@ -45,12 +45,21 @@ class PlayerCubit extends Cubit<PlayerState> {
     }
   }
 
-  void pause() => emit(state.copyWith(isPlaying: false, isAnimating: false));
+  void pause() {
+    if (!state.isPlaying && !state.isAnimating) return;
+    emit(state.copyWith(isPlaying: false, isAnimating: false));
+  }
 
   /// The learner took over the operation's timeline, so the step is no longer
-  /// finished. Only guided steps have one.
+  /// finished. Only guided steps have one. Every move of the slider calls
+  /// this; only the first one changes anything.
   void scrub() {
     if (state.mode != SolutionMode.guided) return;
+    if (!state.isPlaying &&
+        !state.isAnimating &&
+        !state.hasCompletedAnimation) {
+      return;
+    }
     emit(
       state.copyWith(
         isPlaying: false,

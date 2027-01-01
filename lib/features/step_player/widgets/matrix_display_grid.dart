@@ -291,6 +291,9 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
         widget.stepIndex != oldWidget.stepIndex) {
       _scrubbing = false;
       _animController.stop();
+      // This build already draws the new step; left at the old position, a
+      // finished step would show the next one's result for one frame.
+      if (!widget.staticStep) _animController.value = 0;
       _scheduleStart();
       return;
     }
