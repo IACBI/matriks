@@ -46,13 +46,26 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
   int _coefficientRevision = 0;
   TransformMatrix get _current => _start.interpolate(_target, _animation.value);
 
-  /// Units from the centre to the shorter canvas edge. Taken from both ends
-  /// of the animation so the view stays still while the grid moves, and wide
-  /// enough that a large coefficient does not leave the canvas empty.
+  static double _radiusFor(TransformMatrix m) => math.max(
+    3.5,
+    1.4 * math.max(m.a.abs() + m.b.abs(), m.c.abs() + m.d.abs()),
+  );
+
+  /// The view at the moment the target last changed.
+  double _startRadius = _radiusFor(TransformMatrix.identity);
+
+  /// Units from the centre to the shorter canvas edge, wide enough that a
+  /// large coefficient does not leave the canvas empty. The view holds both
+  /// ends of the animation while the grid moves; where one of them needs less
+  /// room, it zooms there over the slow first or last part of the movement
+  /// and never jumps.
   double get _viewRadius {
-    double reach(TransformMatrix m) =>
-        math.max(m.a.abs() + m.b.abs(), m.c.abs() + m.d.abs());
-    return math.max(3.5, 1.4 * math.max(reach(_start), reach(_target)));
+    final end = _radiusFor(_target);
+    final widest = math.max(math.max(_startRadius, end), _radiusFor(_start));
+    final time = _animController.value;
+    final (rest, distance) = time < .5 ? (_startRadius, time) : (end, 1 - time);
+    final zoom = Curves.easeInOut.transform(math.min(distance / .3, 1));
+    return rest * math.pow(widest / rest, zoom);
   }
 
   /// Unit directions (canvas orientation, y down) of the target's real
@@ -174,9 +187,11 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
 
   void _changeTarget(TransformMatrix target, {String? preset}) {
     final visible = _current;
+    final radius = _viewRadius;
     _animController.stop();
     setState(() {
       _start = visible;
+      _startRadius = radius;
       _target = target.toExact();
       _selectedPreset = preset;
       if (preset != null) _coefficientRevision++;

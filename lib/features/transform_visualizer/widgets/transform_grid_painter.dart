@@ -74,24 +74,16 @@ class TransformGridPainter extends CustomPainter {
       return Offset(center.dx + tx * unitScale, center.dy - ty * unitScale);
     }
 
-    // Enough lines to reach the corners, thinned so neighbours stay at least
-    // 8 px apart however far the view is zoomed out.
-    final extent = math.max(size.width, size.height) / unitScale / 2;
-
     // 1. The untransformed plane, for comparison.
     final referencePaint = Paint()
       ..color = ink.withValues(alpha: .07)
       ..strokeWidth = 1;
-    _drawGrid(
-      canvas,
-      extent: extent,
-      step: math.max(1, (8 / unitScale).ceil()),
-      point: (x, y) => toCanvas(x, y, transformed: false),
-      paint: (_) => referencePaint,
-    );
+    for (final along in const [Offset(1, 0), Offset(0, 1)]) {
+      _drawLines(canvas, size, unitScale, along, 1, referencePaint);
+    }
 
     // 2. The transformed grid. A degenerate matrix collapses the plane onto a
-    // line or a point; the same lines are drawn and overlap.
+    // line or a point, and every line with it.
     final gridPaint = Paint()
       ..color = gridColor
       ..strokeWidth = 1.0
@@ -100,20 +92,10 @@ class TransformGridPainter extends CustomPainter {
       ..color = axisColor
       ..strokeWidth = 1.8
       ..style = PaintingStyle.stroke;
-    // The shortest image of a unit step decides how far the source grid must
-    // reach and how sparse it must be to stay readable.
-    final shortest = math.min(
-      math.sqrt(a * a + c * c),
-      math.sqrt(b * b + d * d),
-    );
-    final stretch = shortest < 1e-6 ? 1.0 : shortest;
-    _drawGrid(
-      canvas,
-      extent: extent / stretch,
-      step: math.max(1, (8 / (unitScale * stretch)).ceil()),
-      point: toCanvas,
-      paint: (i) => i == 0 ? axisPaint : gridPaint,
-    );
+    final area = (a * d - b * c).abs();
+    for (final along in [Offset(a, c), Offset(b, d)]) {
+      _drawLines(canvas, size, unitScale, along, area, gridPaint, axisPaint);
+    }
 
     // 3. Directions that stay on their own line.
     final eigenPaint = Paint()
@@ -194,23 +176,56 @@ class TransformGridPainter extends CustomPainter {
     );
   }
 
-  /// Lines x = k·step and y = k·step reaching [extent] in source units,
-  /// capped so an extreme matrix cannot ask for thousands of lines.
-  void _drawGrid(
-    Canvas canvas, {
-    required double extent,
-    required int step,
-    required Offset Function(double x, double y) point,
-    required Paint Function(int index) paint,
-  }) {
-    final count = math.min((extent / step).ceil() + 1, 150);
-    final reach = (count * step).toDouble();
-    for (var k = -count; k <= count; k++) {
-      final v = (k * step).toDouble();
-      final linePaint = paint(k);
-      canvas
-        ..drawLine(point(v, -reach), point(v, reach), linePaint)
-        ..drawLine(point(-reach, v), point(reach, v), linePaint);
+  /// The parallel lines the grid lines in one direction become: [along] is
+  /// the image of their unit step and [area] that of the unit square, so they
+  /// lie [area] / |[along]| apart.
+  ///
+  /// Each family is thinned on its own, as the other may still be wide apart.
+  /// Lines closer than 8 px drop every second one, which fades out first, so
+  /// none appears or disappears from one frame to the next. Only a part of the
+  /// plane four times the canvas is drawn: as the matrix nears a singular one,
+  /// that part is seen to collapse.
+  void _drawLines(
+    Canvas canvas,
+    Size size,
+    double unitScale,
+    Offset along,
+    double area,
+    Paint paint, [
+    Paint? axisPaint,
+  ]) {
+    final length = along.distance;
+    if (length < 1e-9) return;
+    // Canvas y points down.
+    final direction = Offset(along.dx, -along.dy) / length;
+    final normal = Offset(-direction.dy, direction.dx);
+    final center = size.center(Offset.zero);
+    final reach = center.distance;
+    void line(double offset, Paint paint) {
+      final foot = center + normal * offset;
+      canvas.drawLine(
+        foot - direction * reach,
+        foot + direction * reach,
+        paint,
+      );
+    }
+
+    line(0, axisPaint ?? paint);
+    var gap = area / length * unitScale;
+    final edge = math.min(reach, 4 * reach / unitScale * gap);
+    // Everything else has collapsed onto the axis.
+    if (edge < .5) return;
+    while (gap < 8) {
+      gap *= 2;
+    }
+    final every = ((gap - 8) / 8).clamp(0.0, 1.0);
+    final fading = Paint()
+      ..color = paint.color.withValues(alpha: paint.color.a * every)
+      ..strokeWidth = paint.strokeWidth;
+    for (var k = 1; k * gap <= edge; k++) {
+      for (final offset in [k * gap, -k * gap]) {
+        line(offset, k.isEven ? paint : fading);
+      }
     }
   }
 
@@ -302,8 +317,10 @@ class TransformGridPainter extends CustomPainter {
       Offset(
         // Beside an upright arrow, not on the axis it runs along.
         end.dx + (6 + 20 * math.cos(angle)) * textScale,
+        // Crosses over gradually: a vector turning downwards carries its
+        // label along.
         end.dy +
-            (end.dy > start.dy + .5 ? 20 : -20) * textScale -
+            20 * ((end.dy - start.dy) / 12 - 1).clamp(-1.0, 1.0) * textScale -
             text.height / 2,
       ),
     );
