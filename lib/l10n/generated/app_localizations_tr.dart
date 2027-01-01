@@ -157,6 +157,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get increasePlaybackSpeed => 'Oynatma hızını artır';
 
   @override
+  String get playbackSpeedLabel => 'Oynatma hızı';
+
+  @override
   String playbackSpeed(Object speed) {
     return 'Hız: $speed';
   }

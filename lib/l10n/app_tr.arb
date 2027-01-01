@@ -45,6 +45,7 @@
   "stepOf": "Adım {current} / {total}",
   "decreasePlaybackSpeed": "Oynatma hızını azalt",
   "increasePlaybackSpeed": "Oynatma hızını artır",
+  "playbackSpeedLabel": "Oynatma hızı",
   "playbackSpeed": "Hız: {speed}",
   "play": "Oynat",
   "pause": "Duraklat",

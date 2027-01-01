@@ -110,6 +110,7 @@
   "stepOf": "Шаг {current} из {total}",
   "decreasePlaybackSpeed": "Уменьшить скорость воспроизведения",
   "increasePlaybackSpeed": "Увеличить скорость воспроизведения",
+  "playbackSpeedLabel": "Скорость воспроизведения",
   "playbackSpeed": "Скорость: {speed}",
   "play": "Воспроизвести",
   "pause": "Пауза",

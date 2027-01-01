@@ -370,15 +370,20 @@ class _SpeedSettingState extends State<_SpeedSetting> {
       children: [
         Text(l.playbackSpeed(text)),
         SliderWhileShown(
-          child: Slider(
-            value: _value,
-            min: .25,
-            max: 4,
-            divisions: 15,
-            label: text,
-            semanticFormatterCallback: (v) => formatSpeed(v, locale),
-            onChanged: (v) => setState(() => _value = v),
-            onChangeEnd: widget.onCommit,
+          child: MergeSemantics(
+            child: Semantics(
+              label: l.playbackSpeedLabel,
+              child: Slider(
+                value: _value,
+                min: .25,
+                max: 4,
+                divisions: 15,
+                label: text,
+                semanticFormatterCallback: (v) => formatSpeed(v, locale),
+                onChanged: (v) => setState(() => _value = v),
+                onChangeEnd: widget.onCommit,
+              ),
+            ),
           ),
         ),
       ],

@@ -110,6 +110,7 @@
   "stepOf": "Paso {current} de {total}",
   "decreasePlaybackSpeed": "Reducir la velocidad de reproducción",
   "increasePlaybackSpeed": "Aumentar la velocidad de reproducción",
+  "playbackSpeedLabel": "Velocidad de reproducción",
   "playbackSpeed": "Velocidad: {speed}",
   "play": "Reproducir",
   "pause": "Pausar",

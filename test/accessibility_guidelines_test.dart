@@ -20,6 +20,12 @@ Future<void> expectGuidelines(WidgetTester tester) async {
 
 const _looks = ['light', 'dark', 'chalkboard'];
 
+/// Desktop platforms shrink Material's tap targets, phones pad them.
+const _platforms = TargetPlatformVariant({
+  TargetPlatform.android,
+  TargetPlatform.windows,
+});
+
 void main() {
   for (final (lang, scale, width) in [
     ('en', 1.0, 390.0),
@@ -89,6 +95,7 @@ void main() {
           await expectGuidelines(tester);
           handle.dispose();
         },
+        variant: _platforms,
       );
     }
   }
@@ -149,6 +156,7 @@ void main() {
           await expectGuidelines(tester);
           handle.dispose();
         },
+        variant: _platforms,
       );
     }
   }

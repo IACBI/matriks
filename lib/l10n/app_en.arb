@@ -45,6 +45,7 @@
   "stepOf": "Step {current} of {total}",
   "decreasePlaybackSpeed": "Decrease playback speed",
   "increasePlaybackSpeed": "Increase playback speed",
+  "playbackSpeedLabel": "Playback speed",
   "playbackSpeed": "Speed: {speed}",
   "play": "Play",
   "pause": "Pause",

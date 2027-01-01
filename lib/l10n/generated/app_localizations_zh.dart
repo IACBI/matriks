@@ -147,6 +147,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get increasePlaybackSpeed => '提高播放速度';
 
   @override
+  String get playbackSpeedLabel => '播放速度';
+
+  @override
   String playbackSpeed(Object speed) {
     return '速度：$speed';
   }

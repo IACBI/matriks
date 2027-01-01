@@ -175,7 +175,14 @@ class AppTheme {
           outlineVariant: border,
           error: palette.error,
         );
-    final base = ThemeData(useMaterial3: true, colorScheme: scheme);
+    final base = ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      // Desktop platforms default to compact controls with no padding around
+      // them, which leaves chips and buttons under the 44 px minimum.
+      visualDensity: VisualDensity.standard,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+    );
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radiusMd),
     );
@@ -193,10 +200,7 @@ class AppTheme {
       scaffoldBackgroundColor: scaffold,
       dividerColor: border,
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(
-          minimumSize: const Size(44, 44),
-          visualDensity: VisualDensity.standard,
-        ),
+        style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
       ),
       focusColor: primary.withValues(alpha: 0.18),
       hoverColor: primary.withValues(alpha: 0.06),

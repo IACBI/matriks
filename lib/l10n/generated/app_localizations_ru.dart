@@ -155,6 +155,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get increasePlaybackSpeed => 'Увеличить скорость воспроизведения';
 
   @override
+  String get playbackSpeedLabel => 'Скорость воспроизведения';
+
+  @override
   String playbackSpeed(Object speed) {
     return 'Скорость: $speed';
   }

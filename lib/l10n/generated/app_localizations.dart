@@ -371,6 +371,12 @@ abstract class AppLocalizations {
   /// **'Increase playback speed'**
   String get increasePlaybackSpeed;
 
+  /// No description provided for @playbackSpeedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed'**
+  String get playbackSpeedLabel;
+
   /// No description provided for @playbackSpeed.
   ///
   /// In en, this message translates to:
