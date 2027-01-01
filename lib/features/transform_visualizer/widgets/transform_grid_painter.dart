@@ -21,10 +21,16 @@ class TransformGridPainter extends CustomPainter {
   /// Whether both basis vectors land on the same point, where the caller
   /// knows it exactly; otherwise it is read from the entries.
   final bool? basisCoincides;
+
+  /// Whether the determinant is negative, where the caller knows it exactly.
+  final bool? flipped;
   final MathColors colors;
   final Color gridColor;
   final Color axisColor;
   final Color ink;
+
+  /// What the canvas is painted on.
+  final Color surface;
   final double textScale;
   final double viewRadius;
   final Color iColor;
@@ -40,10 +46,12 @@ class TransformGridPainter extends CustomPainter {
     required this.c,
     required this.d,
     this.basisCoincides,
+    this.flipped,
     this.colors = MathColors.light,
     this.gridColor = const Color(0xFFD7DDE5),
     this.axisColor = const Color(0xFF7B8798),
     this.ink = const Color(0xFF202938),
+    this.surface = AppTheme.surfaceLight,
     this.textScale = 1,
     this.viewRadius = 3.5,
     this.iColor = AppTheme.primaryBlue,
@@ -123,8 +131,9 @@ class TransformGridPainter extends CustomPainter {
 
     // 4. Transformed unit square; orange when orientation is kept, red when
     // it is flipped (negative determinant).
-    final flipped = a * d - b * c < 0;
-    final areaColor = flipped ? colors.negative : colors.used;
+    final reversed =
+        flipped ?? a * d - b * c < -1e-12 * ((a * d).abs() + (b * c).abs());
+    final areaColor = reversed ? colors.negative : colors.used;
     final p00 = toCanvas(0, 0);
     final p10 = toCanvas(1, 0);
     final p11 = toCanvas(1, 1);
@@ -145,7 +154,7 @@ class TransformGridPainter extends CustomPainter {
       ..drawPath(
         areaPath,
         Paint()
-          ..color = areaColor.withValues(alpha: 0.7)
+          ..color = areaColor.withValues(alpha: 0.85)
           ..strokeWidth = 1.5
           ..style = PaintingStyle.stroke,
       );
@@ -264,14 +273,21 @@ class TransformGridPainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    textPainter.paint(
-      canvas,
-      Offset(
-        // Beside an upright arrow, not on the axis it runs along.
-        end.dx + (6 + 20 * math.cos(angle)) * textScale,
-        end.dy - 20 * textScale - (textPainter.height / 2),
-      ),
+    final at = Offset(
+      // Beside an upright arrow, not on the axis it runs along.
+      end.dx + (6 + 20 * math.cos(angle)) * textScale,
+      end.dy - 20 * textScale - (textPainter.height / 2),
     );
+    // The label can land on the unit square, whose tint takes its contrast
+    // below 4.5:1.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        (at & textPainter.size).inflate(2),
+        const Radius.circular(AppTheme.radiusXs),
+      ),
+      Paint()..color = surface,
+    );
+    textPainter.paint(canvas, at);
     textPainter.dispose();
   }
 
@@ -282,6 +298,8 @@ class TransformGridPainter extends CustomPainter {
       oldDelegate.c != c ||
       oldDelegate.d != d ||
       oldDelegate.basisCoincides != basisCoincides ||
+      oldDelegate.flipped != flipped ||
+      oldDelegate.surface != surface ||
       oldDelegate.colors != colors ||
       oldDelegate.gridColor != gridColor ||
       oldDelegate.axisColor != axisColor ||

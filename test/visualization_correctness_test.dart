@@ -7,6 +7,7 @@ import 'package:matrix_engine/matrix_engine.dart';
 import 'package:matriks/core/theme/app_theme.dart';
 import 'package:matriks/core/widgets/math_text.dart';
 import 'package:matriks/features/settings/cubit/settings_cubit.dart';
+import 'package:matriks/features/transform_visualizer/models/quadratic_surd.dart';
 import 'package:matriks/features/transform_visualizer/models/transform_matrix.dart';
 import 'package:matriks/features/transform_visualizer/views/transform_visualizer_screen.dart';
 import 'package:matriks/features/transform_visualizer/widgets/transform_grid_painter.dart';
@@ -563,5 +564,77 @@ void main() {
     await tester.tap(find.text('Shear'));
     await tester.pumpAndSettle();
     expect(settings.state.completedTopics, {'transform2d'});
+  });
+
+  test('A coefficient close to a multiple of √2 is not drawn as zero', () {
+    final small = QuadraticSurd.tryParse('1.4142135623730952-√2')!;
+    expect(small.isZero, isFalse);
+    expect(small.toDouble(), greaterThan(0));
+    expect(small.toDouble(), closeTo(1.5e-16, 1e-16));
+    expect((-small).toDouble(), -small.toDouble());
+    expect(
+      QuadraticSurd.tryParse('1-√2')!.toDouble(),
+      closeTo(1 - math.sqrt2, 1e-15),
+    );
+  });
+
+  testWidgets('Nearly cancelling entries keep their eigen directions', (
+    tester,
+  ) async {
+    final zero = QuadraticSurd.zero;
+    final small = QuadraticSurd.tryParse('1.4142135623730952-√2')!;
+    await openTransform(
+      tester,
+      reduced: true,
+      screen: TransformVisualizerScreen(
+        initial: TransformMatrix.exact(zero, small, small, zero),
+      ),
+    );
+    final directions = scene(tester).eigenDirections;
+    expect(directions, hasLength(2));
+    for (final v in directions) {
+      expect(v.dx.abs(), closeTo(math.sqrt1_2, 1e-9));
+      expect(v.dy.abs(), closeTo(math.sqrt1_2, 1e-9));
+    }
+  });
+
+  testWidgets('A matrix without area is not drawn as flipped', (tester) async {
+    // In doubles, 0.3·1 − 0.1·3 is −5.6e−17.
+    await openTransform(
+      tester,
+      reduced: true,
+      screen: TransformVisualizerScreen(
+        initial: TransformMatrix.fromRationals(
+          Rational(3, 10),
+          Rational(1, 10),
+          Rational(3),
+          Rational(1),
+        ),
+      ),
+    );
+    expect(scene(tester).flipped, isFalse);
+  });
+
+  testWidgets('Equality stays exact when the animation is rewound', (
+    tester,
+  ) async {
+    await openTransform(
+      tester,
+      reduced: true,
+      screen: TransformVisualizerScreen(
+        initial: TransformMatrix.fromRationals(
+          Rational(1, 10),
+          Rational(1, 10) + Rational.parse('1/1000000000000000000000000000000'),
+          Rational.zero,
+          Rational.zero,
+        ),
+      ),
+    );
+    await tester.tap(find.text('Shear'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.play_circle_fill_rounded));
+    await tester.pumpAndSettle();
+    expect(scene(tester).a, closeTo(.1, 1e-12));
+    expect(scene(tester).basisCoincides, isFalse);
   });
 }

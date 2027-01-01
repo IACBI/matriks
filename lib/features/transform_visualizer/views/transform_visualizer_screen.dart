@@ -266,10 +266,16 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
                               c: current.c,
                               d: current.d,
                               // Doubles can agree where the exact entries
-                              // differ, so the target decides for itself.
-                              basisCoincides: _animation.value >= 1
-                                  ? a == b && c == d
+                              // differ, so a matrix the learner chose
+                              // decides for itself at either end.
+                              basisCoincides: current.isExact
+                                  ? current.exactA == current.exactB &&
+                                        current.exactC == current.exactD
                                   : null,
+                              flipped: current.isExact
+                                  ? current.exactDeterminant.sign < 0
+                                  : null,
+                              surface: theme.colorScheme.surface,
                               colors: colors,
                               gridColor: theme.colorScheme.outlineVariant,
                               axisColor: theme.colorScheme.outline,
