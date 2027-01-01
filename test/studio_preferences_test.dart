@@ -11,6 +11,7 @@ import 'package:matriks/features/settings/data/preferences_repository.dart';
 import 'package:matriks/features/practice/models/quiz_question.dart';
 import 'package:matriks/features/step_player/cubit/player_cubit.dart';
 import 'package:matrix_engine/matrix_engine.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MemoryPreferences implements PreferencesRepository {
   SettingsState? saved;
@@ -30,6 +31,25 @@ class MemoryPreferences implements PreferencesRepository {
       jsonDecode(jsonEncode(settings.toJson())) as Map<String, dynamic>,
     );
   }
+}
+
+/// Fails only to read, as a file another program holds open does.
+class FlakyPreferences extends MemoryPreferences {
+  int failedReads;
+  FlakyPreferences(this.failedReads);
+  @override
+  Future<SettingsState?> load() {
+    if (failedReads-- > 0) throw StateError('locked');
+    return super.load();
+  }
+}
+
+class FakeStore extends Fake implements SharedPreferencesAsync {
+  final values = <String, String>{};
+  @override
+  Future<String?> getString(String key) async => values[key];
+  @override
+  Future<void> setString(String key, String value) async => values[key] = value;
 }
 
 void main() {
@@ -250,5 +270,89 @@ void main() {
     await cubit.flushed;
     expect(repository.saved!.defaultPlaybackSpeed, 2);
     expect(cubit.state.storageError, isFalse);
+  });
+
+  const progress = SettingsState(
+    themeMode: ThemeMode.dark,
+    locale: Locale('tr'),
+    lastTopic: 'rref',
+    completedTopics: {'gauss', 'rref'},
+  );
+
+  test('Progress survives a failed read followed by a change', () async {
+    final repository = FlakyPreferences(1)..saved = progress;
+    final cubit = SettingsCubit(repository: repository);
+    addTearDown(cubit.close);
+    await cubit.restore();
+    expect(cubit.state.storageError, isTrue);
+
+    cubit.openTopic('eigen');
+    await cubit.flushed;
+    const merged = SettingsState(
+      themeMode: ThemeMode.dark,
+      locale: Locale('tr'),
+      lastTopic: 'eigen',
+      completedTopics: {'gauss', 'rref'},
+    );
+    expect(repository.saved, merged);
+    expect(cubit.state, merged);
+  });
+
+  test('A reset made while the store answers is not undone by it', () async {
+    for (final resetProgress in [false, true]) {
+      final repository = MemoryPreferences()
+        ..delayedRead = Completer<SettingsState?>()
+        ..saved = progress;
+      final cubit = SettingsCubit(repository: repository);
+      addTearDown(cubit.close);
+      final loading = cubit.restore();
+      resetProgress ? cubit.resetProgress() : cubit.reset();
+      repository.delayedRead!.complete(progress);
+      await loading;
+      await cubit.flushed;
+      final expected = resetProgress
+          ? const SettingsState(themeMode: ThemeMode.dark, locale: Locale('tr'))
+          : const SettingsState(
+              lastTopic: 'rref',
+              completedTopics: {'gauss', 'rref'},
+            );
+      expect(cubit.state, expected, reason: 'progress reset: $resetProgress');
+      expect(repository.saved, expected);
+    }
+  });
+
+  test('Two open tabs keep the topics finished in each other', () async {
+    final repository = MemoryPreferences()..saved = progress;
+    final a = SettingsCubit(repository: repository);
+    final b = SettingsCubit(repository: repository);
+    addTearDown(a.close);
+    addTearDown(b.close);
+    await a.restore();
+    await b.restore();
+
+    a.completeTopic('eigen');
+    await a.flushed;
+    b.setThemeMode(ThemeMode.light);
+    await b.flushed;
+    expect(repository.saved!.completedTopics, {'gauss', 'rref', 'eigen'});
+    expect(b.state.completedTopics, {'gauss', 'rref', 'eigen'});
+
+    // A reset in one tab is not brought back by the other.
+    a.resetProgress();
+    await a.flushed;
+    b.completeTopic('lu');
+    await b.flushed;
+    expect(repository.saved!.completedTopics, {'lu'});
+  });
+
+  test('Preferences this version cannot read are set aside', () async {
+    for (final raw in ['{"version":2,"completed":["gauss"]}', 'not json']) {
+      final store = FakeStore()..values['matriks.preferences.v1'] = raw;
+      final repository = LocalPreferencesRepository(store);
+      expect(await repository.load(), isNull);
+      await repository.save(progress);
+      expect(await repository.load(), progress);
+      expect(store.values['matriks.preferences.unreadable'], raw);
+    }
   });
 }
