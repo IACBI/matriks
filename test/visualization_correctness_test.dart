@@ -495,13 +495,7 @@ void main() {
             size: size,
             child: CustomPaint(
               size: Size.infinite,
-              painter: TransformGridPainter(
-                a: 1,
-                b: 1,
-                c: 0,
-                d: 1,
-                isDark: false,
-              ),
+              painter: TransformGridPainter(a: 1, b: 1, c: 0, d: 1),
             ),
           ),
         ),
@@ -524,7 +518,6 @@ void main() {
       c: c,
       d: d,
       basisCoincides: coincides,
-      isDark: false,
     ).basisLabels(shared: shared);
 
     expect(labels(1, 0, 0, 1), ['î', 'ĵ']);

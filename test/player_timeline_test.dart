@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:matriks/core/widgets/math_text.dart';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:matriks/core/theme/app_theme.dart';
+import 'package:matriks/core/theme/math_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:matrix_engine/matrix_engine.dart';
@@ -442,9 +442,9 @@ void main() {
       );
       final text = tester.widget<Text>(find.text('badge'));
       final background = switch (type) {
-        HighlightType.pivot => AppTheme.accentAmber,
-        HighlightType.source => AppTheme.accentAmber,
-        _ => AppTheme.accentCyan,
+        HighlightType.pivot => MathColors.light.used,
+        HighlightType.source => MathColors.light.used,
+        _ => MathColors.light.changed,
       };
       final a = text.style!.color!.computeLuminance();
       final b = background.computeLuminance();

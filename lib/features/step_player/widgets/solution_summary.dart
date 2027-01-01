@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix_engine/matrix_engine.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/math_colors.dart';
+import '../../../core/number_format.dart';
 import '../../../core/widgets/math_text.dart';
 import '../../../core/widgets/sideways_scroll.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -26,29 +27,33 @@ class SolutionStatus extends StatelessWidget {
     final eigen = solution.result is EigenResult
         ? solution.result as EigenResult
         : null;
-    // A chip reports itself as selectable (a checkbox on the web); these
-    // only state a fact about the result, so they are read as plain text.
-    Widget status(String text, {Widget? avatar}) => Semantics(
-      container: true,
-      label: text,
-      excludeSemantics: true,
-      child: Chip(avatar: avatar, label: Text(text)),
+    final theme = Theme.of(context);
+    // Plain text: a chip looks like something to press.
+    Widget status(IconData icon, String text, Color color) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: 6),
+        Flexible(child: Text(text, style: theme.textTheme.labelLarge)),
+      ],
     );
+    final positive = MathColors.of(context).positive;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(
-          spacing: 8,
+          spacing: 16,
           runSpacing: 4,
           children: [
             if (solution.isSuccess) ...[
-              status(
-                l.resultExact,
-                avatar: const Icon(Icons.verified_outlined, size: 18),
-              ),
-              status(l.resultComplete),
+              status(Icons.verified_outlined, l.resultExact, positive),
+              status(Icons.done_all_rounded, l.resultComplete, positive),
             ] else if (solution.completeness == ResultCompleteness.unsupported)
-              status(l.resultUnsupported),
+              status(
+                Icons.info_outline_rounded,
+                l.resultUnsupported,
+                theme.colorScheme.onSurfaceVariant,
+              ),
           ],
         ),
         if (eigen != null) ...[
@@ -88,9 +93,13 @@ class SolutionSummary extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                l.resultLabel,
-                style: Theme.of(context).textTheme.headlineMedium,
+              Semantics(
+                header: true,
+                headingLevel: 2,
+                child: Text(
+                  l.resultTitle,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
               ),
               const SizedBox(height: 16),
               SolutionStatus(solution: solution),
@@ -130,7 +139,10 @@ class SolutionSummary extends StatelessWidget {
                         children: [
                           for (final piece in _splitAtImplies(part))
                             SidewaysScroll(
-                              child: MathText(piece, fontSize: 24),
+                              child: MathText(
+                                decimal ? decimalFractions(piece) : piece,
+                                fontSize: 24,
+                              ),
                             ),
                         ],
                       ),
@@ -148,7 +160,7 @@ class SolutionSummary extends StatelessWidget {
                   showExplanation: false,
                   isDecimalView: decimal,
                 ),
-              ResultChecks(solution: solution),
+              ResultChecks(solution: solution, decimal: decimal),
               const SizedBox(height: 24),
               Wrap(
                 spacing: 8,
@@ -175,7 +187,8 @@ class SolutionSummary extends StatelessWidget {
 /// computed exactly; nothing is shown for operations without one.
 class ResultChecks extends StatefulWidget {
   final StepSolution solution;
-  const ResultChecks({super.key, required this.solution});
+  final bool decimal;
+  const ResultChecks({super.key, required this.solution, this.decimal = false});
 
   @override
   State<ResultChecks> createState() => _ResultChecksState();
@@ -195,7 +208,10 @@ class _ResultChecksState extends State<ResultChecks> {
   @override
   void didUpdateWidget(ResultChecks oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.solution, widget.solution)) _card = null;
+    if (!identical(oldWidget.solution, widget.solution) ||
+        oldWidget.decimal != widget.decimal) {
+      _card = null;
+    }
   }
 
   @override
@@ -214,7 +230,11 @@ class _ResultChecksState extends State<ResultChecks> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.checkTitle, style: theme.textTheme.titleMedium),
+            Semantics(
+              header: true,
+              headingLevel: 3,
+              child: Text(l.checkTitle, style: theme.textTheme.titleMedium),
+            ),
             for (final (index, check) in checks.indexed) ...[
               const SizedBox(height: 12),
               // Eigenpairs share one description; say it once.
@@ -223,7 +243,12 @@ class _ResultChecksState extends State<ResultChecks> {
                 Text(check.description, style: theme.textTheme.bodyMedium),
                 const SizedBox(height: 6),
               ],
-              SidewaysScroll(child: MathText(check.latex, fontSize: 18)),
+              SidewaysScroll(
+                child: MathText(
+                  widget.decimal ? decimalFractions(check.latex) : check.latex,
+                  fontSize: 18,
+                ),
+              ),
               const SizedBox(height: 6),
               Row(
                 children: [
@@ -233,7 +258,7 @@ class _ResultChecksState extends State<ResultChecks> {
                         : Icons.error_outline_rounded,
                     size: 18,
                     color: check.holds
-                        ? AppTheme.accentGreen
+                        ? MathColors.of(context).positive
                         : theme.colorScheme.error,
                   ),
                   const SizedBox(width: 6),

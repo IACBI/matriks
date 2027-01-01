@@ -169,7 +169,8 @@ class SettingsCubit extends Cubit<SettingsState> {
     setThemeMode(dark ? ThemeMode.light : ThemeMode.dark);
   }
 
-  void setThemeMode(ThemeMode mode) => update(state.copyWith(themeMode: mode));
+  void setThemeMode(ThemeMode mode, {bool? chalkboard}) =>
+      update(state.copyWith(themeMode: mode, chalkboard: chalkboard));
   void setLocale(Locale? locale) {
     if (locale != null &&
         !SettingsState.languages.contains(locale.languageCode)) {

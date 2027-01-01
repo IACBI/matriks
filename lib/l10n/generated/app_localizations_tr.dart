@@ -215,6 +215,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get resultLabel => 'Sonuç:';
 
   @override
+  String get resultTitle => 'Sonuç';
+
+  @override
   String get transformScreenTitle => '2B Lineer Dönüşüm';
 
   @override
@@ -955,6 +958,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get darkTheme => 'Koyu';
+
+  @override
+  String get chalkboardTheme => 'Kara tahta';
 
   @override
   String get solutionModeLabel => 'Çözüm görünümü';

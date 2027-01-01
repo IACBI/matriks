@@ -17,12 +17,13 @@ import 'package:matriks/l10n/generated/app_localizations.dart';
 Widget host(
   Widget screen, {
   bool dark = false,
+  bool chalkboard = false,
   double scale = 1,
   String language = 'en',
 }) => BlocProvider(
   create: (_) => SettingsCubit(),
   child: MaterialApp(
-    theme: dark ? AppTheme.darkTheme : AppTheme.lightTheme,
+    theme: AppTheme.studio(dark, chalkboard: chalkboard),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     locale: Locale(language),

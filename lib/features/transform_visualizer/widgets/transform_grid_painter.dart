@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/math_colors.dart';
 
 /// Draws the plane under the matrix [[a, b], [c, d]].
 ///
@@ -20,7 +21,10 @@ class TransformGridPainter extends CustomPainter {
   /// Whether both basis vectors land on the same point, where the caller
   /// knows it exactly; otherwise it is read from the entries.
   final bool? basisCoincides;
-  final bool isDark;
+  final MathColors colors;
+  final Color gridColor;
+  final Color axisColor;
+  final Color ink;
   final double textScale;
   final double viewRadius;
   final Color iColor;
@@ -36,13 +40,16 @@ class TransformGridPainter extends CustomPainter {
     required this.c,
     required this.d,
     this.basisCoincides,
-    required this.isDark,
+    this.colors = MathColors.light,
+    this.gridColor = const Color(0xFFD7DDE5),
+    this.axisColor = const Color(0xFF7B8798),
+    this.ink = const Color(0xFF202938),
     this.textScale = 1,
     this.viewRadius = 3.5,
     this.iColor = AppTheme.primaryBlue,
-    this.jColor = AppTheme.accentGreen,
+    Color? jColor,
     this.eigenDirections = const [],
-  });
+  }) : jColor = jColor ?? colors.positive;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -65,7 +72,7 @@ class TransformGridPainter extends CustomPainter {
 
     // 1. The untransformed plane, for comparison.
     final referencePaint = Paint()
-      ..color = (isDark ? Colors.white : Colors.black).withValues(alpha: .07)
+      ..color = ink.withValues(alpha: .07)
       ..strokeWidth = 1;
     _drawGrid(
       canvas,
@@ -78,11 +85,11 @@ class TransformGridPainter extends CustomPainter {
     // 2. The transformed grid. A degenerate matrix collapses the plane onto a
     // line or a point; the same lines are drawn and overlap.
     final gridPaint = Paint()
-      ..color = isDark ? AppTheme.borderDark : AppTheme.borderLight
+      ..color = gridColor
       ..strokeWidth = 1.0
       ..style = PaintingStyle.stroke;
     final axisPaint = Paint()
-      ..color = isDark ? AppTheme.borderSubtleDark : AppTheme.borderSubtleLight
+      ..color = axisColor
       ..strokeWidth = 1.8
       ..style = PaintingStyle.stroke;
     // The shortest image of a unit step decides how far the source grid must
@@ -102,7 +109,7 @@ class TransformGridPainter extends CustomPainter {
 
     // 3. Directions that stay on their own line.
     final eigenPaint = Paint()
-      ..color = (isDark ? Colors.white : Colors.black).withValues(alpha: .45)
+      ..color = ink.withValues(alpha: .5)
       ..strokeWidth = 1.5;
     final reach = math.max(size.width, size.height);
     for (final direction in eigenDirections) {
@@ -117,7 +124,7 @@ class TransformGridPainter extends CustomPainter {
     // 4. Transformed unit square; orange when orientation is kept, red when
     // it is flipped (negative determinant).
     final flipped = a * d - b * c < 0;
-    final areaColor = flipped ? AppTheme.accentRed : AppTheme.accentAmber;
+    final areaColor = flipped ? colors.negative : colors.used;
     final p00 = toCanvas(0, 0);
     final p10 = toCanvas(1, 0);
     final p11 = toCanvas(1, 1);
@@ -153,7 +160,7 @@ class TransformGridPainter extends CustomPainter {
       p00,
       3.5,
       Paint()
-        ..color = isDark ? Colors.white : Colors.black
+        ..color = ink
         ..style = PaintingStyle.fill,
     );
   }
@@ -260,7 +267,8 @@ class TransformGridPainter extends CustomPainter {
     textPainter.paint(
       canvas,
       Offset(
-        end.dx + 20 * textScale * math.cos(angle),
+        // Beside an upright arrow, not on the axis it runs along.
+        end.dx + (6 + 20 * math.cos(angle)) * textScale,
         end.dy - 20 * textScale - (textPainter.height / 2),
       ),
     );
@@ -274,7 +282,10 @@ class TransformGridPainter extends CustomPainter {
       oldDelegate.c != c ||
       oldDelegate.d != d ||
       oldDelegate.basisCoincides != basisCoincides ||
-      oldDelegate.isDark != isDark ||
+      oldDelegate.colors != colors ||
+      oldDelegate.gridColor != gridColor ||
+      oldDelegate.axisColor != axisColor ||
+      oldDelegate.ink != ink ||
       oldDelegate.textScale != textScale ||
       oldDelegate.viewRadius != viewRadius ||
       oldDelegate.iColor != iColor ||

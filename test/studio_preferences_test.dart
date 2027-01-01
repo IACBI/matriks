@@ -355,4 +355,26 @@ void main() {
       expect(store.values['matriks.preferences.unreadable'], raw);
     }
   });
+
+  test('The chalkboard is a dark theme that survives a visit to light', () {
+    final cubit = SettingsCubit();
+    addTearDown(cubit.close);
+    cubit.setThemeMode(ThemeMode.dark, chalkboard: true);
+    cubit.toggleTheme(currentBrightness: Brightness.dark);
+    expect(cubit.state.themeMode, ThemeMode.light);
+    cubit.toggleTheme(currentBrightness: Brightness.light);
+    expect(cubit.state.themeMode, ThemeMode.dark);
+    expect(cubit.state.chalkboard, isTrue);
+    final restored = SettingsState.fromJson(
+      jsonDecode(jsonEncode(cubit.state.toJson())) as Map<String, dynamic>,
+    );
+    expect(restored, cubit.state);
+    cubit.setThemeMode(ThemeMode.dark, chalkboard: false);
+    expect(cubit.state.chalkboard, isFalse);
+    // Preferences saved before the theme existed.
+    expect(
+      SettingsState.fromJson({'version': 1, 'theme': 'dark'}).chalkboard,
+      isFalse,
+    );
+  });
 }

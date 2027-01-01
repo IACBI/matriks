@@ -44,16 +44,13 @@ class PlayerControlBar extends StatelessWidget {
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     String speedText(double speed) => formatSpeed(speed, locale);
-    final isDark = theme.brightness == Brightness.dark;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
+        color: theme.colorScheme.surface,
         border: Border(
-          top: BorderSide(
-            color: isDark ? AppTheme.borderDark : AppTheme.borderLight,
-          ),
+          top: BorderSide(color: theme.colorScheme.outlineVariant),
         ),
       ),
       // Inside the coloured bar, so its surface reaches the screen's edges
@@ -137,7 +134,9 @@ class PlayerControlBar extends StatelessWidget {
                                     ) ??
                                     'Speed: ${speedText(playbackSpeed)}',
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(
+                                    AppTheme.radiusMd,
+                                  ),
                                 ),
                                 onSelected: onSpeedChanged,
                                 child: Container(
@@ -146,10 +145,12 @@ class PlayerControlBar extends StatelessWidget {
                                     vertical: 14,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: isDark
-                                        ? AppTheme.borderDark
-                                        : AppTheme.surfaceVariantLight,
-                                    borderRadius: BorderRadius.circular(8),
+                                    color: theme
+                                        .colorScheme
+                                        .surfaceContainerHighest,
+                                    borderRadius: BorderRadius.circular(
+                                      AppTheme.radiusSm,
+                                    ),
                                   ),
                                   child: ExcludeSemantics(
                                     child: Row(

@@ -6,7 +6,6 @@ import '../../../l10n/generated/app_localizations.dart';
 
 import 'package:matrix_engine/matrix_engine.dart';
 
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/math_text.dart';
 import '../../settings/cubit/settings_cubit.dart';
 import '../cubit/player_cubit.dart';
@@ -143,7 +142,6 @@ class _StepPlayerViewState extends State<_StepPlayerView>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     bool finished(PlayerState s) =>
         s.mode != SolutionMode.result &&
@@ -168,6 +166,7 @@ class _StepPlayerViewState extends State<_StepPlayerView>
               builder: (ctx) => SingleChildScrollView(
                 child: CellCalculationSheet(
                   calculation: state.inspectedCalculation!,
+                  decimal: context.read<SettingsCubit>().state.isDecimalView,
                   onClose: () {
                     Navigator.of(ctx).pop();
                     context.read<PlayerCubit>().closeInspection();
@@ -456,15 +455,6 @@ class _StepPlayerViewState extends State<_StepPlayerView>
                   ExcludeSemantics(
                     child: LinearProgressIndicator(
                       value: (state.currentStepIndex + 1) / state.totalSteps,
-                      backgroundColor: isDark
-                          ? AppTheme.surfaceVariantDark
-                          : AppTheme.borderLight,
-                      // Follows the accent palette and keeps its contrast on
-                      // the dark surface, which the fixed light-theme blue lost.
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        Theme.of(context).colorScheme.primary,
-                      ),
-                      minHeight: 3,
                     ),
                   ),
 
@@ -542,7 +532,10 @@ class _StepPlayerViewState extends State<_StepPlayerView>
                                     SolutionStatus(solution: state.solution),
                                     const SizedBox(height: 12),
                                   ],
-                                  ResultChecks(solution: state.solution),
+                                  ResultChecks(
+                                    solution: state.solution,
+                                    decimal: settingsState.isDecimalView,
+                                  ),
                                 ],
                               ],
                             ),
@@ -628,6 +621,8 @@ class _LessonComplete extends StatelessWidget {
                 Expanded(
                   child: Semantics(
                     liveRegion: true,
+                    header: true,
+                    headingLevel: 2,
                     child: Text(
                       l10n.lessonComplete,
                       style: theme.textTheme.titleMedium,

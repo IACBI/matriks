@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_theme.dart';
+import '../theme/math_colors.dart';
 
 /// One side of a square matrix bracket drawn with borders.
 class MatrixBracket extends StatelessWidget {
@@ -22,7 +22,7 @@ class MatrixBracket extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final side = BorderSide(
-      color: color ?? AppTheme.bracket(Theme.of(context).brightness),
+      color: color ?? MathColors.of(context).bracket,
       width: thickness,
     );
     return Container(

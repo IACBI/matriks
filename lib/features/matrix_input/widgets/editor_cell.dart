@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/math_colors.dart';
 
 /// One entry of the matrix editor: a button that selects the cell.
 ///
@@ -23,10 +24,17 @@ class EditorCell extends StatelessWidget {
   /// Called when the cell gets keyboard focus, whoever moved it there.
   final VoidCallback onFocused;
 
-  static const _width = 58.0;
+  /// Bigger cells for a pane with room to spare, where the matrix is the
+  /// largest thing on the page.
+  final bool large;
+
+  static double _widthOf(bool large) => large ? 76 : 58;
+
+  /// Height of a row including its margins.
+  static double rowHeight({required bool large}) => large ? 72 : 60;
+  static const _margin = 4.0;
   static const _padding = 4.0;
   static const _selectedBorder = 2.2;
-  static const _fontSize = 16.0;
   static const _smallestFontSize = 12.0;
 
   const EditorCell({
@@ -38,13 +46,15 @@ class EditorCell extends StatelessWidget {
     required this.error,
     required this.onTap,
     required this.onFocused,
+    this.large = false,
   });
 
   /// Whether [value] is shown whole in a cell.
-  static bool fits(BuildContext context, String value) =>
-      _textWidth(context, value, _smallestFontSize) <= _textMaxWidth;
+  static bool fits(BuildContext context, String value, {bool large = false}) =>
+      _textWidth(context, value, _smallestFontSize) <= _textMaxWidth(large);
 
-  static const _textMaxWidth = _width - 2 * (_padding + _selectedBorder);
+  static double _textMaxWidth(bool large) =>
+      _widthOf(large) - 2 * (_padding + _selectedBorder);
 
   static TextStyle _style(BuildContext context, double size) =>
       Theme.of(context).textTheme.bodyMedium!.copyWith(
@@ -66,14 +76,15 @@ class EditorCell extends StatelessWidget {
   }
 
   (String, double) _fit(BuildContext context, String text) {
-    for (var size = _fontSize; size >= _smallestFontSize; size--) {
-      if (_textWidth(context, text, size) <= _textMaxWidth) return (text, size);
+    final maxWidth = _textMaxWidth(large);
+    for (var size = large ? 20.0 : 16.0; size >= _smallestFontSize; size--) {
+      if (_textWidth(context, text, size) <= maxWidth) return (text, size);
     }
     for (var length = text.length - 1; length > 0; length--) {
       final part = selected
           ? '…${text.substring(text.length - length)}'
           : '${text.substring(0, length)}…';
-      if (_textWidth(context, part, _smallestFontSize) <= _textMaxWidth) {
+      if (_textWidth(context, part, _smallestFontSize) <= maxWidth) {
         return (part, _smallestFontSize);
       }
     }
@@ -84,7 +95,7 @@ class EditorCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final (text, size) = _fit(context, value.isEmpty ? '0' : value);
     final scheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = MathColors.of(context);
     return Focus(
       focusNode: focusNode,
       autofocus: selected,
@@ -105,26 +116,21 @@ class EditorCell extends StatelessWidget {
           // The Focus around it is the one that takes the keyboard.
           canRequestFocus: false,
           onTap: onTap,
+          borderRadius: BorderRadius.circular(AppTheme.radiusSm),
           child: AnimatedContainer(
             duration: AppTheme.motion(context, 150),
-            width: _width,
-            height: 52,
-            margin: const EdgeInsets.all(4),
+            width: _widthOf(large),
+            height: rowHeight(large: large) - 2 * _margin,
+            margin: const EdgeInsets.all(_margin),
             decoration: BoxDecoration(
-              color: selected
-                  ? scheme.primary.withValues(alpha: isDark ? 0.3 : 0.15)
-                  : isDark
-                  ? AppTheme.surfaceVariantDark
-                  : Colors.white,
+              color: selected ? colors.strong(scheme.primary) : colors.field,
               borderRadius: BorderRadius.circular(AppTheme.radiusSm),
               border: Border.all(
                 color: error != null
                     ? scheme.error
                     : selected
                     ? scheme.primary
-                    : isDark
-                    ? AppTheme.borderDark
-                    : AppTheme.borderSubtleLight,
+                    : scheme.outline,
                 width: selected ? _selectedBorder : 1.2,
               ),
             ),

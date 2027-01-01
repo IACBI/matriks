@@ -479,6 +479,12 @@ abstract class AppLocalizations {
   /// **'Result:'**
   String get resultLabel;
 
+  /// No description provided for @resultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get resultTitle;
+
   /// No description provided for @transformScreenTitle.
   ///
   /// In en, this message translates to:
@@ -1596,6 +1602,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark'**
   String get darkTheme;
+
+  /// No description provided for @chalkboardTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Chalkboard'**
+  String get chalkboardTheme;
 
   /// No description provided for @solutionModeLabel.
   ///

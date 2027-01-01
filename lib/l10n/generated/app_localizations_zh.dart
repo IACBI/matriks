@@ -205,6 +205,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resultLabel => '结果：';
 
   @override
+  String get resultTitle => '结果';
+
+  @override
   String get transformScreenTitle => '二维线性变换';
 
   @override
@@ -919,6 +922,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get darkTheme => '深色';
+
+  @override
+  String get chalkboardTheme => '自习';
 
   @override
   String get solutionModeLabel => '解答视图';

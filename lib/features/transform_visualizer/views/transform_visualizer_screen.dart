@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/math_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../settings/cubit/settings_cubit.dart';
 import '../../settings/widgets/preference_actions.dart';
@@ -220,7 +221,7 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final colors = MathColors.of(context);
 
     return Focus(
       focusNode: _focusNode,
@@ -246,15 +247,9 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
                 return Container(
                   margin: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? AppTheme.surfaceDark
-                        : AppTheme.scaffoldLight,
+                    color: theme.colorScheme.surface,
                     borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                    border: Border.all(
-                      color: isDark
-                          ? AppTheme.borderDark
-                          : AppTheme.borderLight,
-                    ),
+                    border: Border.all(color: theme.colorScheme.outlineVariant),
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(AppTheme.radiusLg),
@@ -275,13 +270,16 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
                               basisCoincides: _animation.value >= 1
                                   ? a == b && c == d
                                   : null,
-                              isDark: isDark,
+                              colors: colors,
+                              gridColor: theme.colorScheme.outlineVariant,
+                              axisColor: theme.colorScheme.outline,
+                              ink: theme.colorScheme.onSurface,
                               textScale: MediaQuery.textScalerOf(context)
                                   .scale(1),
                               viewRadius: _viewRadius,
                               // Same colours as the basis vector labels.
                               iColor: theme.colorScheme.primary,
-                              jColor: AppTheme.accentGreen,
+                              jColor: colors.positive,
                               eigenDirections: _eigenDirections,
                             ),
                           ),
@@ -335,16 +333,12 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
                         ),
                         margin: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: isDark
-                              ? AppTheme.surfaceVariantDark
-                              : Colors.white,
+                          color: colors.field,
                           borderRadius: BorderRadius.circular(
                             AppTheme.radiusMd,
                           ),
                           border: Border.all(
-                            color: isDark
-                                ? AppTheme.borderDark
-                                : AppTheme.borderLight,
+                            color: theme.colorScheme.outlineVariant,
                           ),
                         ),
                         child: Column(
@@ -449,7 +443,7 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
                                   ),
                                   _buildBadge(
                                     label: l10n.basisVectorJ('$b', '$d'),
-                                    color: AppTheme.accentGreen,
+                                    color: colors.positive,
                                   ),
                                 ],
                               ),
@@ -488,9 +482,8 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
                                     activeTrackColor: Theme.of(context)
                                         .colorScheme
                                         .primary,
-                                    inactiveTrackColor: isDark
-                                        ? AppTheme.borderDark
-                                        : AppTheme.borderLight,
+                                    inactiveTrackColor:
+                                        theme.colorScheme.outlineVariant,
                                     thumbColor: Theme.of(context)
                                         .colorScheme
                                         .primary,
@@ -574,9 +567,7 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
                     Expanded(flex: 5, child: buildCanvas()),
                     VerticalDivider(
                       width: 1,
-                      color: isDark
-                          ? AppTheme.borderDark
-                          : AppTheme.borderLight,
+                      color: theme.colorScheme.outlineVariant,
                     ),
                     Expanded(
                       flex: 4,

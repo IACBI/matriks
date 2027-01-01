@@ -213,6 +213,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resultLabel => 'Результат:';
 
   @override
+  String get resultTitle => 'Результат';
+
+  @override
   String get transformScreenTitle => 'Линейное преобразование 2D';
 
   @override
@@ -954,6 +957,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get darkTheme => 'Тёмная';
+
+  @override
+  String get chalkboardTheme => 'Школьная доска';
 
   @override
   String get solutionModeLabel => 'Вид решения';

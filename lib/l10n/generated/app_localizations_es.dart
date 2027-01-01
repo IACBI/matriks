@@ -215,6 +215,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get resultLabel => 'Resultado:';
 
   @override
+  String get resultTitle => 'Resultado';
+
+  @override
   String get transformScreenTitle => 'Transformación lineal 2D';
 
   @override
@@ -971,6 +974,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get darkTheme => 'Oscuro';
+
+  @override
+  String get chalkboardTheme => 'Pizarra';
 
   @override
   String get solutionModeLabel => 'Vista de solución';

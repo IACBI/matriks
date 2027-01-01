@@ -1,11 +1,14 @@
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:matriks/app.dart';
 import 'package:matriks/core/theme/app_theme.dart';
 import 'package:matriks/core/widgets/studio_shell.dart';
 import 'package:matriks/features/settings/cubit/settings_cubit.dart';
+import 'package:matriks/features/settings/views/settings_screen.dart';
 import 'package:matriks/features/step_player/views/step_player_screen.dart';
 import 'package:matriks/features/step_player/widgets/step_card.dart';
 import 'package:matriks/l10n/generated/app_localizations.dart';
@@ -118,5 +121,64 @@ void main() {
     await tester.pump();
     _expectHeading(tester, find.text('Step title'));
     handle.dispose();
+  });
+
+  testWidgets('Settings sections are headings and shortcuts say what they do', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(_host(const SettingsScreen()));
+    await tester.pumpAndSettle();
+    for (final title in [l.appearance, l.learning, l.shortcutsLabel]) {
+      _expectHeading(tester, find.text(title));
+    }
+    expect(find.semantics.byLabel('${l.replayAnimation}: R'), findsOne);
+    handle.dispose();
+  });
+
+  testWidgets('The shortcut dialog can be left with Tab and Enter', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_host(const SettingsScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(OutlinedButton, 'R'));
+    await tester.pumpAndSettle();
+    // S already shows the result: the clash is announced in the error colour.
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+    await tester.pumpAndSettle();
+    final conflict = tester.widget<Text>(find.text(l.shortcutConflict));
+    expect(conflict.style!.color, AppTheme.lightTheme.colorScheme.error);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.text(l.pressKey), findsNothing);
+  });
+
+  testWidgets('The theme chips offer and apply the chalkboard', (tester) async {
+    await tester.pumpWidget(const MatrixEducatorApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.tune_rounded).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.chalkboardTheme));
+    await tester.pumpAndSettle();
+    final theme = Theme.of(tester.element(find.byType(SettingsScreen)));
+    expect(
+      theme.colorScheme.primary,
+      AppTheme.studio(true, chalkboard: true).colorScheme.primary,
+    );
+    await tester.tap(find.text(l.darkTheme));
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.byType(SettingsScreen))).colorScheme.primary,
+      AppTheme.darkTheme.colorScheme.primary,
+    );
   });
 }

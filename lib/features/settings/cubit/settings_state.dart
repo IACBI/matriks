@@ -18,6 +18,10 @@ class SettingsState {
     PlayerAction.result: LogicalKeyboardKey.keyS.keyId,
   });
   final ThemeMode themeMode;
+
+  /// The dark theme is the green board instead of blue-black. Kept while the
+  /// light theme is on, so the light/dark button returns to the board.
+  final bool chalkboard;
   final Locale? locale;
   final bool isDecimalView;
   final double defaultPlaybackSpeed;
@@ -40,6 +44,7 @@ class SettingsState {
 
   const SettingsState({
     this.themeMode = ThemeMode.system,
+    this.chalkboard = false,
     this.locale,
     this.isDecimalView = false,
     this.defaultPlaybackSpeed = 1,
@@ -56,6 +61,7 @@ class SettingsState {
 
   SettingsState copyWith({
     ThemeMode? themeMode,
+    bool? chalkboard,
     Locale? Function()? locale,
     bool? isDecimalView,
     double? defaultPlaybackSpeed,
@@ -70,6 +76,7 @@ class SettingsState {
     Set<String>? completedTopics,
   }) => SettingsState(
     themeMode: themeMode ?? this.themeMode,
+    chalkboard: chalkboard ?? this.chalkboard,
     locale: locale != null ? locale() : this.locale,
     isDecimalView: isDecimalView ?? this.isDecimalView,
     defaultPlaybackSpeed: defaultPlaybackSpeed ?? this.defaultPlaybackSpeed,
@@ -98,6 +105,7 @@ class SettingsState {
         read(this) == read(before) ? read(onto) : read(this);
     return SettingsState(
       themeMode: pick((s) => s.themeMode),
+      chalkboard: pick((s) => s.chalkboard),
       locale: pick((s) => s.locale),
       isDecimalView: pick((s) => s.isDecimalView),
       defaultPlaybackSpeed: pick((s) => s.defaultPlaybackSpeed),
@@ -124,6 +132,7 @@ class SettingsState {
   bool operator ==(Object other) =>
       other is SettingsState &&
       other.themeMode == themeMode &&
+      other.chalkboard == chalkboard &&
       other.locale == locale &&
       other.isDecimalView == isDecimalView &&
       other.defaultPlaybackSpeed == defaultPlaybackSpeed &&
@@ -140,6 +149,7 @@ class SettingsState {
   @override
   int get hashCode => Object.hash(
     themeMode,
+    chalkboard,
     locale,
     isDecimalView,
     defaultPlaybackSpeed,
@@ -159,6 +169,7 @@ class SettingsState {
   Map<String, Object?> toJson() => {
     'version': 1,
     'theme': themeMode.name,
+    'chalkboard': chalkboard,
     'locale': locale?.languageCode,
     'decimal': isDecimalView,
     'speed': defaultPlaybackSpeed,
@@ -195,6 +206,7 @@ class SettingsState {
     }
     return SettingsState(
       themeMode: choice(ThemeMode.values, 'theme', ThemeMode.system),
+      chalkboard: json['chalkboard'] == true,
       locale: locale is String && languages.contains(locale)
           ? Locale(locale)
           : null,

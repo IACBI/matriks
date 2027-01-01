@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix_engine/matrix_engine.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/math_colors.dart';
 
 /// Only draws factor relationships. Scalable, accessible formulas live in widgets.
 ///
@@ -17,6 +17,7 @@ class DeterminantLinesPainter extends CustomPainter {
   final double cellHeight;
   final StepTransformation transformation;
   final double progress;
+  final MathColors colors;
 
   /// When the first two columns are drawn again to the right of a 3×3
   /// matrix, the distance between the last real column and the first copy.
@@ -35,6 +36,7 @@ class DeterminantLinesPainter extends CustomPainter {
     required this.cellHeight,
     required this.transformation,
     required this.progress,
+    required this.colors,
     this.copiedColumnsGap,
     this.showAll = false,
   });
@@ -46,8 +48,8 @@ class DeterminantLinesPainter extends CustomPainter {
     if (trans is DeterminantCrossProductTransformation &&
         rows == 2 &&
         cols == 2) {
-      if (trans.phase != 2) paths.add(([(0, 0), (1, 1)], AppTheme.accentGreen));
-      if (trans.phase != 1) paths.add(([(0, 1), (1, 0)], AppTheme.accentRed));
+      if (trans.phase != 2) paths.add(([(0, 0), (1, 1)], colors.positive));
+      if (trans.phase != 1) paths.add(([(0, 1), (1, 0)], colors.negative));
     } else if (trans is DeterminantSarrusTransformation &&
         rows >= 3 &&
         cols >= 3) {
@@ -56,7 +58,7 @@ class DeterminantLinesPainter extends CustomPainter {
         for (var i = 0; i < 3; i++) {
           paths.add((
             List.generate(3, (r) => (r, wrap ? (i + r) % 3 : i + r)),
-            AppTheme.accentGreen,
+            colors.positive,
           ));
         }
       }
@@ -64,7 +66,7 @@ class DeterminantLinesPainter extends CustomPainter {
         for (var i = 0; i < 3; i++) {
           paths.add((
             List.generate(3, (r) => (r, wrap ? (2 + i - r) % 3 : 2 + i - r)),
-            AppTheme.accentRed,
+            colors.negative,
           ));
         }
       }
@@ -163,6 +165,7 @@ class DeterminantLinesPainter extends CustomPainter {
       old.cellHeight != cellHeight ||
       old.transformation != transformation ||
       old.progress != progress ||
+      old.colors != colors ||
       old.copiedColumnsGap != copiedColumnsGap ||
       old.showAll != showAll;
 }
