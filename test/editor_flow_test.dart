@@ -136,4 +136,31 @@ void main() {
     });
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Back answers the keyboard during a solve', (tester) async {
+    await openEditor(tester);
+    await tester.runAsync(() async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      Focus.of(tester.element(find.byIcon(Icons.arrow_back))).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      final route = ModalRoute.of(
+        tester.element(find.byType(MatrixInputScreen)),
+      )!;
+      expect(route.isCurrent, isFalse);
+      final deadline = DateTime.now().add(const Duration(seconds: 20));
+      while (find.byType(CircularProgressIndicator).evaluate().isNotEmpty &&
+          DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await tester.pump();
+      }
+    });
+    await tester.pumpAndSettle();
+    expect(find.byType(MatrixInputScreen), findsNothing);
+    expect(find.byType(StepPlayerScreen), findsNothing);
+  });
 }

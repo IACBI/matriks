@@ -181,4 +181,27 @@ void main() {
       AppTheme.darkTheme.colorScheme.primary,
     );
   });
+
+  testWidgets('The light/dark button returns to the board left for Light', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MatrixEducatorApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.tune_rounded).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.chalkboardTheme));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.lightTheme));
+    await tester.pumpAndSettle();
+    final context = tester.element(find.byType(SettingsScreen));
+    expect(Theme.of(context).brightness, Brightness.light);
+    context.read<SettingsCubit>().toggleTheme(
+      currentBrightness: Brightness.light,
+    );
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.byType(SettingsScreen))).colorScheme.primary,
+      AppTheme.studio(true, chalkboard: true).colorScheme.primary,
+    );
+  });
 }
