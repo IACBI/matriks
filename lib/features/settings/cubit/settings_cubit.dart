@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/preferences_repository.dart';
+import '../data/store_lock.dart';
 import 'settings_state.dart';
 
 class SettingsCubit extends Cubit<SettingsState> {
@@ -90,7 +91,7 @@ class SettingsCubit extends Cubit<SettingsState> {
     emit(settings);
     if (repository == null || _restoring) return;
     // Serialize writes: a slow older write must never overwrite a newer setting.
-    _pending = _pending.then((_) => _write(revision));
+    _pending = _pending.then((_) => withStoreLock(() => _write(revision)));
   }
 
   Future<void> _write(int revision) async {
