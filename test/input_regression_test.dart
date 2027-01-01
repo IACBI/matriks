@@ -118,4 +118,54 @@ void main() {
       }
     }
   });
+
+  test('Undoing a preset keeps edits made to the other matrix', () {
+    for (final type in [TopicType.add, TopicType.multiply]) {
+      for (final preset in [0, 1]) {
+        final cubit = MatrixInputCubit(TopicItem.of(type));
+        addTearDown(cubit.close);
+        List<List<String>> data(int index) =>
+            index == 0 ? cubit.state.dataA : cubit.state.dataB;
+        cubit.selectMatrix(preset);
+        final before = data(preset);
+        cubit
+          ..presetClear()
+          ..selectMatrix(1 - preset)
+          ..onClear()
+          ..onKeyPressed('9');
+        cubit.undoPreset();
+        expect(data(preset), before, reason: '$type, matrix $preset');
+        expect(data(1 - preset)[0][0], '9', reason: '$type, matrix $preset');
+      }
+    }
+  });
+
+  test('Undoing a preset after a resize keeps the operation defined', () {
+    for (final type in [TopicType.add, TopicType.multiply]) {
+      for (final preset in [0, 1]) {
+        final cubit = MatrixInputCubit(TopicItem.of(type));
+        addTearDown(cubit.close);
+        final before = cubit.state;
+        cubit
+          ..selectMatrix(preset)
+          ..presetClear()
+          ..setDimensionsA(1, 1)
+          ..setDimensionsA(4, 3)
+          ..undoPreset();
+        final s = cubit.state;
+        for (final (rows, cols, data) in [
+          (s.rowsA, s.colsA, s.dataA),
+          (s.rowsB, s.colsB, s.dataB),
+        ]) {
+          expect(data, hasLength(rows));
+          expect(data.every((row) => row.length == cols), isTrue);
+        }
+        expect(s.colsA, type == TopicType.multiply ? s.rowsB : s.colsB);
+        expect(
+          preset == 0 ? s.dataA : s.dataB,
+          preset == 0 ? before.dataA : before.dataB,
+        );
+      }
+    }
+  });
 }

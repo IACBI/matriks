@@ -565,6 +565,16 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
           // the cells and the buttons.
           canRequestFocus: false,
           onKeyEvent: (node, event) {
+            // AbsorbPointer stops only the pointer. Swallowed here, Enter and
+            // Space do not reach a focused size, A/B or keypad button, which
+            // would leave the lesson showing another matrix than the editor.
+            if (_isSolving &&
+                event is! KeyUpEvent &&
+                (event.logicalKey == LogicalKeyboardKey.enter ||
+                    event.logicalKey == LogicalKeyboardKey.numpadEnter ||
+                    event.logicalKey == LogicalKeyboardKey.space)) {
+              return KeyEventResult.handled;
+            }
             if (!_matrixHasFocus &&
                 (event.logicalKey == LogicalKeyboardKey.enter ||
                     event.logicalKey == LogicalKeyboardKey.numpadEnter)) {
@@ -919,6 +929,9 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
         }
       }
     }
+    // A preset's undo notice belongs to the editor: it would change the
+    // matrix under a running solve, and sit over the player's controls.
+    ScaffoldMessenger.of(context).removeCurrentSnackBar();
     // The Solve button is disabled while solving and would drop its focus.
     _focusSelectedCell();
     setState(() {
@@ -980,9 +993,6 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
     // Left with Back while solving: the page stays mounted through its exit
     // transition, and a player opened now would have no editor under it.
     if (route != null && !route.isCurrent) return;
-    // A preset's undo notice belongs to the editor; left open it would sit
-    // over the player's controls on the next page.
-    ScaffoldMessenger.of(context).removeCurrentSnackBar();
 
     if (!solution.isSuccess && solution.steps.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(

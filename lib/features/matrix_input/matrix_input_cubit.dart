@@ -342,21 +342,55 @@ class MatrixInputCubit extends Cubit<MatrixInputState> {
 
   MatrixInputState? _beforePreset;
 
-  /// Restores the matrix replaced by the last preset.
+  /// Restores the matrix replaced by the last preset. Edits made to the
+  /// other matrix since then stay; it changes size only where the operation
+  /// ties the two together.
   void undoPreset() {
     final previous = _beforePreset;
     if (previous == null) return;
     _beforePreset = null;
+    final restoresA = previous.activeMatrix == 0;
+    final type = state.topic.type;
+    var (rowsA, colsA) = (state.rowsA, state.colsA);
+    var (rowsB, colsB) = (state.rowsB, state.colsB);
+    if (restoresA || type == TopicType.add) {
+      (rowsA, colsA) = (previous.rowsA, previous.colsA);
+    }
+    if (!restoresA || type == TopicType.add) {
+      (rowsB, colsB) = (previous.rowsB, previous.colsB);
+    }
+    if (type == TopicType.multiply) {
+      restoresA ? rowsB = colsA : colsA = rowsB;
+    }
+    // Entries a resize cut off since the preset come back with the size.
+    List<List<String>> kept(
+      int rows,
+      int cols,
+      List<List<String>> now,
+      List<List<String>> then,
+    ) => List.generate(
+      rows,
+      (r) => List.generate(cols, (c) {
+        for (final data in [now, then]) {
+          if (r < data.length && c < data[r].length) return data[r][c];
+        }
+        return '0';
+      }),
+    );
     // The selection is restored with the sizes: the matrix may have been
     // resized since the preset, leaving the current selection outside it.
     emit(
       state.copyWith(
-        dataA: previous.dataA,
-        dataB: previous.dataB,
-        rowsA: previous.rowsA,
-        colsA: previous.colsA,
-        rowsB: previous.rowsB,
-        colsB: previous.colsB,
+        dataA: restoresA
+            ? previous.dataA
+            : kept(rowsA, colsA, state.dataA, previous.dataA),
+        dataB: restoresA
+            ? kept(rowsB, colsB, state.dataB, previous.dataB)
+            : previous.dataB,
+        rowsA: rowsA,
+        colsA: colsA,
+        rowsB: rowsB,
+        colsB: colsB,
         activeMatrix: previous.activeMatrix,
         focusedRow: previous.focusedRow,
         focusedCol: previous.focusedCol,
