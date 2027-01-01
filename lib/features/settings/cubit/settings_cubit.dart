@@ -19,6 +19,11 @@ class SettingsCubit extends Cubit<SettingsState> {
   /// A reset is a change even where it lands on the value it started from.
   bool _settingsReset = false;
   bool _progressReset = false;
+
+  /// What the learner opened and finished since the last write. It counts
+  /// even where [state] already showed it: another tab may have cleared it.
+  bool _opened = false;
+  final Set<String> _finished = {};
   SettingsCubit({
     this.repository,
     SettingsState initial = const SettingsState(),
@@ -64,12 +69,18 @@ class SettingsCubit extends Cubit<SettingsState> {
         completedTopics: now.completedTopics,
       );
     }
-    next = next.copyWith(storageError: now.storageError);
+    next = next.copyWith(
+      lastTopic: _opened ? () => now.lastTopic : null,
+      completedTopics: {...next.completedTopics, ..._finished},
+      storageError: now.storageError,
+    );
     // A closed cubit keeps its state, so its changes must keep their origin.
     if (isClosed) return next;
     if (stored != null) _stored = stored;
     _settingsReset = false;
     _progressReset = false;
+    _opened = false;
+    _finished.clear();
     emit(next);
     return next;
   }
@@ -85,13 +96,14 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> _write(int revision) async {
     var failed = false;
     try {
-      SettingsState? stored;
+      SettingsState merged;
       try {
-        stored = await repository!.load();
+        merged = _rebase(await repository!.load());
       } catch (_) {
-        // The repository refuses to overwrite a value it could not read.
+        // The repository refuses to overwrite a value it could not read, and
+        // everything still to be written waits for the next change.
+        merged = state;
       }
-      final merged = _rebase(stored);
       await repository!.save(merged);
       if (!isClosed) _stored = merged;
     } catch (_) {
@@ -117,16 +129,19 @@ class SettingsCubit extends Cubit<SettingsState> {
   }
 
   void openTopic(String name) {
-    if (state.lastTopic != name) update(state.copyWith(lastTopic: () => name));
+    _opened = true;
+    update(state.copyWith(lastTopic: () => name));
   }
 
   void completeTopic(String name) {
-    if (state.completedTopics.contains(name)) return;
+    _finished.add(name);
     update(state.copyWith(completedTopics: {...state.completedTopics, name}));
   }
 
   void resetProgress() {
     _progressReset = true;
+    _opened = false;
+    _finished.clear();
     update(state.copyWith(lastTopic: () => null, completedTopics: const {}));
   }
 

@@ -63,6 +63,14 @@ class FlakyStore extends FakeStore {
   }
 }
 
+class NoBackupStore extends FakeStore {
+  @override
+  Future<void> setString(String key, String value) {
+    if (key.endsWith('unreadable')) throw StateError('full');
+    return super.setString(key, value);
+  }
+}
+
 void main() {
   test(
     'All preferences survive restart and reset without storing matrices',
@@ -494,5 +502,88 @@ void main() {
     await loading;
     expect(cubit.state.themeMode, ThemeMode.dark);
     expect(cubit.state.chalkboard, isFalse);
+  });
+
+  test('A reset waits for a store that cannot be read', () async {
+    for (final resetProgress in [false, true]) {
+      final store = FlakyStore(2);
+      store.values['matriks.preferences.v1'] = jsonEncode(progress.toJson());
+      final cubit = SettingsCubit(
+        repository: LocalPreferencesRepository(store),
+      );
+      addTearDown(cubit.close);
+      await cubit.restore();
+      resetProgress ? cubit.resetProgress() : cubit.reset();
+      await cubit.flushed;
+      expect(cubit.state.storageError, isTrue);
+      cubit.setDefaultSpeed(2);
+      await cubit.flushed;
+      final saved = SettingsState.fromJson(
+        jsonDecode(store.values['matriks.preferences.v1']!)
+            as Map<String, dynamic>,
+      );
+      expect(saved.defaultPlaybackSpeed, 2);
+      expect(saved.locale, resetProgress ? const Locale('tr') : null);
+      expect(
+        saved.completedTopics,
+        resetProgress ? isEmpty : {'gauss', 'rref'},
+      );
+    }
+  });
+
+  test('An unreadable value stays until it has been set aside', () async {
+    const raw = '{"version":2,"completed":["gauss"]}';
+    final store = NoBackupStore()..values['matriks.preferences.v1'] = raw;
+    final cubit = SettingsCubit(repository: LocalPreferencesRepository(store));
+    addTearDown(cubit.close);
+    await cubit.restore();
+    cubit.setDefaultSpeed(2);
+    await cubit.flushed;
+    expect(store.values['matriks.preferences.v1'], raw);
+    expect(cubit.state.storageError, isTrue);
+  });
+
+  test('Shortcuts chosen in two tabs are both kept', () async {
+    final repository = MemoryPreferences()..saved = progress;
+    final a = SettingsCubit(repository: repository);
+    final b = SettingsCubit(repository: repository);
+    addTearDown(a.close);
+    addTearDown(b.close);
+    await a.restore();
+    await b.restore();
+    a.setShortcut(PlayerAction.replay, LogicalKeyboardKey.keyQ);
+    await a.flushed;
+    b.setShortcut(PlayerAction.result, LogicalKeyboardKey.keyW);
+    await b.flushed;
+    final keys = repository.saved!.shortcuts;
+    expect(keys[PlayerAction.replay], LogicalKeyboardKey.keyQ.keyId);
+    expect(keys[PlayerAction.result], LogicalKeyboardKey.keyW.keyId);
+
+    // The same key for two actions: the last choice stays usable.
+    a.setShortcut(PlayerAction.play, LogicalKeyboardKey.keyP);
+    await a.flushed;
+    b.setShortcut(PlayerAction.next, LogicalKeyboardKey.keyP);
+    await b.flushed;
+    final last = repository.saved!.shortcuts;
+    expect(last[PlayerAction.next], LogicalKeyboardKey.keyP.keyId);
+    expect(last.values.toSet(), hasLength(last.length));
+  });
+
+  test('A lesson finished after a reset in another tab counts', () async {
+    final repository = MemoryPreferences()..saved = progress;
+    final a = SettingsCubit(repository: repository);
+    final b = SettingsCubit(repository: repository);
+    addTearDown(a.close);
+    addTearDown(b.close);
+    await a.restore();
+    await b.restore();
+    a.resetProgress();
+    await a.flushed;
+    b
+      ..openTopic('rref')
+      ..completeTopic('rref');
+    await b.flushed;
+    expect(repository.saved!.completedTopics, {'rref'});
+    expect(repository.saved!.lastTopic, 'rref');
   });
 }

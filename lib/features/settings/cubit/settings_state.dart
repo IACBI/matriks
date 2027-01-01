@@ -103,6 +103,10 @@ class SettingsState {
   }) {
     T pick<T>(T Function(SettingsState) read) =>
         read(this) == read(before) ? read(onto) : read(this);
+    final keys = {
+      for (final action in PlayerAction.values)
+        action: pick((s) => s.shortcuts[action]!),
+    };
     // One choice in Settings, so never half of each.
     final theme = pick((s) => (s.themeMode, s.chalkboard));
     return SettingsState(
@@ -116,8 +120,9 @@ class SettingsState {
       reduceMotion: pick((s) => s.reduceMotion),
       predictions: pick((s) => s.predictions),
       compact: pick((s) => s.compact),
-      shortcutOverrides: mapEquals(shortcuts, before.shortcuts)
-          ? onto.shortcutOverrides
+      // Two keys chosen apart can collide; this state's own set never does.
+      shortcutOverrides: keys.values.toSet().length == keys.length
+          ? Map.unmodifiable(keys)
           : shortcutOverrides,
       storageError: onto.storageError,
       lastTopic: pick((s) => s.lastTopic),

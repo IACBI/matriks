@@ -24,18 +24,19 @@ class LocalPreferencesRepository implements PreferencesRepository {
   /// newer version, so that the next save does not destroy it.
   static const _unreadableKey = 'matriks.preferences.unreadable';
 
+  /// The last read, or setting an unreadable value aside, did not succeed.
   bool _readFailed = false;
 
   @override
   Future<SettingsState?> load() async {
-    final String? raw;
-    try {
-      raw = await _preferences.getString(_key);
-      _readFailed = false;
-    } catch (_) {
-      _readFailed = true;
-      rethrow;
-    }
+    _readFailed = true;
+    final settings = await _read();
+    _readFailed = false;
+    return settings;
+  }
+
+  Future<SettingsState?> _read() async {
+    final raw = await _preferences.getString(_key);
     if (raw == null) return null;
     try {
       return SettingsState.fromJson(jsonDecode(raw) as Map<String, dynamic>);
