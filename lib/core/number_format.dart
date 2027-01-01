@@ -59,6 +59,19 @@ String decimalLatex(Rational value) {
   return '$sign$whole.$fixed$bar';
 }
 
+final _numericFraction = RegExp(r'\\frac\{(-?\d+)\}\{(\d+)\}');
+final _irrational = RegExp(r'\\(sqrt|arccos|cos)');
+
+/// [latex] with its numeric fractions in the decimal view. Closed forms with
+/// roots or cosines are left as they are: half a formula in decimals is
+/// harder to read and no more of a number.
+String decimalFractions(String latex) => _irrational.hasMatch(latex)
+    ? latex
+    : latex.replaceAllMapped(
+        _numericFraction,
+        (m) => decimalLatex(Rational.parse('${m[1]}/${m[2]}')),
+      );
+
 /// Number of characters a decimal cell needs, for layout estimates: the
 /// characters [decimalLatex] displays, or [fractionWidth] when it falls back
 /// to a fraction.

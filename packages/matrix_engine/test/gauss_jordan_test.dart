@@ -50,4 +50,22 @@ void main() {
       expect(solution.finalMatrix.get(1, 1), equals(Rational.zero));
     });
   });
+
+  test('RREF has unit pivots whatever the options say', () {
+    final solution = GaussJordanSolver.solve(
+      Matrix.fromInts([
+        [2, 0],
+        [0, 3],
+      ]),
+      const EliminationOptions(toRref: true, normalizePivotToOne: false),
+    );
+    expect(solution.operationKey, 'op_rref');
+    expect(
+      solution.finalMatrix,
+      Matrix.fromInts([
+        [1, 0],
+        [0, 1],
+      ]),
+    );
+  });
 }

@@ -56,13 +56,14 @@ It is not shipped. The app never turns input into HTML or script, so there is no
 
 **Application**
 
-- Matrix cells accept at most 32 characters and most operations at most 5×5, which bounds the exact arithmetic. `packages/matrix_engine/tool/adversarial_input_benchmark_test.dart` runs every solver on the largest inputs. The engine's own parser is not bounded, so it is no boundary for untrusted bulk input.
+- Matrix cells accept at most 32 characters and most operations at most 5×5, which bounds the exact arithmetic. `packages/matrix_engine/tool/adversarial_input_benchmark_test.dart` runs every solver on the largest inputs, and eigen analysis on its largest supported size, 3×3. The engine's own parser is not bounded, so it is no boundary for untrusted bulk input.
 - Invalid input is rejected with an error for its cell and never replaced with zero.
 - Formulas are built from numbers and authored text. `web/index.html` writes its messages with `textContent`.
 - Only presentation preferences, the last topic and the finished topics are stored, never matrices or quiz answers.
 
 **Platforms**
 
+- Android's cloud backup gets nothing: `backup_rules.xml` and `data_extraction_rules.xml` exclude every directory of the app.
 - The Android release manifest requests no permission. INTERNET appears only in the debug and profile manifests. Code and resource shrinking are on by Flutter's default.
 - The macOS release build is sandboxed without network access. iOS has no transport security exception.
 - `*.jks`, `*.keystore` and `key.properties` are git-ignored.

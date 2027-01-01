@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix_engine/matrix_engine.dart';
 
+import '../../../core/number_format.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/math_colors.dart';
 import '../../../core/widgets/math_text.dart';
 import '../../../core/widgets/sideways_scroll.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -10,17 +12,22 @@ class CellCalculationSheet extends StatelessWidget {
   final SubCalculation calculation;
   final VoidCallback onClose;
 
+  /// Writes the result in the decimal view. The arithmetic above it stays in
+  /// fractions, where it can be followed by hand.
+  final bool decimal;
+
   const CellCalculationSheet({
     super.key,
     required this.calculation,
     required this.onClose,
+    this.decimal = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final colors = MathColors.of(context);
 
     final title =
         l10n?.cellCalculationTitle(
@@ -32,15 +39,12 @@ class CellCalculationSheet extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
+        color: theme.colorScheme.surface,
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(AppTheme.radiusXl),
         ),
         border: Border(
-          top: BorderSide(
-            color: isDark ? AppTheme.borderDark : AppTheme.borderLight,
-            width: 1.0,
-          ),
+          top: BorderSide(color: theme.colorScheme.outlineVariant, width: 1.0),
         ),
       ),
       child: Column(
@@ -67,27 +71,18 @@ class CellCalculationSheet extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppTheme.accentCyan.withValues(
-                          alpha: isDark ? 0.25 : 0.15,
-                        ),
+                        color: colors.soft(theme.colorScheme.primary),
                         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.calculate_outlined,
-                        color: AppTheme.accentCyan,
+                        color: theme.colorScheme.primary,
                         size: 22,
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontSize: 17,
-                        ),
-                      ),
+                      child: Text(title, style: theme.textTheme.titleMedium),
                     ),
                   ],
                 ),
@@ -111,11 +106,9 @@ class CellCalculationSheet extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
             decoration: BoxDecoration(
-              color: isDark ? AppTheme.scaffoldDark : AppTheme.scaffoldLight,
+              color: theme.colorScheme.surfaceDim,
               borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-              border: Border.all(
-                color: isDark ? AppTheme.borderDark : AppTheme.borderLight,
-              ),
+              border: Border.all(color: theme.colorScheme.outlineVariant),
             ),
             child: SidewaysScroll(
               child: MathText(calculation.formulaLatex, fontSize: 18),
@@ -131,7 +124,12 @@ class CellCalculationSheet extends StatelessWidget {
               ),
               Flexible(
                 child: SidewaysScroll(
-                  child: MathText(calculation.result.toLatex(), fontSize: 16),
+                  child: MathText(
+                    decimal
+                        ? decimalLatex(calculation.result)
+                        : calculation.result.toLatex(),
+                    fontSize: 16,
+                  ),
                 ),
               ),
             ],

@@ -141,7 +141,6 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final screen = MediaQuery.sizeOf(context);
     // A phone on its side (at most about 440 px tall) cannot stack the
     // matrix, Solve and the keypad: Solve lands below the fold and typing
@@ -156,6 +155,7 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
     // An error can take half a phone screen at 200% text, so from here on the
     // hint scrolls with the matrix and the keypad with the page.
     final isLargeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final isWide = screen.width >= 960 && !isLargeText && !isShortLandscape;
 
     return BlocConsumer<MatrixInputCubit, MatrixInputState>(
       listenWhen: (before, after) =>
@@ -364,7 +364,7 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
           preset();
           final messenger = ScaffoldMessenger.of(context);
           messenger
-            ..hideCurrentSnackBar()
+            ..clearSnackBars()
             ..showSnackBar(
               SnackBar(
                 content: Text(l10n.presetApplied(isA ? 'A' : 'B')),
@@ -375,6 +375,7 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
                 action: SnackBarAction(
                   label: l10n.undo,
                   onPressed: () {
+                    if (_isSolving) return;
                     cubit.undoPreset();
                     _focusSelectedCell();
                   },
@@ -389,7 +390,10 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                MatrixBracket(height: currentRows * 60 - 8, isLeft: true),
+                MatrixBracket(
+                  height: currentRows * EditorCell.rowHeight(large: isWide) - 8,
+                  isLeft: true,
+                ),
                 const SizedBox(width: 4),
                 Column(
                   mainAxisSize: MainAxisSize.min,
@@ -412,6 +416,7 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
                           error: hasError ? _inputError : null,
                           onTap: () => _selectCell(r, c),
                           onFocused: () => _onCellFocused(r, c),
+                          large: isWide,
                         );
 
                         if (topic.isAugmentedSystem && c == currentCols - 2) {
@@ -443,7 +448,10 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
                   }),
                 ),
                 const SizedBox(width: 4),
-                MatrixBracket(height: currentRows * 60 - 8, isLeft: false),
+                MatrixBracket(
+                  height: currentRows * EditorCell.rowHeight(large: isWide) - 8,
+                  isLeft: false,
+                ),
               ],
             ),
           ),
@@ -453,7 +461,7 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
         // full. It stays in view when the matrix scrolls.
         final message =
             visibleError ??
-            (EditorCell.fits(context, state.focusedValue)
+            (EditorCell.fits(context, state.focusedValue, large: isWide)
                 ? null
                 : '${l10n.inputCell(isA ? 'A' : 'B', state.focusedRow + 1, state.focusedCol + 1)}: ${state.focusedValue}');
 
@@ -528,6 +536,26 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
             ],
           );
         }
+
+        Widget buildMatrixSwitch() => SegmentedButton<int>(
+          segments: [
+            ButtonSegment(value: 0, label: Text(l10n.matrixA)),
+            ButtonSegment(value: 1, label: Text(l10n.matrixB)),
+          ],
+          selected: {state.activeMatrix},
+          onSelectionChanged: (set) => cubit.selectMatrix(set.first),
+        );
+
+        Widget buildKeypad(double keyHeight) => CustomNumpad(
+          keyHeight: keyHeight,
+          framed: isWide,
+          onKeyPressed: (key) => _onKeypad(() => cubit.onKeyPressed(key)),
+          onBackspace: () => _onKeypad(cubit.onBackspace),
+          onClear: () => _onKeypad(cubit.onClear),
+          onNextCell: () => _onKeypad(cubit.onNextCell),
+          onNextRow: () => _onKeypad(cubit.onNextRow),
+          onPrevCell: () => _onKeypad(cubit.onPrevCell),
+        );
 
         // No wider than the keypad's keys under it, so their edges line up
         // on a tablet or a wide window.
@@ -612,218 +640,184 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
               // Stacked, the keypad is the last thing on the page and carries
               // its surface down to the edge of the screen itself.
               bottom: isShortLandscape || screen.width >= 960,
-              child: AbsorbPointer(
-                absorbing: _isSolving,
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final isLandscape =
-                        MediaQuery.of(context).orientation ==
-                        Orientation.landscape;
-                    final isWide = constraints.maxWidth >= 960 && !isLargeText;
-
-                    if (isWide || isShortLandscape) {
-                      return Row(
-                        children: [
-                          // Left: Dimension Selector + Matrix Canvas
-                          Expanded(
-                            // On a phone the keypad side gets the larger
-                            // share so the size controls stay on one line,
-                            // which lets the whole keypad fit under Solve; a
-                            // 3 × 3 matrix still fits beside it from 600 px.
-                            flex: isWide ? 5 : 4,
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: buildMatrixCanvas(),
-                            ),
-                          ),
-                          VerticalDivider(
-                            width: 1,
-                            color: isDark
-                                ? AppTheme.borderDark
-                                : AppTheme.borderLight,
-                          ),
-                          // Right: Dual matrix tabs, Solve Button & Compact CustomNumpad
-                          Expanded(
-                            flex: isWide ? 4 : 5,
-                            child: SingleChildScrollView(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8.0,
-                                vertical: 4.0,
-                              ),
-                              // The keypad's surface ends with its keys
-                              // instead of spanning the whole panel.
-                              child: Center(
-                                child: ConstrainedBox(
-                                  // Keys plus the Solve button's margins.
-                                  constraints: const BoxConstraints(
-                                    maxWidth: CustomNumpad.keysMaxWidth + 32,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      if (topic.isDualMatrix) ...[
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 16.0,
-                                            vertical: 4.0,
-                                          ),
-                                          child: SegmentedButton<int>(
-                                            segments: [
-                                              ButtonSegment(
-                                                value: 0,
-                                                label: Text(l10n.matrixA),
-                                              ),
-                                              ButtonSegment(
-                                                value: 1,
-                                                label: Text(l10n.matrixB),
-                                              ),
-                                            ],
-                                            selected: {state.activeMatrix},
-                                            onSelectionChanged: (set) =>
-                                                cubit.selectMatrix(set.first),
-                                          ),
-                                        ),
-                                      ],
-                                      // "Size:" would push the chips to a
-                                      // second line on a phone; their
-                                      // "3 × 3" reads as the size, and
-                                      // screen readers still hear the word.
-                                      buildDimensionRow(showLabel: isWide),
-                                      SizedBox(height: isWide ? 16 : 8),
-                                      buildSolveButton(),
-                                      CustomNumpad(
-                                        keyHeight:
-                                            isLandscape &&
-                                                constraints.maxHeight < 420
-                                            ? 36.0
-                                            : 42.0,
-                                        onKeyPressed: (key) => _onKeypad(
-                                          () => cubit.onKeyPressed(key),
-                                        ),
-                                        onBackspace: () =>
-                                            _onKeypad(cubit.onBackspace),
-                                        onClear: () => _onKeypad(cubit.onClear),
-                                        onNextCell: () =>
-                                            _onKeypad(cubit.onNextCell),
-                                        onNextRow: () =>
-                                            _onKeypad(cubit.onNextRow),
-                                        onPrevCell: () =>
-                                            _onKeypad(cubit.onPrevCell),
-                                      ),
-                                    ],
-                                  ),
-                                ),
+              child: Focus(
+                canRequestFocus: false,
+                // AbsorbPointer stops only the pointer. Swallowed here, Enter
+                // and Space do not reach a focused size, A/B or keypad button,
+                // which would leave the lesson showing another matrix than the
+                // editor. Back, outside the body, still works.
+                onKeyEvent: (node, event) =>
+                    _isSolving &&
+                        event is! KeyUpEvent &&
+                        (event.logicalKey == LogicalKeyboardKey.enter ||
+                            event.logicalKey ==
+                                LogicalKeyboardKey.numpadEnter ||
+                            event.logicalKey == LogicalKeyboardKey.space)
+                    ? KeyEventResult.handled
+                    : KeyEventResult.ignored,
+                child: AbsorbPointer(
+                  absorbing: _isSolving,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      if (isWide || isShortLandscape) {
+                        return Row(
+                          children: [
+                            // Left: Dimension Selector + Matrix Canvas
+                            Expanded(
+                              // On a phone the keypad side gets the larger
+                              // share so the size controls stay on one line,
+                              // which lets the whole keypad fit under Solve; a
+                              // 3 × 3 matrix still fits beside it from 600 px.
+                              flex: isWide ? 5 : 4,
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: buildMatrixCanvas(),
                               ),
                             ),
-                          ),
-                        ],
-                      );
-                    }
-
-                    // Top settings: matrix switcher and size.
-                    final settings = Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      child: Column(
-                        children: [
-                          if (topic.isDualMatrix) ...[
-                            SegmentedButton<int>(
-                              segments: [
-                                ButtonSegment(
-                                  value: 0,
-                                  label: Text(l10n.matrixA),
-                                ),
-                                ButtonSegment(
-                                  value: 1,
-                                  label: Text(l10n.matrixB),
-                                ),
-                              ],
-                              selected: {state.activeMatrix},
-                              onSelectionChanged: (set) =>
-                                  cubit.selectMatrix(set.first),
+                            VerticalDivider(
+                              width: 1,
+                              color: theme.colorScheme.outlineVariant,
                             ),
-                            const SizedBox(height: 8),
-                          ],
-                          buildDimensionRow(),
-                        ],
-                      ),
-                    );
-                    final solve = buildSolveButton();
-                    final keypad = CustomNumpad(
-                      keyHeight: constraints.maxHeight < 620 ? 38.0 : 46.0,
-                      onKeyPressed: (key) =>
-                          _onKeypad(() => cubit.onKeyPressed(key)),
-                      onBackspace: () => _onKeypad(cubit.onBackspace),
-                      onClear: () => _onKeypad(cubit.onClear),
-                      onNextCell: () => _onKeypad(cubit.onNextCell),
-                      onNextRow: () => _onKeypad(cubit.onNextRow),
-                      onPrevCell: () => _onKeypad(cubit.onPrevCell),
-                    );
-
-                    // Solve and the keypad stay put under a matrix that
-                    // scrolls. Where that would leave less than about three
-                    // rows of it in view, the whole page scrolls instead.
-                    final pinnedHeight =
-                        (topic.isDualMatrix ? 560 : 500) *
-                        MediaQuery.textScalerOf(context).scale(1);
-                    final room =
-                        constraints.maxHeight -
-                        MediaQuery.paddingOf(context).bottom;
-                    if (room >= pinnedHeight && !isLargeText) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Flexible(
-                                  child: SingleChildScrollView(
+                            // Right: Dual matrix tabs, Solve Button & Compact CustomNumpad
+                            Expanded(
+                              flex: isWide ? 4 : 5,
+                              child: SingleChildScrollView(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8.0,
+                                  vertical: 4.0,
+                                ),
+                                // The keypad's surface ends with its keys
+                                // instead of spanning the whole panel.
+                                child: Center(
+                                  child: ConstrainedBox(
+                                    // Keys plus the Solve button's margins.
+                                    constraints: const BoxConstraints(
+                                      maxWidth: CustomNumpad.keysMaxWidth + 32,
+                                    ),
                                     child: Column(
+                                      mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        settings,
-                                        buildMatrix(),
-                                        if (message == null) buildHint(),
+                                        if (topic.isDualMatrix)
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 16.0,
+                                              vertical: 4.0,
+                                            ),
+                                            child: buildMatrixSwitch(),
+                                          ),
+                                        // "Size:" would push the chips to a
+                                        // second line on a phone; their
+                                        // "3 × 3" reads as the size, and
+                                        // screen readers still hear the word.
+                                        buildDimensionRow(showLabel: isWide),
+                                        SizedBox(height: isWide ? 16 : 8),
+                                        buildSolveButton(),
+                                        if (isWide)
+                                          Padding(
+                                            // As wide as the panel, so that its keys line up
+                                            // with Solve.
+                                            padding: const EdgeInsets.only(
+                                              top: 12,
+                                            ),
+                                            child: buildKeypad(52),
+                                          )
+                                        else
+                                          buildKeypad(44),
                                       ],
                                     ),
                                   ),
                                 ),
-                                if (message != null) buildHint(),
-                              ],
+                              ),
+                            ),
+                          ],
+                        );
+                      }
+
+                      // Top settings: matrix switcher and size.
+                      final settings = Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        child: Column(
+                          children: [
+                            if (topic.isDualMatrix) ...[
+                              buildMatrixSwitch(),
+                              const SizedBox(height: 8),
+                            ],
+                            buildDimensionRow(),
+                          ],
+                        ),
+                      );
+                      final solve = buildSolveButton();
+                      final keypad = buildKeypad(
+                        constraints.maxHeight < 620 ? 44 : 46,
+                      );
+
+                      // Solve and the keypad stay put under a matrix that
+                      // scrolls. Where that would leave less than about three
+                      // rows of it in view, the whole page scrolls instead.
+                      final pinnedHeight =
+                          (topic.isDualMatrix ? 560 : 500) *
+                          MediaQuery.textScalerOf(context).scale(1);
+                      final room =
+                          constraints.maxHeight -
+                          MediaQuery.paddingOf(context).bottom;
+                      if (room >= pinnedHeight && !isLargeText) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Flexible(
+                                    child: SingleChildScrollView(
+                                      child: Column(
+                                        children: [
+                                          settings,
+                                          buildMatrix(),
+                                          if (message == null) buildHint(),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  if (message != null) buildHint(),
+                                ],
+                              ),
+                            ),
+                            solve,
+                            keypad,
+                          ],
+                        );
+                      }
+                      return ListView(
+                        controller: _page,
+                        // The keypad adds the bottom inset inside its surface.
+                        padding: EdgeInsets.zero,
+                        children: [
+                          settings,
+                          // Room for the hint to grow into a message before
+                          // it pushes the keypad down.
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight:
+                                  currentRows * 64 +
+                                  110 *
+                                      MediaQuery.textScalerOf(context).scale(1),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [buildMatrix(), buildHint()],
                             ),
                           ),
                           solve,
                           keypad,
                         ],
                       );
-                    }
-                    return ListView(
-                      controller: _page,
-                      // The keypad adds the bottom inset inside its surface.
-                      padding: EdgeInsets.zero,
-                      children: [
-                        settings,
-                        // Room for the hint to grow into a message before
-                        // it pushes the keypad down.
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight:
-                                currentRows * 64 +
-                                110 * MediaQuery.textScalerOf(context).scale(1),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [buildMatrix(), buildHint()],
-                          ),
-                        ),
-                        solve,
-                        keypad,
-                      ],
-                    );
-                  },
+                    },
+                  ),
                 ),
               ),
             ),
@@ -919,6 +913,12 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
         }
       }
     }
+    // A preset's undo notice belongs to the editor: it would change the
+    // matrix under a running solve, and sit over the player's controls.
+    // Cleared first, or the next notice in the queue would take its place.
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..removeCurrentSnackBar();
     // The Solve button is disabled while solving and would drop its focus.
     _focusSelectedCell();
     setState(() {
@@ -980,9 +980,6 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
     // Left with Back while solving: the page stays mounted through its exit
     // transition, and a player opened now would have no editor under it.
     if (route != null && !route.isCurrent) return;
-    // A preset's undo notice belongs to the editor; left open it would sit
-    // over the player's controls on the next page.
-    ScaffoldMessenger.of(context).removeCurrentSnackBar();
 
     if (!solution.isSuccess && solution.steps.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(

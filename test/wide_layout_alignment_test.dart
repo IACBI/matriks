@@ -66,7 +66,7 @@ void main() {
     expect(checks.width, lessThanOrEqualTo(880));
     expect(checks.center.dx, moreOrLessEquals(720, epsilon: 1));
     expect(
-      tester.getRect(find.text('Result:')).left,
+      tester.getRect(find.text('Result')).left,
       moreOrLessEquals(checks.left, epsilon: 1),
     );
   });

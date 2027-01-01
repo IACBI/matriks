@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:matrix_engine/matrix_engine.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/math_colors.dart';
 import '../../../core/widgets/math_text.dart';
 import '../../../core/widgets/matrix_bracket.dart';
 import '../../../core/widgets/sideways_scroll.dart';
@@ -178,9 +179,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
       builder: (ctx) => AlertDialog(
         title: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.emoji_events_rounded,
-              color: AppTheme.accentAmber,
+              // Amber marks pivots; a trophy is not one.
+              color: Theme.of(ctx).colorScheme.primary,
               size: 28,
             ),
             const SizedBox(width: 8),
@@ -233,7 +235,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
     final l10n = lookupAppLocalizations(Locale(_language));
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
+    final colors = MathColors.of(context);
     final q = _currentQuestion;
     final isCorrect = _selectedOptionIndex == q.correctIndex;
 
@@ -260,11 +262,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(
-            screenTitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          title: Text(screenTitle, maxLines: 2, softWrap: true),
           actions: const [PreferenceActions()],
         ),
         body: SafeArea(
@@ -274,11 +272,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
               ExcludeSemantics(
                 child: LinearProgressIndicator(
                   value: (_currentIndex + 1) / _questions.length,
-                  backgroundColor: isDark
-                      ? AppTheme.surfaceVariantDark
-                      : AppTheme.borderLight,
-                  valueColor: AlwaysStoppedAnimation<Color>(scheme.primary),
-                  minHeight: 4,
                 ),
               ),
 
@@ -314,9 +307,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   _Pill(
-                                    background: scheme.primary.withValues(
-                                      alpha: isDark ? 0.2 : 0.1,
-                                    ),
+                                    background: colors.soft(scheme.primary),
                                     // Announces the next question, which
                                     // takes the place of the answered one.
                                     child: Semantics(
@@ -432,7 +423,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                                   color: scheme.outlineVariant,
                                 ),
                               ),
-                              child: _buildMatrixPreview(q.matrix, isDark),
+                              child: _buildMatrixPreview(q.matrix),
                             ),
                           ),
 
@@ -445,7 +436,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
                               i,
                               optionLatex,
                               q.correctIndex,
-                              isDark,
                             );
                           }),
 
@@ -467,19 +457,15 @@ class _PracticeScreenState extends State<PracticeScreen> {
                                   padding: const EdgeInsets.all(14),
                                   decoration: BoxDecoration(
                                     color: isCorrect
-                                        ? AppTheme.accentGreen.withValues(
-                                            alpha: isDark ? 0.2 : 0.1,
-                                          )
-                                        : AppTheme.accentRed.withValues(
-                                            alpha: isDark ? 0.2 : 0.1,
-                                          ),
+                                        ? colors.soft(colors.positive)
+                                        : colors.soft(colors.negative),
                                     borderRadius: BorderRadius.circular(
                                       AppTheme.radiusMd,
                                     ),
                                     border: Border.all(
                                       color: isCorrect
-                                          ? AppTheme.accentGreen
-                                          : AppTheme.accentRed,
+                                          ? colors.positive
+                                          : colors.negative,
                                     ),
                                   ),
                                   child: Column(
@@ -493,8 +479,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
                                                 ? Icons.check_circle_rounded
                                                 : Icons.cancel_rounded,
                                             color: isCorrect
-                                                ? AppTheme.accentGreen
-                                                : AppTheme.accentRed,
+                                                ? colors.positive
+                                                : colors.negative,
                                             size: 20,
                                           ),
                                           const SizedBox(width: 8),
@@ -554,7 +540,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
     );
   }
 
-  Widget _buildMatrixPreview(Matrix m, bool isDark) {
+  Widget _buildMatrixPreview(Matrix m) {
     return SidewaysScroll(
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -602,28 +588,22 @@ class _PracticeScreenState extends State<PracticeScreen> {
     );
   }
 
-  Widget _buildOptionButton(
-    int index,
-    String optionLatex,
-    int correctIndex,
-    bool isDark,
-  ) {
+  Widget _buildOptionButton(int index, String optionLatex, int correctIndex) {
     final isSelected = _selectedOptionIndex == index;
     final isCorrectOption = index == correctIndex;
 
     final scheme = Theme.of(context).colorScheme;
-    Color bgColor = isDark ? AppTheme.surfaceVariantDark : scheme.surface;
-    Color borderColor = isDark
-        ? AppTheme.borderSubtleDark
-        : AppTheme.borderSubtleLight;
+    final colors = MathColors.of(context);
+    Color bgColor = colors.field;
+    Color borderColor = scheme.outline;
 
     if (_hasAnswered) {
       if (isCorrectOption) {
-        bgColor = AppTheme.accentGreen.withValues(alpha: isDark ? 0.28 : 0.15);
-        borderColor = AppTheme.accentGreen;
+        bgColor = colors.strong(colors.positive);
+        borderColor = colors.positive;
       } else if (isSelected && !isCorrectOption) {
-        bgColor = AppTheme.accentRed.withValues(alpha: isDark ? 0.28 : 0.15);
-        borderColor = AppTheme.accentRed;
+        bgColor = colors.strong(colors.negative);
+        borderColor = colors.negative;
       }
     } else if (isSelected) {
       borderColor = scheme.primary;
@@ -672,9 +652,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   height: MediaQuery.textScalerOf(context).scale(28),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isDark
-                        ? AppTheme.scaffoldDark
-                        : AppTheme.surfaceVariantLight,
+                    color: scheme.surfaceDim,
                     border: Border.all(color: borderColor),
                   ),
                   child: Center(
@@ -690,21 +668,17 @@ class _PracticeScreenState extends State<PracticeScreen> {
                     alignment: Alignment.centerLeft,
                     // At large text an option breaks between terms instead of
                     // running past the edge of its button.
-                    child: MathText(optionLatex, fontSize: 15, wrapLines: true),
+                    child: MathText(optionLatex, fontSize: 17, wrapLines: true),
                   ),
                 ),
                 if (_hasAnswered && isCorrectOption)
-                  const Icon(
+                  Icon(
                     Icons.check_circle_rounded,
-                    color: AppTheme.accentGreen,
+                    color: colors.positive,
                     size: 20,
                   )
                 else if (_hasAnswered && isSelected && !isCorrectOption)
-                  const Icon(
-                    Icons.cancel_rounded,
-                    color: AppTheme.accentRed,
-                    size: 20,
-                  ),
+                  Icon(Icons.cancel_rounded, color: colors.negative, size: 20),
               ],
             ),
           ),

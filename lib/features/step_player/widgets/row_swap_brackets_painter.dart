@@ -2,8 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_theme.dart';
-
 /// Curved connector with arrowheads linking the two rows of a swap.
 ///
 /// The connector is static; the rows themselves carry the motion, so it only
@@ -12,11 +10,13 @@ class RowSwapBracketsPainter extends CustomPainter {
   final int rowA;
   final int rowB;
   final double cellHeight;
+  final Color color;
 
   const RowSwapBracketsPainter({
     required this.rowA,
     required this.rowB,
     required this.cellHeight,
+    required this.color,
   });
 
   @override
@@ -28,7 +28,6 @@ class RowSwapBracketsPainter extends CustomPainter {
     final end = Offset(size.width - 4, bottomRow * cellHeight + cellHeight / 2);
     final control = Offset(start.dx - 18, (start.dy + end.dy) / 2);
 
-    final color = AppTheme.accentAmber.withValues(alpha: 0.8);
     final path = Path()
       ..moveTo(start.dx, start.dy)
       ..quadraticBezierTo(control.dx, control.dy, end.dx, end.dy);
@@ -78,5 +77,6 @@ class RowSwapBracketsPainter extends CustomPainter {
   bool shouldRepaint(covariant RowSwapBracketsPainter oldDelegate) =>
       oldDelegate.cellHeight != cellHeight ||
       oldDelegate.rowA != rowA ||
-      oldDelegate.rowB != rowB;
+      oldDelegate.rowB != rowB ||
+      oldDelegate.color != color;
 }

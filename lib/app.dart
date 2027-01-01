@@ -36,7 +36,11 @@ class MatrixEducatorApp extends StatelessWidget {
                 'Matriks · Linear Algebra',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.studio(false, compact: settings.compact),
-            darkTheme: AppTheme.studio(true, compact: settings.compact),
+            darkTheme: AppTheme.studio(
+              true,
+              compact: settings.compact,
+              chalkboard: settings.chalkboard,
+            ),
             themeMode: settings.themeMode,
             locale: settings.locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,

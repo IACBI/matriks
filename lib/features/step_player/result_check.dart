@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:matrix_engine/matrix_engine.dart';
 
 import '../../l10n/generated/app_localizations.dart';
@@ -41,25 +39,35 @@ Rational _cofactorDeterminant(Matrix m) {
 }
 
 /// The size of the largest square submatrix with a nonzero determinant.
+///
+/// Once a nonzero k×k minor is found, the rank is k unless one of the minors
+/// that add a row and a column to it is nonzero (bordering minors), so only
+/// those are computed, not every minor of the matrix.
 int _minorRank(Matrix m) {
-  List<List<int>> subsets(int n, int k) => k == 0
-      ? [<int>[]]
-      : [
-          for (var first = 0; first <= n - k; first++)
-            for (final rest in subsets(n - first - 1, k - 1))
-              [first, for (final i in rest) i + first + 1],
-        ];
-  for (var k = math.min(m.rows, m.cols); k > 0; k--) {
-    for (final rows in subsets(m.rows, k)) {
-      for (final cols in subsets(m.cols, k)) {
+  final rows = <int>[];
+  final cols = <int>[];
+  bool border() {
+    for (var r = 0; r < m.rows; r++) {
+      if (rows.contains(r)) continue;
+      for (var c = 0; c < m.cols; c++) {
+        if (cols.contains(c)) continue;
         final minor = Matrix([
-          for (final r in rows) [for (final c in cols) m.get(r, c)],
+          for (final i in [...rows, r])
+            [
+              for (final j in [...cols, c]) m.get(i, j),
+            ],
         ]);
-        if (!_cofactorDeterminant(minor).isZero) return k;
+        if (_cofactorDeterminant(minor).isZero) continue;
+        rows.add(r);
+        cols.add(c);
+        return true;
       }
     }
+    return false;
   }
-  return 0;
+
+  while (border()) {}
+  return rows.length;
 }
 
 Matrix _column(List<Rational> values) => Matrix([

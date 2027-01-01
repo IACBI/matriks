@@ -83,6 +83,24 @@ class _CoefficientFieldState extends State<CoefficientField> {
     super.dispose();
   }
 
+  static final _limiter = LengthLimitingTextInputFormatter(32);
+
+  /// An exact value from an eigen result can be longer than what may be
+  /// typed. An edit must not cut it, so there it may only remove characters;
+  /// a limit that followed the value would grow with every entry.
+  static final _length = TextInputFormatter.withFunction((before, after) {
+    final (old, text) = (before.text, after.text);
+    if (text.length <= 32) return after;
+    if (old.length <= 32) return _limiter.formatEditUpdate(before, after);
+    var same = 0;
+    while (same < text.length && same < old.length && text[same] == old[same]) {
+      same++;
+    }
+    final removed =
+        text.length < old.length && old.endsWith(text.substring(same));
+    return removed || text == old ? after : before;
+  });
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -98,7 +116,7 @@ class _CoefficientFieldState extends State<CoefficientField> {
             signed: true,
           ),
           textInputAction: TextInputAction.done,
-          inputFormatters: [LengthLimitingTextInputFormatter(32)],
+          inputFormatters: [_length],
           decoration: InputDecoration(
             labelText: widget.name,
             errorText: _invalid ? l10n.coefficientError : null,

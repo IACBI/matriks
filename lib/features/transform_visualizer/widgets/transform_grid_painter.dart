@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/math_colors.dart';
 
 /// Draws the plane under the matrix [[a, b], [c, d]].
 ///
@@ -16,7 +17,20 @@ class TransformGridPainter extends CustomPainter {
   final double b;
   final double c;
   final double d;
-  final bool isDark;
+
+  /// Whether both basis vectors land on the same point, where the caller
+  /// knows it exactly; otherwise it is read from the entries.
+  final bool? basisCoincides;
+
+  /// Whether the determinant is negative, where the caller knows it exactly.
+  final bool? flipped;
+  final MathColors colors;
+  final Color gridColor;
+  final Color axisColor;
+  final Color ink;
+
+  /// What the canvas is painted on.
+  final Color surface;
   final double textScale;
   final double viewRadius;
   final Color iColor;
@@ -31,13 +45,19 @@ class TransformGridPainter extends CustomPainter {
     required this.b,
     required this.c,
     required this.d,
-    required this.isDark,
+    this.basisCoincides,
+    this.flipped,
+    this.colors = MathColors.light,
+    this.gridColor = const Color(0xFFD7DDE5),
+    this.axisColor = const Color(0xFF7B8798),
+    this.ink = const Color(0xFF202938),
+    this.surface = AppTheme.surfaceLight,
     this.textScale = 1,
     this.viewRadius = 3.5,
     this.iColor = AppTheme.primaryBlue,
-    this.jColor = AppTheme.accentGreen,
+    Color? jColor,
     this.eigenDirections = const [],
-  });
+  }) : jColor = jColor ?? colors.positive;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -60,7 +80,7 @@ class TransformGridPainter extends CustomPainter {
 
     // 1. The untransformed plane, for comparison.
     final referencePaint = Paint()
-      ..color = (isDark ? Colors.white : Colors.black).withValues(alpha: .07)
+      ..color = ink.withValues(alpha: .07)
       ..strokeWidth = 1;
     _drawGrid(
       canvas,
@@ -73,11 +93,11 @@ class TransformGridPainter extends CustomPainter {
     // 2. The transformed grid. A degenerate matrix collapses the plane onto a
     // line or a point; the same lines are drawn and overlap.
     final gridPaint = Paint()
-      ..color = isDark ? AppTheme.borderDark : AppTheme.borderLight
+      ..color = gridColor
       ..strokeWidth = 1.0
       ..style = PaintingStyle.stroke;
     final axisPaint = Paint()
-      ..color = isDark ? AppTheme.borderSubtleDark : AppTheme.borderSubtleLight
+      ..color = axisColor
       ..strokeWidth = 1.8
       ..style = PaintingStyle.stroke;
     // The shortest image of a unit step decides how far the source grid must
@@ -97,7 +117,7 @@ class TransformGridPainter extends CustomPainter {
 
     // 3. Directions that stay on their own line.
     final eigenPaint = Paint()
-      ..color = (isDark ? Colors.white : Colors.black).withValues(alpha: .45)
+      ..color = ink.withValues(alpha: .5)
       ..strokeWidth = 1.5;
     final reach = math.max(size.width, size.height);
     for (final direction in eigenDirections) {
@@ -111,8 +131,9 @@ class TransformGridPainter extends CustomPainter {
 
     // 4. Transformed unit square; orange when orientation is kept, red when
     // it is flipped (negative determinant).
-    final flipped = a * d - b * c < 0;
-    final areaColor = flipped ? AppTheme.accentRed : AppTheme.accentAmber;
+    final reversed =
+        flipped ?? a * d - b * c < -1e-12 * ((a * d).abs() + (b * c).abs());
+    final areaColor = reversed ? colors.negative : colors.used;
     final p00 = toCanvas(0, 0);
     final p10 = toCanvas(1, 0);
     final p11 = toCanvas(1, 1);
@@ -133,24 +154,42 @@ class TransformGridPainter extends CustomPainter {
       ..drawPath(
         areaPath,
         Paint()
-          ..color = areaColor.withValues(alpha: 0.7)
+          ..color = areaColor.withValues(alpha: 0.85)
           ..strokeWidth = 1.5
           ..style = PaintingStyle.stroke,
       );
 
-    // Coincident basis vectors share one label instead of obscuring each other.
-    if ((p10 - p01).distance < .1) {
-      _drawArrow(canvas, p00, p10, iColor, label: 'î = ĵ');
-    } else {
-      _drawArrow(canvas, p00, p10, iColor, label: 'î');
-      _drawArrow(canvas, p00, p01, jColor, label: 'ĵ');
+    final labels = basisLabels(shared: (p10 - p01).distance < .1);
+    final arrows = [
+      (p10, iColor, _label(labels.first, iColor, p00, p10)),
+      if (labels.length > 1)
+        (p01, jColor, _label(labels.last, jColor, p00, p01)),
+    ];
+    // The labels can land on the unit square, whose tint takes their contrast
+    // below 4.5:1. Their plates go under both arrows, which they would cut.
+    for (final (_, _, (text, at)) in arrows) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          (at & text.size).inflate(2),
+          const Radius.circular(AppTheme.radiusXs),
+        ),
+        Paint()..color = surface,
+      );
+    }
+    for (final (end, color, _) in arrows) {
+      _drawArrow(canvas, p00, end, color);
+    }
+    for (final (_, _, (text, at)) in arrows) {
+      text
+        ..paint(canvas, at)
+        ..dispose();
     }
 
     canvas.drawCircle(
       p00,
       3.5,
       Paint()
-        ..color = isDark ? Colors.white : Colors.black
+        ..color = ink
         ..style = PaintingStyle.fill,
     );
   }
@@ -191,21 +230,27 @@ class TransformGridPainter extends CustomPainter {
     }
   }
 
-  void _drawArrow(
-    Canvas canvas,
-    Offset start,
-    Offset end,
-    Color color, {
-    required String label,
-  }) {
+  /// What the arrows are called. Arrows that end on the same pixel ([shared])
+  /// get one label instead of obscuring each other. "=" and "0" appear only
+  /// where that is the mathematics: a vector such as (1/1000, 0) is merely
+  /// too short to see.
+  List<String> basisLabels({required bool shared}) {
+    final iZero = a == 0 && c == 0;
+    final jZero = b == 0 && d == 0;
+    if (!shared) return [iZero ? 'î = 0' : 'î', jZero ? 'ĵ = 0' : 'ĵ'];
+    final equal = basisCoincides ?? (a == b && c == d);
+    return ['${equal ? 'î = ĵ' : 'î, ĵ'}${iZero && jZero ? ' = 0' : ''}'];
+  }
+
+  void _drawArrow(Canvas canvas, Offset start, Offset end, Color color) {
     final paint = Paint()
       ..color = color
       ..strokeWidth = 3.0
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
 
-    final isZero = (end - start).distance < .1;
-    if (!isZero) canvas.drawLine(start, end, paint);
+    final visible = (end - start).distance >= .1;
+    if (visible) canvas.drawLine(start, end, paint);
 
     final angle = math.atan2(end.dy - start.dy, end.dx - start.dx);
     const arrowSize = 10.0;
@@ -220,7 +265,7 @@ class TransformGridPainter extends CustomPainter {
         end.dy - arrowSize * math.sin(angle + math.pi / 6),
       )
       ..close();
-    if (!isZero) {
+    if (visible) {
       canvas.drawPath(
         path,
         Paint()
@@ -228,10 +273,19 @@ class TransformGridPainter extends CustomPainter {
           ..style = PaintingStyle.fill,
       );
     }
+  }
 
-    final textPainter = TextPainter(
+  /// A basis label, laid out, and where it goes beside the tip of its arrow:
+  /// above it, or below where the arrow comes down through that place.
+  (TextPainter, Offset) _label(
+    String label,
+    Color color,
+    Offset start,
+    Offset end,
+  ) {
+    final text = TextPainter(
       text: TextSpan(
-        text: isZero ? '$label = 0' : label,
+        text: label,
         style: TextStyle(
           color: color,
           fontWeight: FontWeight.w800,
@@ -242,14 +296,17 @@ class TransformGridPainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    textPainter.paint(
-      canvas,
+    final angle = math.atan2(end.dy - start.dy, end.dx - start.dx);
+    return (
+      text,
       Offset(
-        end.dx + 20 * textScale * math.cos(angle),
-        end.dy - 20 * textScale - (textPainter.height / 2),
+        // Beside an upright arrow, not on the axis it runs along.
+        end.dx + (6 + 20 * math.cos(angle)) * textScale,
+        end.dy +
+            (end.dy > start.dy + .5 ? 20 : -20) * textScale -
+            text.height / 2,
       ),
     );
-    textPainter.dispose();
   }
 
   @override
@@ -258,7 +315,13 @@ class TransformGridPainter extends CustomPainter {
       oldDelegate.b != b ||
       oldDelegate.c != c ||
       oldDelegate.d != d ||
-      oldDelegate.isDark != isDark ||
+      oldDelegate.basisCoincides != basisCoincides ||
+      oldDelegate.flipped != flipped ||
+      oldDelegate.surface != surface ||
+      oldDelegate.colors != colors ||
+      oldDelegate.gridColor != gridColor ||
+      oldDelegate.axisColor != axisColor ||
+      oldDelegate.ink != ink ||
       oldDelegate.textScale != textScale ||
       oldDelegate.viewRadius != viewRadius ||
       oldDelegate.iColor != iColor ||

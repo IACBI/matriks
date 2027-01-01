@@ -40,7 +40,11 @@ class SettingsScreen extends StatelessWidget {
                 OptionChip(
                   label: e.value,
                   selected: value == e.key,
-                  onSelected: () => onChanged(e.key),
+                  // Another tab may have saved something else meanwhile; a
+                  // tap that changes nothing here must not bring it in.
+                  onSelected: () {
+                    if (value != e.key) onChanged(e.key);
+                  },
                 ),
             ],
           ),
@@ -53,7 +57,11 @@ class SettingsScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(title, style: Theme.of(context).textTheme.titleLarge),
+            Semantics(
+              header: true,
+              headingLevel: 2,
+              child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+            ),
             const SizedBox(height: 12),
             ...children,
           ],
@@ -81,10 +89,13 @@ class SettingsScreen extends StatelessWidget {
                 if (s.storageError)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 16),
-                    child: Text(
-                      l.settingsStorageError,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        l.settingsStorageError,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       ),
                     ),
                   ),
@@ -98,11 +109,24 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     trailing: const LanguageMenu(),
                   ),
-                  choice(l.themeLabel, s.themeMode, {
-                    ThemeMode.system: l.systemDefault,
-                    ThemeMode.light: l.lightTheme,
-                    ThemeMode.dark: l.darkTheme,
-                  }, cubit.setThemeMode),
+                  choice(
+                    l.themeLabel,
+                    (
+                      s.themeMode,
+                      s.themeMode == ThemeMode.dark && s.chalkboard,
+                    ),
+                    {
+                      (ThemeMode.system, false): l.systemDefault,
+                      (ThemeMode.light, false): l.lightTheme,
+                      (ThemeMode.dark, false): l.darkTheme,
+                      (ThemeMode.dark, true): l.chalkboardTheme,
+                    },
+                    // Only a dark choice says which dark theme to use.
+                    (v) => cubit.setThemeMode(
+                      v.$1,
+                      chalkboard: v.$1 == ThemeMode.dark ? v.$2 : null,
+                    ),
+                  ),
                 ]),
                 const SizedBox(height: 16),
                 // The two choices most learners need stay in view; the rest
@@ -181,7 +205,12 @@ class SettingsScreen extends StatelessWidget {
                       title: Text(e.value),
                       trailing: OutlinedButton(
                         onPressed: () => _capture(context, cubit, e.key),
-                        child: Text(_keyName(l, s.shortcuts[e.key]!)),
+                        child: Text(
+                          _keyName(l, s.shortcuts[e.key]!),
+                          // The button alone would be heard as just "R".
+                          semanticsLabel:
+                              '${e.value}: ${_keyName(l, s.shortcuts[e.key]!)}',
+                        ),
                       ),
                     ),
                 ]),
@@ -252,8 +281,11 @@ class SettingsScreen extends StatelessWidget {
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setState) => Focus(
           autofocus: true,
-          onKeyEvent: (_, event) {
+          onKeyEvent: (node, event) {
+            // Tab reaches Close, which then gets its own keys.
             if (event is! KeyDownEvent ||
+                !node.hasPrimaryFocus ||
+                event.logicalKey == LogicalKeyboardKey.tab ||
                 event.logicalKey == LogicalKeyboardKey.escape) {
               return KeyEventResult.ignored;
             }
@@ -277,7 +309,15 @@ class SettingsScreen extends StatelessWidget {
           },
           child: AlertDialog(
             title: Text(l.pressKey),
-            content: Text(error ?? l.shortcutHelp),
+            content: Semantics(
+              liveRegion: error != null,
+              child: Text(
+                error ?? l.shortcutHelp,
+                style: error == null
+                    ? null
+                    : TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
@@ -330,15 +370,20 @@ class _SpeedSettingState extends State<_SpeedSetting> {
       children: [
         Text(l.playbackSpeed(text)),
         SliderWhileShown(
-          child: Slider(
-            value: _value,
-            min: .25,
-            max: 4,
-            divisions: 15,
-            label: text,
-            semanticFormatterCallback: (v) => formatSpeed(v, locale),
-            onChanged: (v) => setState(() => _value = v),
-            onChangeEnd: widget.onCommit,
+          child: MergeSemantics(
+            child: Semantics(
+              label: l.playbackSpeedLabel,
+              child: Slider(
+                value: _value,
+                min: .25,
+                max: 4,
+                divisions: 15,
+                label: text,
+                semanticFormatterCallback: (v) => formatSpeed(v, locale),
+                onChanged: (v) => setState(() => _value = v),
+                onChangeEnd: widget.onCommit,
+              ),
+            ),
           ),
         ),
       ],

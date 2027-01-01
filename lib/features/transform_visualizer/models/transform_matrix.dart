@@ -55,6 +55,10 @@ class TransformMatrix {
   QuadraticSurd get exactC => _exactC ?? QuadraticSurd.fromDouble(c);
   QuadraticSurd get exactD => _exactD ?? QuadraticSurd.fromDouble(d);
 
+  /// Whether the entries are held exactly, as in a matrix the learner chose,
+  /// and not as the doubles of a frame between two of them.
+  bool get isExact => _exactA != null;
+
   /// This matrix with its entries held exactly.
   TransformMatrix toExact() => _exactA != null
       ? this

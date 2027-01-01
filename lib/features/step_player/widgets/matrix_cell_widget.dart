@@ -3,9 +3,11 @@ import 'package:matrix_engine/matrix_engine.dart';
 
 import '../../../core/number_format.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/math_colors.dart';
 import '../../../core/widgets/math_text.dart';
 import '../../../core/widgets/readable_math_fit.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import 'role_badge.dart';
 
 class MatrixCellWidget extends StatelessWidget {
   final String? calculationLatex;
@@ -44,20 +46,18 @@ class MatrixCellWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final colors = MathColors.of(context);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final containerDuration = reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : const Duration(milliseconds: AppTheme.stateMs);
     final textDuration = reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 260);
+        : const Duration(milliseconds: AppTheme.panelMs);
 
     Color bgColor = Colors.transparent;
     Color borderColor = Colors.transparent;
-    Color textColor = isDark
-        ? AppTheme.textPrimaryDark
-        : AppTheme.textPrimaryLight;
+    Color textColor = theme.colorScheme.onSurface;
     double borderWidth = 1;
 
     final hasValueChanged = valueBefore != null && valueBefore != value;
@@ -67,35 +67,29 @@ class MatrixCellWidget extends StatelessWidget {
         // Two hues carry the roles of a row operation: amber for the row
         // that is used (its pivot strongest), cyan for the row that changes.
         case HighlightType.pivot:
-          bgColor = AppTheme.accentAmber.withValues(
-            alpha: isDark ? 0.28 : 0.16,
-          );
-          borderColor = AppTheme.accentAmber;
+          bgColor = colors.strong(colors.used);
+          borderColor = colors.used;
           borderWidth = 2.4;
           break;
         case HighlightType.target:
-          bgColor = AppTheme.accentCyan.withValues(alpha: isDark ? 0.18 : 0.08);
-          borderColor = AppTheme.accentCyan;
+          bgColor = colors.soft(colors.changed);
+          borderColor = colors.changed;
           borderWidth = 1.5;
           break;
         case HighlightType.source:
-          bgColor = AppTheme.accentAmber.withValues(
-            alpha: isDark ? 0.12 : 0.05,
-          );
-          borderColor = AppTheme.accentAmber;
+          bgColor = colors.faint(colors.used);
+          borderColor = colors.used;
           borderWidth = 1.2;
           break;
         case HighlightType.zeroed:
-          bgColor = AppTheme.accentCyan.withValues(alpha: isDark ? 0.18 : 0.08);
-          borderColor = AppTheme.accentCyan;
+          bgColor = colors.soft(colors.changed);
+          borderColor = colors.changed;
           borderWidth = 1.5;
           break;
         case HighlightType.inactive:
-          bgColor = isDark
-              ? AppTheme.scaffoldDark
-              : AppTheme.surfaceVariantLight;
-          borderColor = isDark ? AppTheme.borderDark : AppTheme.borderLight;
-          textColor = isDark ? AppTheme.textMutedDark : AppTheme.textMutedLight;
+          bgColor = theme.colorScheme.surfaceDim;
+          borderColor = theme.colorScheme.outlineVariant;
+          textColor = colors.muted;
           break;
         case HighlightType.selected:
           borderColor = Theme.of(context).colorScheme.primary;
@@ -103,18 +97,18 @@ class MatrixCellWidget extends StatelessWidget {
           break;
       }
     } else if (hasValueChanged) {
-      borderColor = AppTheme.accentCyan.withValues(alpha: 0.7);
+      borderColor = colors.changed.withValues(alpha: 0.85);
       borderWidth = 1.8;
     }
 
     if (isZeroResult) {
-      borderColor = AppTheme.accentCyan;
-      bgColor = AppTheme.accentCyan.withValues(alpha: isDark ? 0.18 : 0.08);
+      borderColor = colors.changed;
+      bgColor = colors.soft(colors.changed);
     }
 
     final showPlaceholder = pending && calculationLatex == null;
     if (showPlaceholder) {
-      textColor = isDark ? AppTheme.textMutedDark : AppTheme.textMutedLight;
+      textColor = colors.muted;
     }
     final textToShow =
         calculationLatex ??
@@ -177,51 +171,14 @@ class MatrixCellWidget extends StatelessWidget {
             Positioned(
               top: -8,
               right: -6,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                decoration: BoxDecoration(
-                  color: borderColor,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  highlight!.badgeText!,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    color: borderColor.computeLuminance() > 0.179
-                        ? Colors.black
-                        : Colors.white,
-                  ),
-                ),
-              ),
+              child: RoleBadge(highlight!.badgeText!, color: borderColor),
             ),
           // Stable zero-result confirmation.
           if (isZeroResult)
             Positioned(
               top: -8,
               right: -6,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                decoration: BoxDecoration(
-                  color: AppTheme.accentCyan,
-                  borderRadius: BorderRadius.circular(5),
-                ),
-                // The check is an icon: the bundled text font has no ✓.
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '0',
-                      style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
-                    ),
-                    Icon(Icons.check_rounded, size: 10, color: Colors.white),
-                  ],
-                ),
-              ),
+              child: RoleBadge.zero(color: colors.changed),
             ),
           // Sub-calc indicator dot
           if (hasSubCalculation)
@@ -268,7 +225,11 @@ class MatrixCellWidget extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       button: onTap != null,
-      child: InkWell(onTap: onTap, child: cellBody),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        child: cellBody,
+      ),
     );
   }
 }

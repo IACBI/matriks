@@ -29,6 +29,7 @@ class _StudioShellState extends State<StudioShell> {
   int _index = 0;
   final Set<int> _visited = {0};
   void _select(int index) {
+    if (index == _index) return;
     // Practice and Transformations are topics on the learning path; opened
     // here or from the catalog, they are where the learner left off.
     final topic = switch (index) {
@@ -96,7 +97,7 @@ class _StudioShellState extends State<StudioShell> {
                     // Decorative: the window title already names the app.
                     child: ExcludeSemantics(
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                         child: Image.asset(
                           'assets/branding/matriks_icon.png',
                           width: 48,
@@ -197,7 +198,7 @@ class _BottomDestination extends StatelessWidget {
                   color: selected
                       ? scheme.primary.withValues(alpha: .14)
                       : Colors.transparent,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                 ),
                 child: Icon(
                   icon,

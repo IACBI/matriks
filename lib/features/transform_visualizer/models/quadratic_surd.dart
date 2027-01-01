@@ -93,7 +93,15 @@ class QuadraticSurd implements Comparable<QuadraticSurd> {
   bool operator >=(QuadraticSurd other) => compareTo(other) >= 0;
 
   /// For drawing only; never display it.
-  double toDouble() => rational.toDouble() + root.toDouble() * math.sqrt2;
+  double toDouble() {
+    final a = rational.toDouble();
+    final b = root.toDouble() * math.sqrt2;
+    if (a * b >= 0) return a + b;
+    // Terms of opposite sign can cancel down to rounding error. The exact
+    // norm a² − 2b² over the conjugate, whose terms add up, cannot.
+    final norm = rational * rational - Rational(2) * root * root;
+    return norm.toDouble() / (a - b);
+  }
 
   /// Exact text, e.g. `2.25`, `1/3`, `−√2/2`, `0.5 + 3√2/4`. Terminating
   /// fractions are written as decimals, others as `p/q`. [tryParse] reads

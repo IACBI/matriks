@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:matrix_engine/matrix_engine.dart';
 import 'package:matriks/features/step_player/widgets/matrix_cell_widget.dart';
 import 'package:matriks/core/widgets/math_text.dart';
+import 'package:matriks/features/step_player/widgets/determinant_lines_painter.dart';
 import 'package:matriks/features/step_player/widgets/matrix_display_grid.dart';
+import 'package:matriks/features/step_player/widgets/multiplication_sources.dart';
 import 'package:matriks/l10n/generated/app_localizations.dart';
 
 void main() {
@@ -223,13 +225,32 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
         await tester.pumpAndSettle();
 
-        // CustomPaint is used for DeterminantLinesPainter
-        expect(find.byType(CustomPaint), findsWidgets);
+        final painter = tester
+            .widgetList<CustomPaint>(find.byType(CustomPaint))
+            .expand((p) => [p.painter, p.foregroundPainter])
+            .whereType<DeterminantLinesPainter>()
+            .single;
+        // ad down one diagonal and bc down the other, still drawn while the
+        // finished result is on screen.
+        expect(
+          [for (final (cells, _) in painter.paths) cells],
+          [
+            [(0, 0), (1, 1)],
+            [(0, 1), (1, 0)],
+          ],
+        );
+        expect(painter.progress, 1);
+        expect(
+          (Canvas canvas) => painter.paint(canvas, const Size(200, 160)),
+          paints
+            ..line()
+            ..line(),
+        );
       },
     );
 
     testWidgets(
-      '5. Matrix Multiplication: verifies multiplication beam painter',
+      '5. Matrix Multiplication: shows the row of A and the column of B',
       (WidgetTester tester) async {
         final snap = MatrixSnapshot(
           rows: 2,
@@ -265,7 +286,16 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
         await tester.pumpAndSettle();
 
-        expect(find.byType(CustomPaint), findsWidgets);
+        final sources = find.byType(MultiplicationSources);
+        expect(
+          [
+            for (final entry in tester.widgetList<MathText>(
+              find.descendant(of: sources, matching: find.byType(MathText)),
+            ))
+              entry.latex,
+          ],
+          ['1', '2', '3', '2'],
+        );
       },
     );
 

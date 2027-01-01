@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix_engine/matrix_engine.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/math_colors.dart';
 import '../../../core/widgets/math_text.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
@@ -72,23 +72,21 @@ class _PredictionCardState extends State<PredictionCard> {
   /// icon that practice gives them.
   Widget _option(Rational value, {required bool isCorrect}) {
     final chosen = value == _answer;
+    final colors = MathColors.of(context);
     final mark = _answer == null
         ? null
         : isCorrect
-        ? (AppTheme.accentGreen, Icons.check_circle_rounded)
+        ? (colors.positive, Icons.check_circle_rounded)
         : chosen
-        ? (AppTheme.accentRed, Icons.cancel_rounded)
+        ? (colors.negative, Icons.cancel_rounded)
         : null;
     final scheme = Theme.of(context).colorScheme;
-    final dark = scheme.brightness == Brightness.dark;
     final button = OutlinedButton(
       onPressed: _answer == null ? () => _choose(value) : null,
       style: mark == null
           ? null
           : OutlinedButton.styleFrom(
-              disabledBackgroundColor: mark.$1.withValues(
-                alpha: dark ? .28 : .15,
-              ),
+              disabledBackgroundColor: colors.strong(mark.$1),
               side: BorderSide(color: mark.$1, width: 1.5),
             ),
       child: Row(

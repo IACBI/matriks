@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix_engine/matrix_engine.dart';
 
+import '../../../core/number_format.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/math_colors.dart';
 import '../../../core/widgets/math_text.dart';
 import '../../../core/widgets/sideways_scroll.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -13,16 +15,19 @@ import '../../../l10n/generated/app_localizations.dart';
 class MultiplicationSources extends StatelessWidget {
   final MatrixElementMultiplicationTransformation transformation;
   final int activeTerm;
+  final bool decimal;
   const MultiplicationSources({
     super.key,
     required this.transformation,
     this.activeTerm = -1,
+    this.decimal = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final colors = MathColors.of(context);
     final scaler = MediaQuery.textScalerOf(context);
 
     Widget entry(Rational value, bool active, Color color) => AnimatedContainer(
@@ -39,7 +44,10 @@ class MultiplicationSources extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppTheme.radiusSm),
       ),
       alignment: Alignment.center,
-      child: MathText(value.toLatex(), fontSize: 20),
+      child: MathText(
+        decimal ? decimalLatex(value) : value.toLatex(),
+        fontSize: 20,
+      ),
     );
 
     Widget vector(
@@ -66,7 +74,7 @@ class MultiplicationSources extends StatelessWidget {
               border: Border(left: BorderSide(color: color, width: 2)),
             ),
             child: CustomPaint(
-              painter: _BracketsPainter(AppTheme.bracket(theme.brightness)),
+              painter: _BracketsPainter(colors.bracket),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: body,
@@ -91,7 +99,7 @@ class MultiplicationSources extends StatelessWidget {
               l10n.multiplicationSourceRow('${transformation.targetRow + 1}'),
               transformation.rowElements,
               false,
-              AppTheme.accentAmber,
+              colors.used,
             ),
           ),
           SidewaysScroll(
@@ -101,7 +109,7 @@ class MultiplicationSources extends StatelessWidget {
               ),
               transformation.colElements,
               true,
-              AppTheme.accentAmber,
+              colors.used,
             ),
           ),
         ],

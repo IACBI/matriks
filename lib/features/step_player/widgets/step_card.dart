@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix_engine/matrix_engine.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/math_colors.dart';
 import '../../../core/widgets/math_text.dart';
 import '../../../core/widgets/sideways_scroll.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import 'role_badge.dart';
 import '../../settings/cubit/settings_state.dart';
 
 /// The solver's description of a step, shown only when it adds something to
@@ -99,6 +100,7 @@ class RoleLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colors = MathColors.of(context);
     final types = highlights.map((h) => h.type).toSet();
     return Wrap(
       alignment: WrapAlignment.center,
@@ -108,45 +110,25 @@ class RoleLegend extends StatelessWidget {
         if (types.contains(HighlightType.pivot))
           _entry(
             context,
-            _swatch(AppTheme.accentAmber, filled: true, width: 2.4),
+            _swatch(colors.used, filled: true, width: 2.4),
             l10n?.legendPivot ?? 'Pivot',
           ),
         if (types.contains(HighlightType.source))
           _entry(
             context,
-            _swatch(AppTheme.accentAmber, filled: false, width: 1.2),
+            _swatch(colors.used, filled: false, width: 1.2),
             l10n?.legendSource ?? 'Source',
           ),
         if (types.contains(HighlightType.target))
           _entry(
             context,
-            _swatch(AppTheme.accentCyan, filled: true, width: 1.5),
+            _swatch(colors.changed, filled: true, width: 1.5),
             l10n?.legendTarget ?? 'Target',
           ),
         if (types.contains(HighlightType.zeroed))
           _entry(
             context,
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              decoration: BoxDecoration(
-                color: AppTheme.accentCyan,
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '0',
-                    style: TextStyle(
-                      fontSize: 9,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
-                  ),
-                  Icon(Icons.check_rounded, size: 10, color: Colors.white),
-                ],
-              ),
-            ),
+            RoleBadge.zero(color: colors.changed),
             l10n?.legendZeroResult ?? '0-Result',
           ),
       ],

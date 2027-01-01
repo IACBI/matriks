@@ -1099,18 +1099,30 @@ List<ExactEigenvalue> _trigonometric(
           angle = _piMultiple(multiple);
           angleValue = multiple.toDouble() * math.pi;
         } else {
-          final offset = switch (k) {
-            1 => const _Expr(' - \\frac{2\\pi}{3}', ' - 2π/3'),
-            2 => const _Expr(' - \\frac{4\\pi}{3}', ' - 4π/3'),
-            _ => const _Expr('', ''),
-          };
-          angle = _Expr(
-            '\\frac{1}{3}\\arccos\\left(${argument.latex}\\right)${offset.latex}',
-            'arccos(${argument.text})/3${offset.text}',
+          // θ − 2πk/3 with θ = arccos(…)/3 in [0, π/3]. As cos is even and
+          // 2π-periodic, 2π/3 − θ and 2π/3 + θ give the same values and lie
+          // in [0, π], where textbooks write the angle.
+          final third = _Expr(
+            '\\frac{1}{3}\\arccos\\left(${argument.latex}\\right)',
+            'arccos(${argument.text})/3',
           );
-          angleValue =
-              math.acos(argumentValue.clamp(-1.0, 1.0)) / 3 -
-              2 * math.pi * k / 3;
+          angle = switch (k) {
+            1 => _Expr(
+              '\\frac{2\\pi}{3} - ${third.latex}',
+              '2π/3 - ${third.text}',
+            ),
+            2 => _Expr(
+              '\\frac{2\\pi}{3} + ${third.latex}',
+              '2π/3 + ${third.text}',
+            ),
+            _ => third,
+          };
+          final theta = math.acos(argumentValue.clamp(-1.0, 1.0)) / 3;
+          angleValue = switch (k) {
+            1 => 2 * math.pi / 3 - theta,
+            2 => 2 * math.pi / 3 + theta,
+            _ => theta,
+          };
         }
         final value = _join([
           ?shiftTerm,

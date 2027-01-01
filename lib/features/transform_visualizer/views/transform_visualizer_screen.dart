@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/math_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../settings/cubit/settings_cubit.dart';
 import '../../settings/widgets/preference_actions.dart';
@@ -70,10 +71,12 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
     final gap = spread.toDouble();
     final directions = <Offset>[];
     for (final r in {root, -root}) {
-      // From the rows of A − λI, with λ = (a + d + r) / 2.
-      final v = b.isZero
-          ? Offset((gap + r) / 2, _target.c)
-          : Offset(_target.b, (r - gap) / 2);
+      // From the rows of A − λI, with λ = (a + d + r) / 2. Both describe the
+      // same line, but r and the gap can cancel in one of them and leave
+      // rounding error or zero, so the longer vector is used.
+      final first = Offset(_target.b, (r - gap) / 2);
+      final second = Offset((gap + r) / 2, _target.c);
+      final v = first.distance >= second.distance ? first : second;
       final unit = Offset(v.dx, -v.dy) / v.distance;
       if (directions.every(
         (u) => (u.dx * unit.dy - u.dy * unit.dx).abs() > 1e-6,
@@ -140,9 +143,12 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
     super.dispose();
   }
 
+  /// Watching a transformation completes this topic on the learning path.
+  void _markWatched() =>
+      context.read<SettingsCubit?>()?.completeTopic('transform2d');
+
   void _playAnimation() {
-    // Watching a transformation completes this topic on the learning path.
-    context.read<SettingsCubit?>()?.completeTopic('transform2d');
+    _markWatched();
     if (MediaQuery.disableAnimationsOf(context)) {
       setState(
         () => _animController.value = _animController.value == 1 ? 0 : 1,
@@ -175,6 +181,8 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
       _selectedPreset = preset;
       if (preset != null) _coefficientRevision++;
     });
+    // Reset only puts the plane back.
+    if (preset != 'identity') _markWatched();
     _animateTransform();
   }
 
@@ -213,7 +221,7 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final colors = MathColors.of(context);
 
     return Focus(
       focusNode: _focusNode,
@@ -239,15 +247,9 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
                 return Container(
                   margin: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? AppTheme.surfaceDark
-                        : AppTheme.scaffoldLight,
+                    color: theme.colorScheme.surface,
                     borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                    border: Border.all(
-                      color: isDark
-                          ? AppTheme.borderDark
-                          : AppTheme.borderLight,
-                    ),
+                    border: Border.all(color: theme.colorScheme.outlineVariant),
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(AppTheme.radiusLg),
@@ -263,13 +265,27 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
                               b: current.b,
                               c: current.c,
                               d: current.d,
-                              isDark: isDark,
+                              // Doubles can agree where the exact entries
+                              // differ, so a matrix the learner chose
+                              // decides for itself at either end.
+                              basisCoincides: current.isExact
+                                  ? current.exactA == current.exactB &&
+                                        current.exactC == current.exactD
+                                  : null,
+                              flipped: current.isExact
+                                  ? current.exactDeterminant.sign < 0
+                                  : null,
+                              surface: theme.colorScheme.surface,
+                              colors: colors,
+                              gridColor: theme.colorScheme.outlineVariant,
+                              axisColor: theme.colorScheme.outline,
+                              ink: theme.colorScheme.onSurface,
                               textScale: MediaQuery.textScalerOf(context)
                                   .scale(1),
                               viewRadius: _viewRadius,
                               // Same colours as the basis vector labels.
                               iColor: theme.colorScheme.primary,
-                              jColor: AppTheme.accentGreen,
+                              jColor: colors.positive,
                               eigenDirections: _eigenDirections,
                             ),
                           ),
@@ -323,16 +339,12 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
                         ),
                         margin: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: isDark
-                              ? AppTheme.surfaceVariantDark
-                              : Colors.white,
+                          color: colors.field,
                           borderRadius: BorderRadius.circular(
                             AppTheme.radiusMd,
                           ),
                           border: Border.all(
-                            color: isDark
-                                ? AppTheme.borderDark
-                                : AppTheme.borderLight,
+                            color: theme.colorScheme.outlineVariant,
                           ),
                         ),
                         child: Column(
@@ -437,7 +449,7 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
                                   ),
                                   _buildBadge(
                                     label: l10n.basisVectorJ('$b', '$d'),
-                                    color: AppTheme.accentGreen,
+                                    color: colors.positive,
                                   ),
                                 ],
                               ),
@@ -476,9 +488,8 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
                                     activeTrackColor: Theme.of(context)
                                         .colorScheme
                                         .primary,
-                                    inactiveTrackColor: isDark
-                                        ? AppTheme.borderDark
-                                        : AppTheme.borderLight,
+                                    inactiveTrackColor:
+                                        theme.colorScheme.outlineVariant,
                                     thumbColor: Theme.of(context)
                                         .colorScheme
                                         .primary,
@@ -562,9 +573,7 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
                     Expanded(flex: 5, child: buildCanvas()),
                     VerticalDivider(
                       width: 1,
-                      color: isDark
-                          ? AppTheme.borderDark
-                          : AppTheme.borderLight,
+                      color: theme.colorScheme.outlineVariant,
                     ),
                     Expanded(
                       flex: 4,

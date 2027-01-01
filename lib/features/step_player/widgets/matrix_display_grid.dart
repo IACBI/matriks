@@ -6,6 +6,7 @@ import 'package:matrix_engine/matrix_engine.dart';
 
 import '../../../core/number_format.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/math_colors.dart';
 import '../../../core/widgets/math_text.dart';
 import '../../../core/widgets/matrix_bracket.dart';
 import '../../../core/widgets/sideways_scroll.dart';
@@ -181,7 +182,8 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
   // cells are held.
   Map<Object, Widget> _carriedCells = const {};
   final Map<int, ({List<Widget> cells, Widget row})> _rowCache = {};
-  final Map<(int, int, bool), List<Widget>> _stageRows = {};
+  final Map<(int, int, bool), List<({List<Widget> cells, Widget row})>>
+  _stageRows = {};
   final ScrollController _matrixScroll = ScrollController();
   (int, int, int)? _followedColumn;
   Object? _revealedStep;
@@ -217,6 +219,9 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
   /// Horizontal space between the last real column and the first copied
   /// column of a Sarrus scene: bracket margin, bracket and a gap.
   static const _sarrusGap = 4.0 + 10 + 8;
+
+  /// The augmented matrix's divider with its margins; see [_newCell].
+  static const _dividerWidth = 2.0 + 2 * 4;
 
   double get _minCellWidth => _showSarrusCopies ? 42 : 52;
 
@@ -291,6 +296,9 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
         widget.stepIndex != oldWidget.stepIndex) {
       _scrubbing = false;
       _animController.stop();
+      // This build already draws the new step; left at the old position, a
+      // finished step would show the next one's result for one frame.
+      if (!widget.staticStep) _animController.value = 0;
       _scheduleStart();
       return;
     }
@@ -403,7 +411,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
       _stageRows.clear();
     }
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final colors = MathColors.of(context);
     final l10n = AppLocalizations.of(context);
     final dividerCol = widget.snapshot.augmentedColIndex;
     final gridHeight = widget.snapshot.rows * cellHeight;
@@ -417,7 +425,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     final trans = widget.transformation;
     final rowLabels = List.generate(
       widget.snapshot.rows,
-      (r) => _buildRowLabel(r, isDark),
+      (r) => _buildRowLabel(r, colors),
     );
     final lesson = InstructionLesson.forStep(
       transformation: trans,
@@ -471,7 +479,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                   ])
                     SidewaysScroll(
                       child: MathText(
-                        '${name}_{${trans.row + 1},${trans.col + 1}} = ${value.toLatex()}',
+                        '${name}_{${trans.row + 1},${trans.col + 1}} = ${_number(value)}',
                         fontSize: 20,
                       ),
                     ),
@@ -495,6 +503,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                   () => MultiplicationSources(
                     transformation: trans,
                     activeTerm: active,
+                    decimal: widget.isDecimalView,
                   ),
                 );
               },
@@ -510,7 +519,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
           if (trans != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: SidewaysScroll(child: _buildOperationBadge(trans, isDark)),
+              child: SidewaysScroll(child: _buildOperationBadge(trans)),
             ),
           _buildMatrixViewport(
             child: AnimatedBuilder(
@@ -535,7 +544,6 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                           c,
                           trans,
                           progress,
-                          isDark,
                           dividerCol,
                           reduceMotion,
                           changing,
@@ -549,8 +557,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                               mainAxisSize: MainAxisSize.min,
                               children: cells,
                             );
-                      _rowCache[r] = (cells: cells, row: row);
-                      return row;
+                      return _rowCache[r] = (cells: cells, row: row);
                     });
                   },
                 );
@@ -580,6 +587,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                           rowA: trans.rowA,
                           rowB: trans.rowB,
                           cellHeight: cellHeight,
+                          color: colors.used,
                         ),
                       )
                     else if (_reserveSwapLane)
@@ -608,11 +616,11 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                                   progress,
                                   reduceMotion,
                                 );
-                                final rowWidget = rows[r];
+                                final (:cells, row: rowWidget) = rows[r];
                                 if (trans is AdjugateTransformation &&
                                     !reduceMotion &&
                                     progress < 1) {
-                                  return _adjugateRow(r, rowWidget, progress);
+                                  return _adjugateRow(r, cells, progress);
                                 }
 
                                 if (trans is! RowSwapTransformation ||
@@ -635,7 +643,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                                 isLeft: false,
                               ),
                               const SizedBox(width: 8),
-                              _buildSarrusCopies(isDark),
+                              _buildSarrusCopies(colors.muted),
                             ],
                           ],
                         ),
@@ -644,7 +652,14 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                         if (trans is RowEliminationTransformation &&
                             !reduceMotion &&
                             progress < 0.45) ...[
-                          _buildGhostRowOverlay(trans, progress, isDark),
+                          _buildGhostRowOverlay(
+                            trans,
+                            progress,
+                            // The augmented divider widens the row.
+                            gridWidth +
+                                (dividerCol == null ? 0 : _dividerWidth),
+                            colors.used,
+                          ),
                         ],
 
                         // Determinant Lines Overlay (2x2 and 3x3 Sarrus)
@@ -662,6 +677,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                                   cellHeight: cellHeight,
                                   transformation: trans!,
                                   progress: progress,
+                                  colors: colors,
                                   showAll: reduceMotion,
                                   copiedColumnsGap: sarrusCopies
                                       ? _sarrusGap
@@ -878,7 +894,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
       } else {
         _matrixScroll.animateTo(
           offset,
-          duration: const Duration(milliseconds: 180),
+          duration: const Duration(milliseconds: AppTheme.stateMs),
           curve: Curves.easeInOut,
         );
       }
@@ -983,7 +999,6 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     int c,
     StepTransformation? trans,
     double progress,
-    bool isDark,
     int? dividerCol,
     bool reduceMotion,
     List<int> changing,
@@ -1129,6 +1144,12 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     required bool divided,
     required AppLocalizations? l10n,
   }) {
+    final spoken = widget.isDecimalView
+        ? mathSemanticsLabel(
+            decimalLatex(displayVal),
+            repeating: l10n?.mathRepeating ?? 'repeating',
+          )
+        : '$displayVal';
     final cell = SizedBox(
       width: cellWidth,
       height: cellHeight,
@@ -1146,8 +1167,8 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
         semanticLabel: pending
             ? (l10n?.matrixCellPendingLabel(r + 1, c + 1) ??
                   'Row ${r + 1}, column ${c + 1}, not calculated yet')
-            : (l10n?.matrixCellLabel(r + 1, c + 1, '$displayVal') ??
-                  'Row ${r + 1}, column ${c + 1}, $displayVal'),
+            : (l10n?.matrixCellLabel(r + 1, c + 1, spoken) ??
+                  'Row ${r + 1}, column ${c + 1}, $spoken'),
         // Reads the current callback when tapped, so a cell carried over
         // from an earlier update never calls a stale one.
         onTap: tappable ? () => widget.onCellTap?.call(r, c) : null,
@@ -1238,9 +1259,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
 
   /// Adjugate motion: the two diagonal entries travel along the diagonal to
   /// each other's place, bending apart so they never cover each other.
-  Widget _adjugateRow(int r, Widget row, double progress) {
-    final cells = _rowCache[r]?.cells;
-    if (cells == null || r >= cells.length) return row;
+  Widget _adjugateRow(int r, List<Widget> cells, double progress) {
     final eased = Curves.easeInOutCubic.transform(progress);
     final direction = r == 0 ? 1.0 : -1.0;
     final travel = Offset(cellWidth, cellHeight) * direction * (1 - eased);
@@ -1262,9 +1281,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
   Widget _buildLowerMatrix(LUEliminationTransformation trans) {
     final lower = trans.lower;
     final theme = Theme.of(context);
-    final muted = theme.brightness == Brightness.dark
-        ? AppTheme.textMutedDark
-        : AppTheme.textMutedLight;
+    final muted = MathColors.of(context).muted;
     bool pending(int r, int c) =>
         r > c &&
         (c > trans.lowerCol || (c == trans.lowerCol && r > trans.lowerRow));
@@ -1312,9 +1329,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                                   r == trans.lowerRow &&
                                   c == trans.lowerCol
                             ? '?'
-                            : widget.isDecimalView
-                            ? decimalLatex(lower.get(r, c))
-                            : lower.get(r, c).toLatex(),
+                            : _number(lower.get(r, c)),
                         fontSize: 16,
                         color: pending(r, c) ? muted : null,
                       ),
@@ -1333,11 +1348,20 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     );
   }
 
+  /// Entries, operands and results follow the number view. The worked
+  /// arithmetic stays in fractions, where it can be followed by hand.
+  String _number(Rational value) =>
+      widget.isDecimalView ? decimalLatex(value) : value.toLatex();
+
+  String _result(String latex) =>
+      widget.isDecimalView ? decimalFractions(latex) : latex;
+
   /// A lightweight outline links the source and target without covering numbers.
   Widget _buildGhostRowOverlay(
     RowEliminationTransformation trans,
     double progress,
-    bool isDark,
+    double rowWidth,
+    Color color,
   ) {
     final movement = (progress / .4).clamp(0.0, 1.0);
     final eased = Curves.easeInOutCubic.transform(movement);
@@ -1350,11 +1374,11 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
         child: Opacity(
           opacity: (1 - movement) * .7,
           child: Container(
-            width: widget.snapshot.cols * cellWidth,
+            width: rowWidth,
             height: cellHeight,
             decoration: BoxDecoration(
-              border: Border.all(color: AppTheme.accentAmber, width: 2),
-              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: color, width: 2),
+              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
             ),
           ),
         ),
@@ -1362,10 +1386,10 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     );
   }
 
-  Widget _buildOperationBadge(StepTransformation trans, bool isDark) {
+  Widget _buildOperationBadge(StepTransformation trans) {
     if (trans is LUDecompositionTransformation) {
       return MathText(
-        'L = ${trans.lSnapshot.toMatrix().toLatex()}',
+        _result('L = ${trans.lSnapshot.toMatrix().toLatex()}'),
         fontSize: 20,
       );
     }
@@ -1379,7 +1403,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
           style: Theme.of(context).textTheme.titleMedium,
         );
       }
-      return MathText(trans.summaryLatex, fontSize: 20);
+      return MathText(_result(trans.summaryLatex), fontSize: 20);
     }
     if (trans is EigenTransformation) {
       return MathText(trans.polynomialLatex, fontSize: 20);
@@ -1441,16 +1465,16 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     return const SizedBox.shrink();
   }
 
-  Widget _buildRowLabel(int r, bool isDark) {
+  Widget _buildRowLabel(int r, MathColors colors) {
     Color? activeColor;
     for (final h in widget.highlights) {
       if (h.row == r) {
         if (h.type == HighlightType.pivot) {
-          activeColor = AppTheme.accentAmber;
+          activeColor = colors.used;
         } else if (h.type == HighlightType.target && activeColor == null) {
-          activeColor = AppTheme.accentCyan;
+          activeColor = colors.changed;
         } else if (h.type == HighlightType.source && activeColor == null) {
-          activeColor = AppTheme.accentAmber;
+          activeColor = colors.used;
         }
       }
     }
@@ -1460,10 +1484,8 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
       duration: AppTheme.motion(context, 180),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        color: isHighlighted
-            ? activeColor.withValues(alpha: isDark ? 0.25 : 0.15)
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(6),
+        color: isHighlighted ? colors.strong(activeColor) : Colors.transparent,
+        borderRadius: BorderRadius.circular(AppTheme.radiusXs),
         border: isHighlighted
             ? Border.all(color: activeColor.withValues(alpha: 0.6))
             : null,
@@ -1481,8 +1503,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     );
   }
 
-  Widget _buildSarrusCopies(bool isDark) {
-    final color = isDark ? AppTheme.textMutedDark : AppTheme.textMutedLight;
+  Widget _buildSarrusCopies(Color color) {
     return ExcludeSemantics(
       child: Row(
         mainAxisSize: MainAxisSize.min,

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:matrix_engine/matrix_engine.dart';
 import 'package:matriks/app.dart';
 import 'package:matriks/features/matrix_input/views/matrix_input_screen.dart';
+import 'package:matriks/features/settings/cubit/settings_state.dart';
 import 'package:matriks/features/settings/views/settings_screen.dart';
 import 'package:matriks/features/step_player/views/step_player_screen.dart';
 import 'package:matriks/features/topics/models/topic_item.dart';
@@ -17,6 +18,14 @@ Future<void> expectGuidelines(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(textContrastGuideline));
 }
 
+const _looks = ['light', 'dark', 'chalkboard'];
+
+/// Desktop platforms shrink Material's tap targets, phones pad them.
+const _platforms = TargetPlatformVariant({
+  TargetPlatform.android,
+  TargetPlatform.windows,
+});
+
 void main() {
   for (final (lang, scale, width) in [
     ('en', 1.0, 390.0),
@@ -24,10 +33,11 @@ void main() {
     ('en', 2.0, 320.0),
     ('zh', 2.0, 390.0),
   ]) {
-    for (final dark in [false, true]) {
+    for (final look in _looks) {
+      final dark = look != 'light';
       testWidgets(
         'Every tab meets the guidelines: $lang ${scale}x ${width.toInt()} px '
-        '${dark ? 'dark' : 'light'}',
+        '$look',
         (tester) async {
           tester.view.physicalSize = Size(width, 800);
           tester.view.devicePixelRatio = 1;
@@ -39,7 +49,11 @@ void main() {
               : Brightness.light;
           addTearDown(tester.platformDispatcher.clearAllTestValues);
           final handle = tester.ensureSemantics();
-          await tester.pumpWidget(const MatrixEducatorApp());
+          await tester.pumpWidget(
+            MatrixEducatorApp(
+              initialSettings: SettingsState(chalkboard: look == 'chalkboard'),
+            ),
+          );
           await tester.pumpAndSettle();
           await expectGuidelines(tester);
 
@@ -81,15 +95,17 @@ void main() {
           await expectGuidelines(tester);
           handle.dispose();
         },
+        variant: _platforms,
       );
     }
   }
 
   for (final (width, scale) in [(320.0, 2.0), (1280.0, 1.0)]) {
-    for (final dark in [false, true]) {
+    for (final look in _looks) {
+      final dark = look != 'light';
       testWidgets(
         'Editor and player meet the guidelines: ${width.toInt()} px ${scale}x '
-        '${dark ? 'dark' : 'light'}',
+        '$look',
         (tester) async {
           tester.view.physicalSize = Size(width, 800);
           tester.view.devicePixelRatio = 1;
@@ -99,6 +115,7 @@ void main() {
             host(
               MatrixInputScreen(topic: TopicItem.allTopics.first),
               dark: dark,
+              chalkboard: look == 'chalkboard',
               scale: scale,
             ),
           );
@@ -118,6 +135,7 @@ void main() {
                 topicTitle: 'Inverse',
               ),
               dark: dark,
+              chalkboard: look == 'chalkboard',
               scale: scale,
             ),
           );
@@ -138,6 +156,7 @@ void main() {
           await expectGuidelines(tester);
           handle.dispose();
         },
+        variant: _platforms,
       );
     }
   }

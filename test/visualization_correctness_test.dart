@@ -7,6 +7,7 @@ import 'package:matrix_engine/matrix_engine.dart';
 import 'package:matriks/core/theme/app_theme.dart';
 import 'package:matriks/core/widgets/math_text.dart';
 import 'package:matriks/features/settings/cubit/settings_cubit.dart';
+import 'package:matriks/features/transform_visualizer/models/quadratic_surd.dart';
 import 'package:matriks/features/transform_visualizer/models/transform_matrix.dart';
 import 'package:matriks/features/transform_visualizer/views/transform_visualizer_screen.dart';
 import 'package:matriks/features/transform_visualizer/widgets/transform_grid_painter.dart';
@@ -461,6 +462,9 @@ void main() {
       (['2', '1', '1', '2'], 2),
       (['0', '-1', '1', '0'], 0),
       (['3', '0', '0', '3'], 0),
+      // The gap and the root cancel: one formula for v is all rounding.
+      (['1', '1/100000000000000000000', '1', '0'], 2),
+      (['0', '1', '1/100000000000000000000', '1'], 2),
     ]) {
       final [a, b, c, d] = [for (final e in entries) Rational.parse(e)];
       await openTransform(
@@ -492,18 +496,186 @@ void main() {
             size: size,
             child: CustomPaint(
               size: Size.infinite,
-              painter: TransformGridPainter(
-                a: 1,
-                b: 1,
-                c: 0,
-                d: 1,
-                isDark: false,
-              ),
+              painter: TransformGridPainter(a: 1, b: 1, c: 0, d: 1),
             ),
           ),
         ),
       );
       expect(tester.takeException(), isNull, reason: '$size');
     }
+  });
+
+  test('Basis labels claim only what is exactly true', () {
+    List<String> labels(
+      double a,
+      double b,
+      double c,
+      double d, {
+      bool shared = false,
+      bool? coincides,
+    }) => TransformGridPainter(
+      a: a,
+      b: b,
+      c: c,
+      d: d,
+      basisCoincides: coincides,
+    ).basisLabels(shared: shared);
+
+    expect(labels(1, 0, 0, 1), ['î', 'ĵ']);
+    expect(labels(0, 1, 0, 1), ['î = 0', 'ĵ']);
+    expect(labels(.5, .5, .5, .5, shared: true), ['î = ĵ']);
+    expect(labels(0, 0, 0, 0, shared: true), ['î = ĵ = 0']);
+    // Short or close vectors are neither zero nor equal.
+    expect(labels(.0001, 1, 0, 1), ['î', 'ĵ']);
+    expect(labels(.0001, 0, 0, .0001, shared: true), ['î, ĵ']);
+    expect(labels(.1, .1, .1, .1, shared: true, coincides: false), ['î, ĵ']);
+  });
+
+  testWidgets('The canvas takes equality from the exact entries', (
+    tester,
+  ) async {
+    // No double tells 1/10 and 1/10 + 10⁻³⁰ apart.
+    await openTransform(
+      tester,
+      reduced: true,
+      screen: TransformVisualizerScreen(
+        initial: TransformMatrix.fromRationals(
+          Rational(1, 10),
+          Rational(1, 10) + Rational.parse('1/1000000000000000000000000000000'),
+          Rational.zero,
+          Rational.zero,
+        ),
+      ),
+    );
+    expect(scene(tester).a, closeTo(scene(tester).b, 1e-15));
+    expect(scene(tester).basisCoincides, isFalse);
+  });
+
+  testWidgets('Playing a preset finishes the topic, resetting does not', (
+    tester,
+  ) async {
+    await openTransform(tester, reduced: true);
+    final settings = tester
+        .element(find.byType(TransformVisualizerScreen))
+        .read<SettingsCubit>();
+    await tester.tap(find.text('Reset (I)'));
+    await tester.pumpAndSettle();
+    expect(settings.state.completedTopics, isEmpty);
+    await tester.tap(find.text('Shear'));
+    await tester.pumpAndSettle();
+    expect(settings.state.completedTopics, {'transform2d'});
+  });
+
+  test('A coefficient close to a multiple of √2 is not drawn as zero', () {
+    final small = QuadraticSurd.tryParse('1.4142135623730952-√2')!;
+    expect(small.isZero, isFalse);
+    expect(small.toDouble(), greaterThan(0));
+    expect(small.toDouble(), closeTo(1.5e-16, 1e-16));
+    expect((-small).toDouble(), -small.toDouble());
+    expect(
+      QuadraticSurd.tryParse('1-√2')!.toDouble(),
+      closeTo(1 - math.sqrt2, 1e-15),
+    );
+  });
+
+  testWidgets('Nearly cancelling entries keep their eigen directions', (
+    tester,
+  ) async {
+    final zero = QuadraticSurd.zero;
+    final small = QuadraticSurd.tryParse('1.4142135623730952-√2')!;
+    await openTransform(
+      tester,
+      reduced: true,
+      screen: TransformVisualizerScreen(
+        initial: TransformMatrix.exact(zero, small, small, zero),
+      ),
+    );
+    final directions = scene(tester).eigenDirections;
+    expect(directions, hasLength(2));
+    for (final v in directions) {
+      expect(v.dx.abs(), closeTo(math.sqrt1_2, 1e-9));
+      expect(v.dy.abs(), closeTo(math.sqrt1_2, 1e-9));
+    }
+  });
+
+  testWidgets('A matrix without area is not drawn as flipped', (tester) async {
+    // In doubles, 0.3·1 − 0.1·3 is −5.6e−17.
+    await openTransform(
+      tester,
+      reduced: true,
+      screen: TransformVisualizerScreen(
+        initial: TransformMatrix.fromRationals(
+          Rational(3, 10),
+          Rational(1, 10),
+          Rational(3),
+          Rational(1),
+        ),
+      ),
+    );
+    expect(scene(tester).flipped, isFalse);
+  });
+
+  testWidgets('Equality stays exact when the animation is rewound', (
+    tester,
+  ) async {
+    await openTransform(
+      tester,
+      reduced: true,
+      screen: TransformVisualizerScreen(
+        initial: TransformMatrix.fromRationals(
+          Rational(1, 10),
+          Rational(1, 10) + Rational.parse('1/1000000000000000000000000000000'),
+          Rational.zero,
+          Rational.zero,
+        ),
+      ),
+    );
+    await tester.tap(find.text('Shear'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.play_circle_fill_rounded));
+    await tester.pumpAndSettle();
+    expect(scene(tester).a, closeTo(.1, 1e-12));
+    expect(scene(tester).basisCoincides, isFalse);
+  });
+
+  test('The basis labels never cover an arrow', () {
+    final canvas = TestRecordingCanvas();
+    TransformGridPainter(
+      a: .5,
+      b: 0,
+      c: -1,
+      d: -1,
+    ).paint(canvas, const Size(256, 256));
+    final calls = [
+      for (final call in canvas.invocations) call.invocation.memberName,
+    ];
+    // The unit square's fill and edge come first, then an arrow head each.
+    final heads = [
+      for (var i = 0; i < calls.length; i++)
+        if (calls[i] == #drawPath) i,
+    ].skip(2);
+    expect(heads, hasLength(2));
+    expect(calls.where((c) => c == #drawRRect), hasLength(2));
+    expect(calls.lastIndexOf(#drawRRect), lessThan(heads.first));
+    expect(calls.indexOf(#drawParagraph), greaterThan(heads.last));
+  });
+
+  test('An arrow pointing down does not run through its label', () {
+    final canvas = TestRecordingCanvas();
+    TransformGridPainter(
+      a: -.2,
+      b: 1,
+      c: -1,
+      d: 0,
+    ).paint(canvas, const Size(256, 256));
+    final plate =
+        canvas.invocations
+                .firstWhere((c) => c.invocation.memberName == #drawRRect)
+                .invocation
+                .positionalArguments
+                .first
+            as RRect;
+    // The tip of î; its shaft runs up from there to the centre.
+    expect(plate.top, greaterThan(128 + 256 / 7));
   });
 }

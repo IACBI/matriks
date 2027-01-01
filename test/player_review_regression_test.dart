@@ -663,4 +663,59 @@ void main() {
     await tester.pump();
     expect(card(), same(first));
   });
+
+  testWidgets('The first frame of a step never shows its result', (
+    tester,
+  ) async {
+    _size(tester, const Size(1200, 900));
+    final solution = _elimination();
+    Widget grid(int index) {
+      final step = solution.steps[index];
+      return _app(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: MatrixDisplayGrid(
+              snapshot: step.matrixAfter,
+              snapshotBefore: step.matrixBefore,
+              transformation: step.transformation,
+              highlights: step.highlights,
+              stepIndex: index,
+              animationRevision: index,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final changes = [
+      for (final (i, step) in solution.steps.indexed)
+        if (step.transformation is RowEliminationTransformation) i,
+    ];
+    await tester.pumpWidget(grid(changes[0]));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 60));
+    await tester.pumpWidget(grid(changes[1]));
+    final step = solution.steps[changes[1]];
+    expect([
+      for (final cell in tester.widgetList<MatrixCellWidget>(
+        find.byType(MatrixCellWidget),
+      ))
+        cell.value,
+    ], step.matrixBefore.values.expand((row) => row).toList());
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  test('Dragging the slider changes the player once', () async {
+    final cubit = PlayerCubit(_elimination());
+    addTearDown(cubit.close);
+    final states = <Object>[];
+    final subscription = cubit.stream.listen(states.add);
+    for (var i = 0; i < 20; i++) {
+      cubit.scrub();
+    }
+    cubit.pause();
+    await pumpEventQueue();
+    expect(states, hasLength(1));
+    await subscription.cancel();
+  });
 }

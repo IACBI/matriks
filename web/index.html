@@ -25,7 +25,10 @@
     p { margin: 0 0 20px; }
     button { font: inherit; padding: 12px 20px; border: 1px solid currentColor; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
     button:focus-visible { outline: 3px solid #2455b2; outline-offset: 4px; }
-    @media (prefers-color-scheme: dark) { body { background: #101a29; color: #eef2f7; } }
+    @media (prefers-color-scheme: dark) {
+      body { background: #101a29; color: #eef2f7; }
+      button:focus-visible { outline-color: #aac7ff; }
+    }
   </style>
 </head>
 <body>

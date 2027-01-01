@@ -371,6 +371,12 @@ abstract class AppLocalizations {
   /// **'Increase playback speed'**
   String get increasePlaybackSpeed;
 
+  /// No description provided for @playbackSpeedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed'**
+  String get playbackSpeedLabel;
+
   /// No description provided for @playbackSpeed.
   ///
   /// In en, this message translates to:
@@ -478,6 +484,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Result:'**
   String get resultLabel;
+
+  /// No description provided for @resultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get resultTitle;
 
   /// No description provided for @transformScreenTitle.
   ///
@@ -976,7 +988,7 @@ abstract class AppLocalizations {
   /// No description provided for @topicLu.
   ///
   /// In en, this message translates to:
-  /// **'LU Decomposition (A = LU)'**
+  /// **'LU Decomposition (PA = LU)'**
   String get topicLu;
 
   /// No description provided for @topicLuDesc.
@@ -1596,6 +1608,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark'**
   String get darkTheme;
+
+  /// No description provided for @chalkboardTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Chalkboard'**
+  String get chalkboardTheme;
 
   /// No description provided for @solutionModeLabel.
   ///

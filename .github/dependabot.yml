@@ -31,3 +31,16 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+
+  # The Android Gradle Plugin, Kotlin and the Gradle wrapper. Flutter supports
+  # a range of versions, so CI's Android build decides whether one fits.
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      android:
+        patterns: ["*"]

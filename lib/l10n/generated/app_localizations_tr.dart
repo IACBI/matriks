@@ -157,6 +157,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get increasePlaybackSpeed => 'Oynatma hızını artır';
 
   @override
+  String get playbackSpeedLabel => 'Oynatma hızı';
+
+  @override
   String playbackSpeed(Object speed) {
     return 'Hız: $speed';
   }
@@ -213,6 +216,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get resultLabel => 'Sonuç:';
+
+  @override
+  String get resultTitle => 'Sonuç';
 
   @override
   String get transformScreenTitle => '2B Lineer Dönüşüm';
@@ -574,7 +580,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get topicLu => 'LU Ayrışımı (A = LU)';
+  String get topicLu => 'LU Ayrışımı (PA = LU)';
 
   @override
   String get topicLuDesc =>
@@ -955,6 +961,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get darkTheme => 'Koyu';
+
+  @override
+  String get chalkboardTheme => 'Kara tahta';
 
   @override
   String get solutionModeLabel => 'Çözüm görünümü';

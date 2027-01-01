@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/math_colors.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 class CustomNumpad extends StatelessWidget {
@@ -18,6 +19,10 @@ class CustomNumpad extends StatelessWidget {
   final VoidCallback? onNextRow;
   final double keyHeight;
 
+  /// Draws the keypad as a card beside the matrix instead of a surface that
+  /// ends at the bottom of the screen.
+  final bool framed;
+
   const CustomNumpad({
     super.key,
     required this.onKeyPressed,
@@ -27,18 +32,17 @@ class CustomNumpad extends StatelessWidget {
     required this.onPrevCell,
     this.onNextRow,
     this.keyHeight = 46.0,
+    this.framed = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final keyBg = isDark
-        ? AppTheme.surfaceVariantDark
-        : AppTheme.surfaceVariantLight;
-    final keyFg = isDark ? AppTheme.textPrimaryDark : AppTheme.textPrimaryLight;
-    final controlBg = isDark ? AppTheme.borderDark : AppTheme.borderLight;
+    final colors = MathColors.of(context);
+    final keyBg = theme.colorScheme.surfaceContainerHighest;
+    final keyFg = theme.colorScheme.onSurface;
+    final controlBg = theme.colorScheme.outlineVariant;
 
     Widget buildKey(
       String label, {
@@ -98,12 +102,13 @@ class CustomNumpad extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
-        color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
-        border: Border(
-          top: BorderSide(
-            color: isDark ? AppTheme.borderDark : AppTheme.borderLight,
-          ),
-        ),
+        color: theme.colorScheme.surface,
+        borderRadius: framed
+            ? BorderRadius.circular(AppTheme.radiusMd)
+            : BorderRadius.zero,
+        border: framed
+            ? Border.all(color: theme.colorScheme.outlineVariant)
+            : Border(top: BorderSide(color: theme.colorScheme.outlineVariant)),
       ),
       // Inside the surface, which reaches the edge of the screen when the
       // keypad is at the bottom of it.
@@ -180,9 +185,7 @@ class CustomNumpad extends StatelessWidget {
                     buildKey(
                       'C',
                       onTap: onClear,
-                      color: theme.colorScheme.error.withValues(
-                        alpha: isDark ? .16 : .1,
-                      ),
+                      color: colors.soft(theme.colorScheme.error),
                       textColor: theme.colorScheme.error,
                       semanticLabel: l10n?.keyClear ?? 'Clear cell',
                     ),

@@ -158,6 +158,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get increasePlaybackSpeed => 'Increase playback speed';
 
   @override
+  String get playbackSpeedLabel => 'Playback speed';
+
+  @override
   String playbackSpeed(Object speed) {
     return 'Speed: $speed';
   }
@@ -214,6 +217,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resultLabel => 'Result:';
+
+  @override
+  String get resultTitle => 'Result';
 
   @override
   String get transformScreenTitle => '2D Linear Transformation';
@@ -593,7 +599,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get topicLu => 'LU Decomposition (A = LU)';
+  String get topicLu => 'LU Decomposition (PA = LU)';
 
   @override
   String get topicLuDesc =>
@@ -974,6 +980,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get darkTheme => 'Dark';
+
+  @override
+  String get chalkboardTheme => 'Chalkboard';
 
   @override
   String get solutionModeLabel => 'Solution view';

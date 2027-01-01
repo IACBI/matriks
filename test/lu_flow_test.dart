@@ -17,7 +17,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // 1. Scroll and select LU Decomposition
-      final luFinder = find.text('LU Decomposition (A = LU)');
+      final luFinder = find.text('LU Decomposition (PA = LU)');
       await tester.scrollUntilVisible(
         luFinder,
         300.0,

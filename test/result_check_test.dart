@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -242,5 +244,34 @@ void main() {
     expect(screen.initial?.c, 2);
     expect(screen.initial?.d, 3);
     expect(tester.takeException(), isNull);
+  });
+
+  test('The minors agree with elimination at every rank and shape', () {
+    final random = math.Random(7);
+    final ranks = <int>{};
+    for (var i = 0; i < 300; i++) {
+      final rows = 1 + random.nextInt(5);
+      final cols = 1 + random.nextInt(5);
+      final rank = random.nextInt(math.min(rows, cols) + 1);
+      List<List<int>> factor(int r, int c) => [
+        for (var i = 0; i < r; i++)
+          [for (var j = 0; j < c; j++) random.nextInt(5) - 2],
+      ];
+      final left = factor(rows, rank);
+      final right = factor(rank, cols);
+      final solution = RankNullitySolver.solve(
+        Matrix.fromInts([
+          for (final row in left)
+            [
+              for (var c = 0; c < cols; c++)
+                [for (var k = 0; k < rank; k++) row[k] * right[k][c]]
+                    .fold(0, (a, b) => a + b),
+            ],
+        ]),
+      );
+      ranks.add((solution.result as RankNullityResult).rank);
+      expect(resultChecks(solution, l).single.holds, isTrue);
+    }
+    expect(ranks, {0, 1, 2, 3, 4, 5});
   });
 }

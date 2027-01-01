@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:matrix_engine/matrix_engine.dart';
 import 'package:matriks/core/number_format.dart';
 import 'package:matriks/core/widgets/math_text.dart';
+import 'package:matriks/features/step_player/widgets/solution_summary.dart';
 import 'package:matriks/l10n/generated/app_localizations.dart';
 
 /// Reads a decimal-view string back into the exact value it denotes.
@@ -177,5 +178,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('0.1 devirli 6'), findsOneWidget);
     handle.dispose();
+  });
+
+  test('Fractions inside a formula follow the decimal view', () {
+    expect(
+      decimalFractions(r'x = -\frac{1}{6},\ y = \frac{5}{4}'),
+      r'x = -0.1\overline{6},\ y = 1.25',
+    );
+    // A closed form with a root is not half-converted.
+    const surd = r'\lambda = \frac{1}{2} + \frac{\sqrt{5}}{2}';
+    expect(decimalFractions(surd), surd);
+    // Too long to write out exactly: still the fraction.
+    expect(decimalFractions(r'\frac{1}{29}'), r'\frac{1}{29}');
+  });
+
+  testWidgets('The result and its check follow the decimal view', (
+    tester,
+  ) async {
+    final solution = LinearSystemsSolver.solve(
+      Matrix.fromInts([
+        [2, 0, 1],
+        [0, 6, 1],
+      ]),
+    );
+    List<String> formulas() => [
+      for (final text in tester.widgetList<MathText>(find.byType(MathText)))
+        text.latex,
+    ];
+    Future<void> show({required bool decimal}) => tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SolutionSummary(
+            solution: solution,
+            decimal: decimal,
+            onViewSteps: () {},
+          ),
+        ),
+      ),
+    );
+    await show(decimal: false);
+    expect(formulas().join(), contains(r'\frac{1}{6}'));
+    await show(decimal: true);
+    expect(formulas().join(), contains(r'0.1\overline{6}'));
+    expect(formulas().join(), isNot(contains(r'\frac')));
+  });
+
+  test('A cosine form keeps its fractions in the decimal view', () {
+    const form = r'\frac{1}{2} + 2\cos\left(\frac{8\pi}{9}\right)';
+    expect(decimalFractions(form), form);
   });
 }

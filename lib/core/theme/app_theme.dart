@@ -1,29 +1,94 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Shared tokens; instructional accents preserve their mathematical roles.
+import 'math_colors.dart';
+
+/// Surfaces, ink and the action colour of one theme.
+class _Palette {
+  final Color primary;
+  final Color onPrimary;
+  final Color scaffold;
+  final Color surface;
+  final Color variant;
+  final Color border;
+  final Color outline;
+  final Color ink;
+  final Color secondaryInk;
+  final Color error;
+  final MathColors math;
+  const _Palette({
+    required this.primary,
+    required this.onPrimary,
+    required this.scaffold,
+    required this.surface,
+    required this.variant,
+    required this.border,
+    required this.outline,
+    required this.ink,
+    required this.secondaryInk,
+    required this.error,
+    required this.math,
+  });
+}
+
+/// Shared tokens. Widgets read colours from the theme: the [ColorScheme] for
+/// surfaces and actions, [MathColors] for mathematical roles.
 class AppTheme {
   static const primaryBlue = Color(0xFF2455B2);
   static const primaryBlueDark = Color(0xFFAAC7FF);
-  static const accentAmber = Color(0xFFB77913);
-  static const accentCyan = Color(0xFF1683A5);
-  static const accentGreen = Color(0xFF208466);
-  static const accentRed = Color(0xFFD14848);
   static const scaffoldLight = Color(0xFFF5F7FA);
   static const surfaceLight = Color(0xFFFFFFFF);
   static const surfaceVariantLight = Color(0xFFEDF0F4);
-  static const borderLight = Color(0xFFD7DDE5);
-  static const borderSubtleLight = Color(0xFF8793A4);
-  static const textPrimaryLight = Color(0xFF202938);
-  static const textSecondaryLight = Color(0xFF526174);
-  static const textMutedLight = Color(0xFF5D6B7D);
   static const scaffoldDark = Color(0xFF101A29);
   static const surfaceDark = Color(0xFF182537);
   static const surfaceVariantDark = Color(0xFF252F3D);
-  static const borderDark = Color(0xFF3B4758);
-  static const borderSubtleDark = Color(0xFF77869B);
-  static const textPrimaryDark = Color(0xFFEEF2F7);
-  static const textSecondaryDark = Color(0xFFBCC7D6);
-  static const textMutedDark = Color(0xFFA8B6C9);
+
+  /// Ink on paper.
+  static const _light = _Palette(
+    primary: primaryBlue,
+    onPrimary: Color(0xFFFFFFFF),
+    scaffold: scaffoldLight,
+    surface: surfaceLight,
+    variant: surfaceVariantLight,
+    border: Color(0xFFD7DDE5),
+    outline: Color(0xFF7B8798),
+    ink: Color(0xFF202938),
+    secondaryInk: Color(0xFF526174),
+    error: Color(0xFFB3261E),
+    math: MathColors.light,
+  );
+
+  /// Blue-black for studying at night.
+  static const _dark = _Palette(
+    primary: primaryBlueDark,
+    onPrimary: Color(0xFF10274D),
+    scaffold: scaffoldDark,
+    surface: surfaceDark,
+    variant: surfaceVariantDark,
+    border: Color(0xFF3B4758),
+    outline: Color(0xFF77869B),
+    ink: Color(0xFFEEF2F7),
+    secondaryInk: Color(0xFFBCC7D6),
+    error: Color(0xFFFFB4AB),
+    math: MathColors.night,
+  );
+
+  /// Cream chalk on a green board.
+  static const _chalkboard = _Palette(
+    primary: Color(0xFFF3E7C4),
+    onPrimary: Color(0xFF22301F),
+    scaffold: Color(0xFF13241C),
+    surface: Color(0xFF1B3027),
+    variant: Color(0xFF274036),
+    border: Color(0xFF3C574B),
+    outline: Color(0xFF7D9A8C),
+    ink: Color(0xFFF4F1E6),
+    secondaryInk: Color(0xFFCBD5C9),
+    error: Color(0xFFFFB4A8),
+    math: MathColors.chalkboard,
+  );
+
+  /// Badges and row labels.
+  static const radiusXs = 6.0;
   static const radiusSm = 8.0;
   static const radiusMd = 12.0;
   static const radiusLg = 20.0;
@@ -42,11 +107,6 @@ class AppTheme {
   /// from Google at runtime, and shows boxes offline.
   static const symbolFallback = ['MatriksSymbols', 'MatriksCJK'];
 
-  /// Matrix brackets: firm enough to read as structure (over 3:1 on the
-  /// surfaces), quieter than the entries they enclose.
-  static Color bracket(Brightness brightness) =>
-      brightness == Brightness.dark ? borderSubtleDark : textMutedLight;
-
   static Duration motion(BuildContext context, [int milliseconds = stateMs]) =>
       MediaQuery.disableAnimationsOf(context)
       ? Duration.zero
@@ -54,26 +114,47 @@ class AppTheme {
   static final ThemeData lightTheme = _build(false);
   static final ThemeData darkTheme = _build(true);
 
-  static ThemeData studio(bool dark, {bool compact = false}) =>
-      _build(dark, compact: compact);
+  /// [chalkboard] replaces the dark theme's palette.
+  static ThemeData studio(
+    bool dark, {
+    bool compact = false,
+    bool chalkboard = false,
+  }) => _build(dark, compact: compact, chalkboard: chalkboard);
 
-  static ThemeData _build(bool dark, {bool compact = false}) {
-    final surface = dark ? surfaceDark : surfaceLight;
-    final background = dark ? scaffoldDark : scaffoldLight;
-    final variant = dark ? surfaceVariantDark : surfaceVariantLight;
-    final ink = dark ? textPrimaryDark : textPrimaryLight;
-    final secondaryInk = dark ? textSecondaryDark : textSecondaryLight;
-    final border = dark ? borderDark : borderLight;
+  static ThemeData _build(
+    bool dark, {
+    bool compact = false,
+    bool chalkboard = false,
+  }) {
+    final palette = !dark
+        ? _light
+        : chalkboard
+        ? _chalkboard
+        : _dark;
+    final _Palette(
+      :primary,
+      :surface,
+      :scaffold,
+      :variant,
+      :ink,
+      :secondaryInk,
+      :border,
+    ) = palette;
     // One brand colour for actions; amber and cyan stay free for the
     // mathematical roles they mark.
-    final primary = dark ? primaryBlueDark : primaryBlue;
     final scheme =
         ColorScheme.fromSeed(
           seedColor: primary,
           brightness: dark ? Brightness.dark : Brightness.light,
         ).copyWith(
           primary: primary,
-          onPrimary: dark ? const Color(0xFF10274D) : Colors.white,
+          onPrimary: palette.onPrimary,
+          // The chosen segment and the rail's indicator.
+          secondaryContainer: Color.alphaBlend(
+            primary.withValues(alpha: .16),
+            surface,
+          ),
+          onSecondaryContainer: ink,
           surface: surface,
           onSurface: ink,
           onSurfaceVariant: secondaryInk,
@@ -85,12 +166,23 @@ class AppTheme {
           surfaceContainerHigh: surface,
           surfaceContainerHighest: variant,
           surfaceBright: surface,
-          surfaceDim: background,
-          outline: dark ? borderSubtleDark : borderSubtleLight,
+          surfaceDim: scaffold,
+          // Messages are drawn on the ink colour.
+          inverseSurface: ink,
+          onInverseSurface: scaffold,
+          inversePrimary: dark ? palette.onPrimary : primaryBlueDark,
+          outline: palette.outline,
           outlineVariant: border,
-          error: dark ? const Color(0xFFFFB4AB) : const Color(0xFFB3261E),
+          error: palette.error,
         );
-    final base = ThemeData(useMaterial3: true, colorScheme: scheme);
+    final base = ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      // Desktop platforms default to compact controls with no padding around
+      // them, which leaves chips and buttons under the 44 px minimum.
+      visualDensity: VisualDensity.standard,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+    );
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radiusMd),
     );
@@ -100,17 +192,15 @@ class AppTheme {
       fontFamilyFallback: symbolFallback,
     );
     return base.copyWith(
+      extensions: [palette.math],
       listTileTheme: ListTileThemeData(
         minTileHeight: compact ? 48 : 64,
         contentPadding: EdgeInsets.symmetric(horizontal: compact ? 12 : 20),
       ),
-      scaffoldBackgroundColor: background,
+      scaffoldBackgroundColor: scaffold,
       dividerColor: border,
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(
-          minimumSize: const Size(44, 44),
-          visualDensity: VisualDensity.standard,
-        ),
+        style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
       ),
       focusColor: primary.withValues(alpha: 0.18),
       hoverColor: primary.withValues(alpha: 0.06),
@@ -205,7 +295,7 @@ class AppTheme {
           )
           .apply(fontFamilyFallback: symbolFallback),
       appBarTheme: AppBarTheme(
-        backgroundColor: background,
+        backgroundColor: scaffold,
         foregroundColor: ink,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -283,7 +373,7 @@ class AppTheme {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMd),
-          borderSide: BorderSide(color: border),
+          borderSide: BorderSide(color: scheme.outline),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMd),
@@ -337,7 +427,7 @@ class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: surface,
         elevation: 0,
-        shape: shape,
+        shape: shape.copyWith(side: BorderSide(color: border)),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: surface,
@@ -348,13 +438,18 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: dark ? textPrimaryDark : textPrimaryLight,
+        backgroundColor: ink,
         contentTextStyle: TextStyle(
-          color: background,
+          color: scaffold,
           fontSize: 14,
           fontFamilyFallback: symbolFallback,
         ),
         shape: shape,
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: primary,
+        linearTrackColor: border,
+        linearMinHeight: 4,
       ),
       dividerTheme: DividerThemeData(color: border, thickness: 1, space: 1),
       tooltipTheme: TooltipThemeData(
@@ -363,7 +458,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(radiusSm),
         ),
         textStyle: TextStyle(
-          color: background,
+          color: scaffold,
           fontSize: 12,
           fontFamilyFallback: symbolFallback,
         ),

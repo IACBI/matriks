@@ -34,7 +34,12 @@ void expectOnScreen(WidgetTester tester, Finder finder, Size size) {
 }
 
 void main() {
-  const phones = [Size(844, 390), Size(667, 375), Size(932, 430)];
+  const phones = [
+    Size(844, 390),
+    Size(667, 375),
+    Size(932, 430),
+    Size(998, 448),
+  ];
 
   for (final size in phones) {
     for (final topic in [TopicType.rref, TopicType.multiply]) {

@@ -76,7 +76,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get topicRankNullityDesc =>
-      'Calcula el rango y la dimensión del núcleo; comprueba su suma.';
+      'Calcula el rango y la nulidad, y comprueba el teorema del rango y la nulidad.';
 
   @override
   String get topicEigen => 'Valores y vectores propios';
@@ -157,6 +157,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get increasePlaybackSpeed => 'Aumentar la velocidad de reproducción';
 
   @override
+  String get playbackSpeedLabel => 'Velocidad de reproducción';
+
+  @override
   String playbackSpeed(Object speed) {
     return 'Velocidad: $speed';
   }
@@ -213,6 +216,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get resultLabel => 'Resultado:';
+
+  @override
+  String get resultTitle => 'Resultado';
 
   @override
   String get transformScreenTitle => 'Transformación lineal 2D';
@@ -272,7 +278,7 @@ class AppLocalizationsEs extends AppLocalizations {
     Object source,
     Object target,
   ) {
-    return 'Anulamos la columna $col en la fila $target: R_$target ← R_$target − ($multiplier) · R_$source.';
+    return 'Anulamos el elemento de la columna $col en la fila $target: R_$target ← R_$target − ($multiplier) · R_$source.';
   }
 
   @override
@@ -350,7 +356,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get det_diagonal_product_title =>
-      'Producto diagonal de la matriz triangular';
+      'Producto de la diagonal de la matriz triangular';
 
   @override
   String det_diagonal_product_desc(Object det, Object diagonals, Object sign) {
@@ -377,7 +383,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inverse_2x2_adjoint_desc =>
-      'Intercambia la diagonal principal y cambia el signo de los otros elementos.';
+      'Intercambia los elementos de la diagonal principal y cambia el signo de los otros dos.';
 
   @override
   String get inverse_2x2_scale_title => 'Multiplicar la adjunta por 1/det';
@@ -404,7 +410,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String arithmetic_add_cell_title(Object col, Object row) {
-    return 'Sumar el elemento ($row, $col)';
+    return 'Sumar los elementos ($row, $col)';
   }
 
   @override
@@ -436,7 +442,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get error_dimension_mismatch_multiply =>
-      'Las columnas de A deben coincidir con las filas de B.';
+      'El número de columnas de A debe ser igual al número de filas de B.';
 
   @override
   String system_inconsistent_title(Object row) {
@@ -593,7 +599,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get topicLu => 'Descomposición LU (A = LU)';
+  String get topicLu => 'Descomposición LU (PA = LU)';
 
   @override
   String get topicLuDesc =>
@@ -619,7 +625,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String lu_elim_title(Object source, Object target) {
-    return 'Eliminar en fila $target usando fila $source';
+    return 'Eliminar el elemento de la fila $target con la fila pivote $source';
   }
 
   @override
@@ -657,7 +663,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get practiceCorrect => '¡Respuesta correcta!';
 
   @override
-  String get practiceIncorrect => 'Revisemos esta respuesta';
+  String get practiceIncorrect => 'Respuesta incorrecta';
 
   @override
   String get practiceNext => 'Siguiente pregunta';
@@ -722,7 +728,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String inputInvalid(String matrix, int row, int column) {
-    return 'Revisa la matriz $matrix, fila $row, columna $column. Introduce un número completo; el denominador no puede ser cero.';
+    return 'Revisa la matriz $matrix, fila $row, columna $column. Termina de escribir el número; el denominador de una fracción no puede ser cero.';
   }
 
   @override
@@ -806,7 +812,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chooseStep => 'Elegir un paso';
 
   @override
-  String get learningPath => '¿Empiezas con matrices?';
+  String get learningPath => '¿Es tu primera vez con las matrices?';
 
   @override
   String get continueLearning => 'Continúa donde lo dejaste';
@@ -843,7 +849,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String guideEliminateResult(String column, String value) {
-    return 'La columna $column ahora contiene $value. Se conserva el conjunto de soluciones.';
+    return 'El elemento de la columna $column ahora es $value. La operación de fila conserva el conjunto de soluciones.';
   }
 
   @override
@@ -874,7 +880,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String guideDotSource(String row, String column) {
-    return 'Empareja la fila $row y la columna $column. Cada pareja aporta al resultado.';
+    return 'Empareja la fila $row con la columna $column. Cada pareja aporta un sumando a un solo elemento del resultado.';
   }
 
   @override
@@ -946,7 +952,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get guideDetReason =>
-      'El determinante mide el cambio de área o volumen con signo. Suma los productos + y resta los −; si es cero, se pierde al menos una dimensión.';
+      'El determinante es el factor, con signo, por el que se multiplican las áreas o los volúmenes. Suma los productos + y resta los −; si es cero, se pierde al menos una dimensión.';
 
   @override
   String get settings => 'Ajustes';
@@ -971,6 +977,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get darkTheme => 'Oscuro';
+
+  @override
+  String get chalkboardTheme => 'Pizarra';
 
   @override
   String get solutionModeLabel => 'Vista de solución';
@@ -1269,7 +1278,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'El rango sería cero solo si todos los elementos fueran cero.';
 
   @override
-  String get quizQ5QuestionTitle => 'Determinante triangular';
+  String get quizQ5QuestionTitle => 'Determinante de una matriz triangular';
 
   @override
   String get quizQ5Prompt =>
@@ -1366,7 +1375,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get genProductHint =>
-      'La fila 1 del primer factor se encuentra con la columna 2 del segundo: multiplica par a par y suma.';
+      'La fila 1 del primer factor se combina con la columna 2 del segundo: multiplica par a par y suma.';
 
   @override
   String genProductExplanation(
@@ -1381,7 +1390,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get genProductFeedbackSquare =>
-      'Elevar el elemento al cuadrado no es multiplicar matrices; se usa una fila y una columna completas.';
+      'Elevar el elemento al cuadrado no es multiplicar matrices; se usan una fila y una columna completas.';
 
   @override
   String get genProductFeedbackRows =>
@@ -1408,7 +1417,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get genInverseFeedbackSigns =>
-      'La diagonal está intercambiada, pero b y c también cambian de signo.';
+      'Los elementos de la diagonal están intercambiados, pero b y c también deben cambiar de signo.';
 
   @override
   String get genInverseFeedbackSwap =>
@@ -1462,7 +1471,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get transformShortcutsHint =>
-      'Teclado: Espacio reproduce o invierte, S cizalla, P proyección, R identidad.';
+      'Teclado: Espacio reproduce o invierte, S cizallamiento, P proyección, R identidad.';
 
   @override
   String get transformLegendOriginal =>

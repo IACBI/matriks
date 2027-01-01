@@ -12,6 +12,8 @@
 - `Rational.tryParse` reads decimal digits only; `0x` hexadecimal is rejected.
 - `Matrix.fromDoubles` reads doubles printed in exponent form (`1e-7`, `1.5e21`) exactly instead of throwing a `FormatException`, and rejects NaN and infinity with an `ArgumentError`.
 - Written calculations bracket a negative operand everywhere (row scaling, the 2×2 inverse, the 2×2 eigen trace and determinant, the diagonal product of a determinant), through one helper, so no formula reads `2 \cdot -4`. In typeset formulas the brackets are `\left( … \right)` around a fraction, and elimination formulas no longer bracket positive numbers.
+- `EliminationOptions(toRref: true)` always gives unit pivots, as reduced row echelon form requires; `normalizePivotToOne: false` used to return an unreduced matrix labelled `op_rref`.
+- Cosine angles of a general cubic are written `θ`, `2π/3 − θ` and `2π/3 + θ` with `θ = arccos(…)/3`, so that every angle is in [0, π]; two of them used to be negative. The values are unchanged.
 - The contradiction row of an inconsistent system is written `0 \neq c` instead of `0 = c \implies \text{False}`, which carried an English word into every language.
 
 ## 1.0.0

@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix_engine/matrix_engine.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/math_colors.dart';
 
 /// Only draws factor relationships. Scalable, accessible formulas live in widgets.
 ///
@@ -11,12 +11,17 @@ import '../../../core/theme/app_theme.dart';
 /// explanation below the matrix. Products already covered stay visible,
 /// faded, so the learner can see which diagonals have been counted.
 class DeterminantLinesPainter extends CustomPainter {
+  /// A counted diagonal still shows which entries it joined, so it keeps
+  /// 3:1 on every page; a thinner line sets it back instead.
+  static const fadedAlpha = .72;
+
   final int rows;
   final int cols;
   final double cellWidth;
   final double cellHeight;
   final StepTransformation transformation;
   final double progress;
+  final MathColors colors;
 
   /// When the first two columns are drawn again to the right of a 3×3
   /// matrix, the distance between the last real column and the first copy.
@@ -35,18 +40,20 @@ class DeterminantLinesPainter extends CustomPainter {
     required this.cellHeight,
     required this.transformation,
     required this.progress,
+    required this.colors,
     this.copiedColumnsGap,
     this.showAll = false,
   });
 
-  List<(List<(int, int)>, Color)> _paths() {
+  /// The products the step draws: the cells of each and its sign's colour.
+  List<(List<(int, int)>, Color)> get paths {
     final paths = <(List<(int, int)>, Color)>[];
     final trans = transformation;
     if (trans is DeterminantCrossProductTransformation &&
         rows == 2 &&
         cols == 2) {
-      if (trans.phase != 2) paths.add(([(0, 0), (1, 1)], AppTheme.accentGreen));
-      if (trans.phase != 1) paths.add(([(0, 1), (1, 0)], AppTheme.accentRed));
+      if (trans.phase != 2) paths.add(([(0, 0), (1, 1)], colors.positive));
+      if (trans.phase != 1) paths.add(([(0, 1), (1, 0)], colors.negative));
     } else if (trans is DeterminantSarrusTransformation &&
         rows >= 3 &&
         cols >= 3) {
@@ -55,7 +62,7 @@ class DeterminantLinesPainter extends CustomPainter {
         for (var i = 0; i < 3; i++) {
           paths.add((
             List.generate(3, (r) => (r, wrap ? (i + r) % 3 : i + r)),
-            AppTheme.accentGreen,
+            colors.positive,
           ));
         }
       }
@@ -63,7 +70,7 @@ class DeterminantLinesPainter extends CustomPainter {
         for (var i = 0; i < 3; i++) {
           paths.add((
             List.generate(3, (r) => (r, wrap ? (2 + i - r) % 3 : 2 + i - r)),
-            AppTheme.accentRed,
+            colors.negative,
           ));
         }
       }
@@ -79,7 +86,7 @@ class DeterminantLinesPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paths = _paths();
+    final paths = this.paths;
     if (paths.isEmpty) return;
     final radius = math.min(cellWidth, cellHeight) * .34;
     Offset centre((int, int) cell) =>
@@ -96,7 +103,21 @@ class DeterminantLinesPainter extends CustomPainter {
       }
       return;
     }
-    if (progress <= 0 || progress >= 1) return;
+    if (progress <= 0) return;
+    if (progress >= 1) {
+      // The result is under review: the counted diagonals stay, faded.
+      for (final (cells, color) in paths) {
+        _drawPath(
+          canvas,
+          [for (final cell in cells) centre(cell)],
+          color.withValues(alpha: fadedAlpha),
+          1,
+          radius,
+          stroke: 1.5,
+        );
+      }
+      return;
+    }
     final scaled = progress * paths.length;
     final index = scaled.floor().clamp(0, paths.length - 1);
     final local = (scaled - index).clamp(0.0, 1.0);
@@ -105,9 +126,10 @@ class DeterminantLinesPainter extends CustomPainter {
       _drawPath(
         canvas,
         [for (final cell in cells) centre(cell)],
-        p == index ? color : color.withValues(alpha: .3),
+        p == index ? color : color.withValues(alpha: fadedAlpha),
         p == index ? local : 1,
         radius,
+        stroke: p == index ? 3 : 1.5,
       );
     }
   }
@@ -117,11 +139,12 @@ class DeterminantLinesPainter extends CustomPainter {
     List<Offset> points,
     Color color,
     double reveal,
-    double radius,
-  ) {
+    double radius, {
+    double stroke = 2,
+  }) {
     final paint = Paint()
       ..color = color
-      ..strokeWidth = 2
+      ..strokeWidth = stroke
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
     for (var i = 0; i < points.length; i++) {
@@ -149,6 +172,7 @@ class DeterminantLinesPainter extends CustomPainter {
       old.cellHeight != cellHeight ||
       old.transformation != transformation ||
       old.progress != progress ||
+      old.colors != colors ||
       old.copiedColumnsGap != copiedColumnsGap ||
       old.showAll != showAll;
 }

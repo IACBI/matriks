@@ -129,6 +129,25 @@ void _squareSuite(String label, Matrix a, {required bool invertible}) {
     expect(rref.finalMatrix, equals(Matrix.identity(n)), reason: label);
   }
 
+  final ref = _timed(
+    '$label: REF (Gauss)',
+    () => GaussJordanSolver.solve(
+      a,
+      const EliminationOptions(toRref: false, normalizePivotToOne: false),
+    ),
+  );
+  for (var r = 1; r < n; r++) {
+    for (var c = 0; c < r; c++) {
+      expect(ref.finalMatrix.get(r, c).isZero, isTrue, reason: '$label REF');
+    }
+  }
+
+  final doubled = _timed(
+    '$label: add A + A',
+    () => MatrixArithmeticSolver.add(a, a).result as Matrix,
+  );
+  expect(doubled.get(0, 0), a.get(0, 0) * Rational.fromInt(2));
+
   final lu = _timed('$label: LU', () => LUDecompositionSolver.solve(a));
   if (invertible && lu.isSuccess) {
     final result = lu.result as LUResult;
@@ -149,6 +168,13 @@ void _squareSuite(String label, Matrix a, {required bool invertible}) {
   } else {
     expect(rankResult.rank, lessThan(n));
   }
+
+  // The editor's largest system is five columns wide, b included.
+  final widest = _timed(
+    '$label: linear system, last column as b',
+    () => LinearSystemsSolver.solve(a),
+  );
+  expect(widest.result, isA<LinearSystemResult>());
 
   final augmented = a.augment(
     Matrix([

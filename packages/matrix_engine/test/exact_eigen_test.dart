@@ -336,6 +336,18 @@ void main() {
       ]);
       final pairs = (EigenSolver.solve(a).result as EigenResult).eigenpairs;
       expect(pairs.first.eigenvalue.latex, contains(r'\arccos'));
+      // θ, 2π/3 − θ and 2π/3 + θ with θ in [0, π/3]: every angle is in [0, π].
+      expect(
+        [for (final p in pairs) p.eigenvalue.text.split('cos(').skip(1).first],
+        everyElement(
+          anyOf(
+            startsWith('arc'),
+            startsWith('2π/3 - arc'),
+            startsWith('2π/3 + arc'),
+          ),
+        ),
+      );
+      expect(pairs.map((p) => p.eigenvalue.text).toSet(), hasLength(3));
       _expectAll(a);
     });
     test('diag(1, 30, 40), once reported as missing, is exact', () {

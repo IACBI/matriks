@@ -18,6 +18,10 @@ class SettingsState {
     PlayerAction.result: LogicalKeyboardKey.keyS.keyId,
   });
   final ThemeMode themeMode;
+
+  /// The dark theme is the green board instead of blue-black. Kept while the
+  /// light theme is on, so the light/dark button returns to the board.
+  final bool chalkboard;
   final Locale? locale;
   final bool isDecimalView;
   final double defaultPlaybackSpeed;
@@ -40,6 +44,7 @@ class SettingsState {
 
   const SettingsState({
     this.themeMode = ThemeMode.system,
+    this.chalkboard = false,
     this.locale,
     this.isDecimalView = false,
     this.defaultPlaybackSpeed = 1,
@@ -56,6 +61,7 @@ class SettingsState {
 
   SettingsState copyWith({
     ThemeMode? themeMode,
+    bool? chalkboard,
     Locale? Function()? locale,
     bool? isDecimalView,
     double? defaultPlaybackSpeed,
@@ -70,6 +76,7 @@ class SettingsState {
     Set<String>? completedTopics,
   }) => SettingsState(
     themeMode: themeMode ?? this.themeMode,
+    chalkboard: chalkboard ?? this.chalkboard,
     locale: locale != null ? locale() : this.locale,
     isDecimalView: isDecimalView ?? this.isDecimalView,
     defaultPlaybackSpeed: defaultPlaybackSpeed ?? this.defaultPlaybackSpeed,
@@ -89,15 +96,32 @@ class SettingsState {
   );
 
   /// [onto] with every setting that differs between [before] and this state
-  /// taken from this state. Finished topics of both are kept.
+  /// taken from this state, and the topics finished or cleared since [before].
   SettingsState changesSince(
     SettingsState before, {
     required SettingsState onto,
   }) {
     T pick<T>(T Function(SettingsState) read) =>
         read(this) == read(before) ? read(onto) : read(this);
+    final keys = {...onto.shortcuts};
+    for (final action in PlayerAction.values) {
+      final key = shortcuts[action]!;
+      if (key == before.shortcuts[action] || key == keys[action]) continue;
+      final freed = keys[action]!;
+      keys[action] = key;
+      // Chosen for another action meanwhile: that one goes back to the key it
+      // had, or takes the one just given up.
+      for (final other in PlayerAction.values) {
+        if (other == action || keys[other] != key) continue;
+        final earlier = before.shortcuts[other]!;
+        keys[other] = keys.containsValue(earlier) ? freed : earlier;
+      }
+    }
+    // One choice in Settings, so never half of each.
+    final theme = pick((s) => (s.themeMode, s.chalkboard));
     return SettingsState(
-      themeMode: pick((s) => s.themeMode),
+      themeMode: theme.$1,
+      chalkboard: theme.$2,
       locale: pick((s) => s.locale),
       isDecimalView: pick((s) => s.isDecimalView),
       defaultPlaybackSpeed: pick((s) => s.defaultPlaybackSpeed),
@@ -106,14 +130,14 @@ class SettingsState {
       reduceMotion: pick((s) => s.reduceMotion),
       predictions: pick((s) => s.predictions),
       compact: pick((s) => s.compact),
-      shortcutOverrides: mapEquals(shortcuts, before.shortcuts)
-          ? onto.shortcutOverrides
-          : shortcutOverrides,
+      shortcutOverrides: Map.unmodifiable(keys),
       storageError: onto.storageError,
       lastTopic: pick((s) => s.lastTopic),
       completedTopics: Set.unmodifiable({
-        ...onto.completedTopics,
-        ...completedTopics,
+        ...onto.completedTopics.difference(
+          before.completedTopics.difference(completedTopics),
+        ),
+        ...completedTopics.difference(before.completedTopics),
       }),
     );
   }
@@ -124,6 +148,7 @@ class SettingsState {
   bool operator ==(Object other) =>
       other is SettingsState &&
       other.themeMode == themeMode &&
+      other.chalkboard == chalkboard &&
       other.locale == locale &&
       other.isDecimalView == isDecimalView &&
       other.defaultPlaybackSpeed == defaultPlaybackSpeed &&
@@ -140,6 +165,7 @@ class SettingsState {
   @override
   int get hashCode => Object.hash(
     themeMode,
+    chalkboard,
     locale,
     isDecimalView,
     defaultPlaybackSpeed,
@@ -159,6 +185,7 @@ class SettingsState {
   Map<String, Object?> toJson() => {
     'version': 1,
     'theme': themeMode.name,
+    'chalkboard': chalkboard,
     'locale': locale?.languageCode,
     'decimal': isDecimalView,
     'speed': defaultPlaybackSpeed,
@@ -195,6 +222,7 @@ class SettingsState {
     }
     return SettingsState(
       themeMode: choice(ThemeMode.values, 'theme', ThemeMode.system),
+      chalkboard: json['chalkboard'] == true,
       locale: locale is String && languages.contains(locale)
           ? Locale(locale)
           : null,

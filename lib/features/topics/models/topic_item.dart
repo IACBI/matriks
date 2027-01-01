@@ -20,7 +20,9 @@ enum TopicCategory { elimination, algebra, advanced, visual }
 class TopicItem {
   final TopicType type;
   final TopicCategory category;
-  final String tagText;
+
+  /// The topic's notation, or null where it has none.
+  final String? notation;
   final bool requiresSquare;
   final bool isDualMatrix;
   final bool isAugmentedSystem;
@@ -28,7 +30,7 @@ class TopicItem {
   const TopicItem({
     required this.type,
     required this.category,
-    required this.tagText,
+    this.notation,
     this.requiresSquare = false,
     this.isDualMatrix = false,
     this.isAugmentedSystem = false,
@@ -66,6 +68,10 @@ class TopicItem {
     TopicType.multiply => l.topicMultiplyDesc,
   };
 
+  /// What stands beside the title: the notation, which needs no translation,
+  /// or the word for practice.
+  String tag(AppLocalizations l) => notation ?? l.practiceNav;
+
   static TopicItem of(TopicType type) =>
       allTopics.firstWhere((topic) => topic.type == type);
 
@@ -94,68 +100,64 @@ class TopicItem {
     TopicItem(
       type: TopicType.rref,
       category: TopicCategory.elimination,
-      tagText: 'RREF',
+      notation: 'RREF',
     ),
     TopicItem(
       type: TopicType.gauss,
       category: TopicCategory.elimination,
-      tagText: 'REF',
+      notation: 'REF',
     ),
     TopicItem(
       type: TopicType.linearSystems,
       category: TopicCategory.elimination,
-      tagText: 'Ax = b',
+      notation: 'Ax = b',
       isAugmentedSystem: true,
     ),
     TopicItem(
       type: TopicType.determinant,
       category: TopicCategory.algebra,
-      tagText: 'det(A)',
+      notation: 'det(A)',
       requiresSquare: true,
     ),
     TopicItem(
       type: TopicType.inverse,
       category: TopicCategory.algebra,
-      tagText: 'A⁻¹',
+      notation: 'A⁻¹',
       requiresSquare: true,
     ),
     TopicItem(
       type: TopicType.rankNullity,
       category: TopicCategory.advanced,
-      tagText: 'Rank',
+      notation: 'rank(A)',
     ),
     TopicItem(
       type: TopicType.eigen,
       category: TopicCategory.advanced,
-      tagText: 'λ, v',
+      notation: 'λ, v',
       requiresSquare: true,
     ),
     TopicItem(
       type: TopicType.lu,
       category: TopicCategory.advanced,
-      tagText: 'A = LU',
+      notation: 'PA = LU',
       requiresSquare: true,
     ),
-    TopicItem(
-      type: TopicType.practice,
-      category: TopicCategory.visual,
-      tagText: 'Quiz',
-    ),
+    TopicItem(type: TopicType.practice, category: TopicCategory.visual),
     TopicItem(
       type: TopicType.transform2d,
       category: TopicCategory.visual,
-      tagText: '2D Geom',
+      notation: 'Ax',
     ),
     TopicItem(
       type: TopicType.add,
       category: TopicCategory.algebra,
-      tagText: 'A + B',
+      notation: 'A + B',
       isDualMatrix: true,
     ),
     TopicItem(
       type: TopicType.multiply,
       category: TopicCategory.algebra,
-      tagText: 'A × B',
+      notation: 'A × B',
       isDualMatrix: true,
     ),
   ];

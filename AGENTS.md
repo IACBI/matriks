@@ -2,7 +2,7 @@
 
 ## Purpose and starting points
 
-Matriks is a Flutter app for learning linear algebra through exact matrix calculations, worked steps, quizzes, and 2D transformations. Preserve existing operations, all five languages (en/tr/zh/es/ru), and light/dark themes.
+Matriks is a Flutter app for learning linear algebra through exact matrix calculations, worked steps, quizzes, and 2D transformations. Preserve existing operations, all five languages (en/tr/zh/es/ru), and the light, dark and chalkboard themes.
 
 Before editing, read the relevant implementation and nearby tests. Use `README.md` for setup, `docs/README.md` as the documentation index, `docs/ROADMAP.md` for prioritized proposed work, and `docs/DESIGN_SYSTEM.md` for implemented interface rules. `docs/DECISIONS.md` gives the reasons and accepted limits the code does not show, and `docs/SECURITY_REVIEW.md` the security findings. Roadmap items are not implemented behavior. Past verification does not carry over; rerun relevant checks before claiming current success.
 
@@ -15,7 +15,7 @@ Before editing, read the relevant implementation and nearby tests. Use `README.m
 - `lib/features/practice`: five-language quiz; a curated five-question round plus generated rounds (`models/quiz_generator.dart`) built from named misconceptions.
 - `lib/features/transform_visualizer`: coefficient controls, presets, and canvas.
 - `lib/features/settings`: versioned local presentation preferences, configurable player shortcuts, and the last opened topic and finished topic names.
-- `lib/core`: shared theme tokens (including `AppTheme.symbolFallback`, the bundled `MatriksSymbols` font used for math glyphs the system font lacks), mathematical text (`MathText`, which also exposes a readable semantics label for screen readers), and input controls.
+- `lib/core`: shared theme tokens (`AppTheme`, one palette per theme; `MathColors`, the role colours; and `AppTheme.symbolFallback`, the bundled `MatriksSymbols` font used for math glyphs the system font lacks), mathematical text (`MathText`, which also exposes a readable semantics label for screen readers), and input controls.
 - `lib/l10n`: ARB sources and generated localization classes.
 - `packages/matrix_engine`: independent Dart package; immutable matrices, BigInt rational arithmetic, solvers, and engine tests.
 - `test/`: application, flow, animation, and responsive/accessibility regression tests.
@@ -24,6 +24,7 @@ Before editing, read the relevant implementation and nearby tests. Use `README.m
 - `tool/all_shapes_sweep_test.dart`: optional sweep of every topic at every matrix shape the editor allows; `test/all_shapes_ui_test.dart` keeps a sample of it in the suite.
 - `tool/export_branding.py`: rebuilds every platform icon from `assets/branding/matriks.png`; needs Pillow.
 - `packages/matrix_engine/tool/adversarial_input_benchmark_test.dart`: optional timing and exactness run of every solver on the largest inputs the editor allows (32-character cells, 5×5); run it from `packages/matrix_engine` after solver changes.
+- `tool/offline_worker_test.mjs`: tests `web/offline_worker.js` against a fake browser (`node --test tool/offline_worker_test.mjs`); CI runs it.
 - `tool/build_symbol_font.py`: rebuilds `assets/fonts/MatriksSymbols-Regular.ttf` (a subset of DejaVu Sans, renamed as its Bitstream Vera license requires; see `assets/fonts/LICENSE-MatriksSymbols.txt`); needs `fontTools`.
 - `tool/build_text_font.py`: rebuilds the three `assets/fonts/Roboto-*.ttf` weights the web build draws text with, from the Flutter SDK's Roboto files; needs `fontTools`. No style may name the family, so other platforms keep their system font.
 - `tool/build_cjk_font.py`: rebuilds `assets/fonts/MatriksCJK-Regular.ttf` and `-Bold.ttf` (a Noto Sans SC subset of the CJK characters in `app_zh.arb` and the Dart sources, renamed; see `assets/fonts/LICENSE-MatriksCJK.txt`); needs `fontTools`. Rerun it whenever Chinese strings change; a test fails if a character is missing.
@@ -57,7 +58,7 @@ Before editing, read the relevant implementation and nearby tests. Use `README.m
 
 ## UI and accessibility
 
-Use `AppTheme` tokens and shared controls. Prefer neutral surfaces, clear dividers, and blue actions; mathematical role colors carry instructional meaning. Follow the detailed rules in `docs/DESIGN_SYSTEM.md`.
+Use `AppTheme` tokens and shared controls; read colours from the `ColorScheme` and `MathColors.of(context)`, never from a literal or a brightness check, so that all three themes stay right. Prefer neutral surfaces, clear dividers, and blue actions; mathematical role colors carry instructional meaning. Follow the detailed rules in `docs/DESIGN_SYSTEM.md`.
 
 - Adapt to available width: single column below 600 px, flexible at 600–959. The step player is one centred stage column at every width (wide screens only get more padding); `matrix_input` and `transform_visualizer` still switch to side-by-side layouts from 960 px when text size permits; the matrix editor also does on short landscape screens (wider than tall, under 500 px high, at least 600 px wide) so a phone held sideways sees Solve and the keypad beside the matrix. Short screens and large text must scroll.
 - Respect system text scaling and reduced motion. Keep touch targets at least 44×44 logical pixels, visible focus, keyboard traversal, and localized semantic labels. `FocusRing` (installed in `app.dart`) outlines the focused control while the keyboard is in use, because Material's focus overlay alone changes a control by only about 1.3:1. `test/accessibility_guidelines_test.dart` runs Flutter's target-size, label and text-contrast guidelines over every tab, the editor and the player; keep it passing.
@@ -100,7 +101,7 @@ flutter build web --release --no-web-resources-cdn
 flutter build windows --release
 ```
 
-Format changed Dart files with `dart format <paths>`. CI (`.github/workflows/ci.yml`) runs `dart format` over every tracked Dart file except `lib/l10n/generated` as its last `verify` step and fails on any diff, so an unformatted file fails the pipeline even if analysis and tests pass. Add behavior-focused regression coverage when changing logic; preserve existing tests. Run relevant tests first, then the full suite for cross-cutting changes. Playback work should cover phase boundaries, pause/resume, replay, scrubbing, speed, stale completions, and disposal. Layout work should cover both themes/languages, 320–1440 px, 200% text, reduced motion, long signed fractions, and 5×5 matrices as relevant.
+Format changed Dart files with `dart format <paths>`. CI (`.github/workflows/ci.yml`) runs `dart format` over every tracked Dart file except `lib/l10n/generated` as its last `verify` step and fails on any diff, so an unformatted file fails the pipeline even if analysis and tests pass. Add behavior-focused regression coverage when changing logic; preserve existing tests. Run relevant tests first, then the full suite for cross-cutting changes. Playback work should cover phase boundaries, pause/resume, replay, scrubbing, speed, stale completions, and disposal. Layout work should cover all themes and languages, 320–1440 px, 200% text, reduced motion, long signed fractions, and 5×5 matrices as relevant.
 
 Optional benchmark: `flutter test tool/motion_benchmark_test.dart --reporter expanded`. Keep machine load comparable and report measurement limitations.
 

@@ -120,7 +120,7 @@ class _TopicsScreenState extends State<TopicsScreen> {
       final matchesCategory =
           _selectedCategory == null || topic.category == _selectedCategory;
       final searchable = foldForSearch(
-        '${topic.title(l10n)} ${topic.description(l10n)} ${topic.tagText}',
+        '${topic.title(l10n)} ${topic.description(l10n)} ${topic.tag(l10n)}',
       );
       return matchesCategory && (query.isEmpty || searchable.contains(query));
     }).toList()..sort((a, b) => a.pathIndex.compareTo(b.pathIndex));
@@ -153,7 +153,7 @@ class _TopicsScreenState extends State<TopicsScreen> {
               // Decorative: "Matriks" is written beside it.
               ExcludeSemantics(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                   child: Image.asset(
                     'assets/branding/matriks_icon.png',
                     width: 32,
@@ -267,10 +267,18 @@ class _TopicsScreenState extends State<TopicsScreen> {
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            FilledButton(
-                              onPressed: () => _openLesson(TopicType.gauss),
-                              child: Text(l10n.pathEliminate),
-                            ),
+                            // The page's one filled button is Continue once
+                            // there is something to continue.
+                            if (last == null)
+                              FilledButton(
+                                onPressed: () => _openLesson(TopicType.gauss),
+                                child: Text(l10n.pathEliminate),
+                              )
+                            else
+                              OutlinedButton(
+                                onPressed: () => _openLesson(TopicType.gauss),
+                                child: Text(l10n.pathEliminate),
+                              ),
                             OutlinedButton(
                               onPressed: () => _openLesson(TopicType.rref),
                               child: Text(l10n.pathReduce),
@@ -446,7 +454,7 @@ class _TopicRow extends StatelessWidget {
       ),
     );
     final tag = Text(
-      topic.tagText,
+      topic.tag(l10n),
       style: theme.textTheme.labelMedium?.copyWith(
         color: theme.colorScheme.onSurfaceVariant,
       ),
