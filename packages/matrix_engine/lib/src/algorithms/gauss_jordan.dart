@@ -6,7 +6,9 @@ import 'operand.dart';
 class EliminationOptions {
   final bool
   toRref; // true for Gauss-Jordan (RREF), false for Gaussian Elimination (REF)
-  final bool normalizePivotToOne; // scale pivot row so pivot becomes 1
+  /// Scale each pivot row so that its pivot becomes 1. Reduced row echelon
+  /// form requires it, so it has an effect only when [toRref] is false.
+  final bool normalizePivotToOne;
   final int? augmentedColIndex; // vertical divider line for augmented matrices
   final MatrixStructureType structure;
 
@@ -92,7 +94,7 @@ class GaussJordanSolver {
 
       // 3. Normalize pivot row so pivot element = 1 (if requested and not already 1)
       final pivotVal = currentMatrix.get(r, leadCol);
-      if (options.normalizePivotToOne && !pivotVal.isOne) {
+      if ((options.toRref || options.normalizePivotToOne) && !pivotVal.isOne) {
         final factor = pivotVal.inverse();
         final beforeSnap = MatrixSnapshot.fromMatrix(
           currentMatrix,

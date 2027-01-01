@@ -249,21 +249,27 @@ void main() {
               [c, d],
             ]);
             final solution = EigenSolver.solve(matrix);
-            if (solution.accuracy != ResultAccuracy.exact) {
-              final discriminant = (a - d) * (a - d) + 4 * b * c;
-              if (discriminant >= 0) {
-                final pairs = (solution.result as EigenResult).realEigenpairs;
-                expect(pairs.length, 2);
-                expect(
-                  pairs[0].eigenvalue.toDouble(),
-                  closeTo((a + d + sqrt(discriminant)) / 2, .0005),
-                );
-                expect(
-                  pairs[1].eigenvalue.toDouble(),
-                  closeTo((a + d - sqrt(discriminant)) / 2, .0005),
-                );
+            expect(solution.accuracy, ResultAccuracy.exact);
+            // Irrational and complex eigenvalues too, each in its own Q(λ).
+            final pairs = (solution.result as EigenResult).eigenpairs;
+            expect(
+              pairs.fold(0, (sum, p) => sum + p.algebraicMultiplicity),
+              2,
+              reason: '$matrix',
+            );
+            for (final pair in pairs) {
+              final field = pair.eigenvalue.field;
+              for (final v in pair.eigenspaceBasis) {
+                expect(v.any((e) => !e.isZero), isTrue);
+                for (var r = 0; r < 2; r++) {
+                  expect(
+                    field.rational(matrix.get(r, 0)) * v[0] +
+                        field.rational(matrix.get(r, 1)) * v[1],
+                    field.generator * v[r],
+                    reason: '$matrix',
+                  );
+                }
               }
-              continue;
             }
             for (final pair
                 in (solution.result as EigenResult).realEigenpairs) {
