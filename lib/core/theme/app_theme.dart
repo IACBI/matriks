@@ -111,6 +111,12 @@ class AppTheme {
       MediaQuery.disableAnimationsOf(context)
       ? Duration.zero
       : Duration(milliseconds: milliseconds);
+
+  /// Bottom sheets slide in, or appear at once with reduced motion.
+  static AnimationStyle? sheetMotion(BuildContext context) =>
+      MediaQuery.disableAnimationsOf(context)
+      ? AnimationStyle.noAnimation
+      : null;
   static final ThemeData lightTheme = _build(false);
   static final ThemeData darkTheme = _build(true);
 

@@ -29,17 +29,24 @@ class MatrixEducatorApp extends StatelessWidget {
       },
       child: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, settings) {
+          // The system's own setting already shortens page transitions; the
+          // app's has to ask for it.
+          ThemeData still(ThemeData theme) => settings.reduceMotion
+              ? theme.copyWith(pageTransitionsTheme: _noTransitions)
+              : theme;
           return MaterialApp(
             // Resolved per locale so the task switcher matches the interface.
             onGenerateTitle: (context) =>
                 AppLocalizations.of(context)?.appTitle ??
                 'Matriks · Linear Algebra',
             debugShowCheckedModeBanner: false,
-            theme: AppTheme.studio(false, compact: settings.compact),
-            darkTheme: AppTheme.studio(
-              true,
-              compact: settings.compact,
-              chalkboard: settings.chalkboard,
+            theme: still(AppTheme.studio(false, compact: settings.compact)),
+            darkTheme: still(
+              AppTheme.studio(
+                true,
+                compact: settings.compact,
+                chalkboard: settings.chalkboard,
+              ),
             ),
             themeMode: settings.themeMode,
             locale: settings.locale,
@@ -67,4 +74,27 @@ class MatrixEducatorApp extends StatelessWidget {
       ),
     );
   }
+}
+
+final _noTransitions = PageTransitionsTheme(
+  builders: {
+    for (final platform in TargetPlatform.values)
+      platform: const _NoTransition(),
+  },
+);
+
+class _NoTransition extends PageTransitionsBuilder {
+  const _NoTransition();
+
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => child;
 }

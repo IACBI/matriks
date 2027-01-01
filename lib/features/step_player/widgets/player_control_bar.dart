@@ -85,6 +85,9 @@ class PlayerControlBar extends StatelessWidget {
                                 context: context,
                                 useSafeArea: true,
                                 isScrollControlled: true,
+                                sheetAnimationStyle: AppTheme.sheetMotion(
+                                  context,
+                                ),
                                 builder: (_) => _StepList(
                                   currentStepIndex: currentStepIndex,
                                   titles: [
