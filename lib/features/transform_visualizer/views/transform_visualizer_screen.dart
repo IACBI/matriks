@@ -70,10 +70,12 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
     final gap = spread.toDouble();
     final directions = <Offset>[];
     for (final r in {root, -root}) {
-      // From the rows of A − λI, with λ = (a + d + r) / 2.
-      final v = b.isZero
-          ? Offset((gap + r) / 2, _target.c)
-          : Offset(_target.b, (r - gap) / 2);
+      // From the rows of A − λI, with λ = (a + d + r) / 2. Both describe the
+      // same line, but r and the gap can cancel in one of them and leave
+      // rounding error or zero, so the longer vector is used.
+      final first = Offset(_target.b, (r - gap) / 2);
+      final second = Offset((gap + r) / 2, _target.c);
+      final v = first.distance >= second.distance ? first : second;
       final unit = Offset(v.dx, -v.dy) / v.distance;
       if (directions.every(
         (u) => (u.dx * unit.dy - u.dy * unit.dx).abs() > 1e-6,
@@ -140,9 +142,12 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
     super.dispose();
   }
 
+  /// Watching a transformation completes this topic on the learning path.
+  void _markWatched() =>
+      context.read<SettingsCubit?>()?.completeTopic('transform2d');
+
   void _playAnimation() {
-    // Watching a transformation completes this topic on the learning path.
-    context.read<SettingsCubit?>()?.completeTopic('transform2d');
+    _markWatched();
     if (MediaQuery.disableAnimationsOf(context)) {
       setState(
         () => _animController.value = _animController.value == 1 ? 0 : 1,
@@ -175,6 +180,8 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
       _selectedPreset = preset;
       if (preset != null) _coefficientRevision++;
     });
+    // Reset only puts the plane back.
+    if (preset != 'identity') _markWatched();
     _animateTransform();
   }
 
@@ -263,6 +270,11 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
                               b: current.b,
                               c: current.c,
                               d: current.d,
+                              // Doubles can agree where the exact entries
+                              // differ, so the target decides for itself.
+                              basisCoincides: _animation.value >= 1
+                                  ? a == b && c == d
+                                  : null,
                               isDark: isDark,
                               textScale: MediaQuery.textScalerOf(context)
                                   .scale(1),

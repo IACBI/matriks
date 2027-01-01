@@ -16,6 +16,10 @@ class TransformGridPainter extends CustomPainter {
   final double b;
   final double c;
   final double d;
+
+  /// Whether both basis vectors land on the same point, where the caller
+  /// knows it exactly; otherwise it is read from the entries.
+  final bool? basisCoincides;
   final bool isDark;
   final double textScale;
   final double viewRadius;
@@ -31,6 +35,7 @@ class TransformGridPainter extends CustomPainter {
     required this.b,
     required this.c,
     required this.d,
+    this.basisCoincides,
     required this.isDark,
     this.textScale = 1,
     this.viewRadius = 3.5,
@@ -138,12 +143,10 @@ class TransformGridPainter extends CustomPainter {
           ..style = PaintingStyle.stroke,
       );
 
-    // Coincident basis vectors share one label instead of obscuring each other.
-    if ((p10 - p01).distance < .1) {
-      _drawArrow(canvas, p00, p10, iColor, label: 'î = ĵ');
-    } else {
-      _drawArrow(canvas, p00, p10, iColor, label: 'î');
-      _drawArrow(canvas, p00, p01, jColor, label: 'ĵ');
+    final labels = basisLabels(shared: (p10 - p01).distance < .1);
+    _drawArrow(canvas, p00, p10, iColor, label: labels.first);
+    if (labels.length > 1) {
+      _drawArrow(canvas, p00, p01, jColor, label: labels.last);
     }
 
     canvas.drawCircle(
@@ -191,6 +194,18 @@ class TransformGridPainter extends CustomPainter {
     }
   }
 
+  /// What the arrows are called. Arrows that end on the same pixel ([shared])
+  /// get one label instead of obscuring each other. "=" and "0" appear only
+  /// where that is the mathematics: a vector such as (1/1000, 0) is merely
+  /// too short to see.
+  List<String> basisLabels({required bool shared}) {
+    final iZero = a == 0 && c == 0;
+    final jZero = b == 0 && d == 0;
+    if (!shared) return [iZero ? 'î = 0' : 'î', jZero ? 'ĵ = 0' : 'ĵ'];
+    final equal = basisCoincides ?? (a == b && c == d);
+    return ['${equal ? 'î = ĵ' : 'î, ĵ'}${iZero && jZero ? ' = 0' : ''}'];
+  }
+
   void _drawArrow(
     Canvas canvas,
     Offset start,
@@ -204,8 +219,8 @@ class TransformGridPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
 
-    final isZero = (end - start).distance < .1;
-    if (!isZero) canvas.drawLine(start, end, paint);
+    final visible = (end - start).distance >= .1;
+    if (visible) canvas.drawLine(start, end, paint);
 
     final angle = math.atan2(end.dy - start.dy, end.dx - start.dx);
     const arrowSize = 10.0;
@@ -220,7 +235,7 @@ class TransformGridPainter extends CustomPainter {
         end.dy - arrowSize * math.sin(angle + math.pi / 6),
       )
       ..close();
-    if (!isZero) {
+    if (visible) {
       canvas.drawPath(
         path,
         Paint()
@@ -231,7 +246,7 @@ class TransformGridPainter extends CustomPainter {
 
     final textPainter = TextPainter(
       text: TextSpan(
-        text: isZero ? '$label = 0' : label,
+        text: label,
         style: TextStyle(
           color: color,
           fontWeight: FontWeight.w800,
@@ -258,6 +273,7 @@ class TransformGridPainter extends CustomPainter {
       oldDelegate.b != b ||
       oldDelegate.c != c ||
       oldDelegate.d != d ||
+      oldDelegate.basisCoincides != basisCoincides ||
       oldDelegate.isDark != isDark ||
       oldDelegate.textScale != textScale ||
       oldDelegate.viewRadius != viewRadius ||

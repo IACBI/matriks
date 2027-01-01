@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -98,7 +100,13 @@ class _CoefficientFieldState extends State<CoefficientField> {
             signed: true,
           ),
           textInputAction: TextInputAction.done,
-          inputFormatters: [LengthLimitingTextInputFormatter(32)],
+          // An exact value from an eigen result can be longer than what may
+          // be typed; the first edit must not cut it.
+          inputFormatters: [
+            LengthLimitingTextInputFormatter(
+              math.max(32, widget.exact.toString().length),
+            ),
+          ],
           decoration: InputDecoration(
             labelText: widget.name,
             errorText: _invalid ? l10n.coefficientError : null,
