@@ -6,6 +6,9 @@ import '../cubit/settings_state.dart';
 
 abstract interface class PreferencesRepository {
   Future<SettingsState?> load();
+
+  /// Replaces what is stored. Throws when that could not be read: it may
+  /// hold progress the caller does not know about.
   Future<void> save(SettingsState settings);
 }
 
@@ -21,9 +24,18 @@ class LocalPreferencesRepository implements PreferencesRepository {
   /// newer version, so that the next save does not destroy it.
   static const _unreadableKey = 'matriks.preferences.unreadable';
 
+  bool _readFailed = false;
+
   @override
   Future<SettingsState?> load() async {
-    final raw = await _preferences.getString(_key);
+    final String? raw;
+    try {
+      raw = await _preferences.getString(_key);
+      _readFailed = false;
+    } catch (_) {
+      _readFailed = true;
+      rethrow;
+    }
     if (raw == null) return null;
     try {
       return SettingsState.fromJson(jsonDecode(raw) as Map<String, dynamic>);
@@ -35,6 +47,8 @@ class LocalPreferencesRepository implements PreferencesRepository {
   }
 
   @override
-  Future<void> save(SettingsState settings) =>
-      _preferences.setString(_key, jsonEncode(settings.toJson()));
+  Future<void> save(SettingsState settings) async {
+    if (_readFailed) throw StateError('The stored preferences are unread');
+    await _preferences.setString(_key, jsonEncode(settings.toJson()));
+  }
 }

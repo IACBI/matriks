@@ -96,16 +96,18 @@ class SettingsState {
   );
 
   /// [onto] with every setting that differs between [before] and this state
-  /// taken from this state. Finished topics of both are kept.
+  /// taken from this state, and the topics finished or cleared since [before].
   SettingsState changesSince(
     SettingsState before, {
     required SettingsState onto,
   }) {
     T pick<T>(T Function(SettingsState) read) =>
         read(this) == read(before) ? read(onto) : read(this);
+    // One choice in Settings, so never half of each.
+    final theme = pick((s) => (s.themeMode, s.chalkboard));
     return SettingsState(
-      themeMode: pick((s) => s.themeMode),
-      chalkboard: pick((s) => s.chalkboard),
+      themeMode: theme.$1,
+      chalkboard: theme.$2,
       locale: pick((s) => s.locale),
       isDecimalView: pick((s) => s.isDecimalView),
       defaultPlaybackSpeed: pick((s) => s.defaultPlaybackSpeed),
@@ -120,8 +122,10 @@ class SettingsState {
       storageError: onto.storageError,
       lastTopic: pick((s) => s.lastTopic),
       completedTopics: Set.unmodifiable({
-        ...onto.completedTopics,
-        ...completedTopics,
+        ...onto.completedTopics.difference(
+          before.completedTopics.difference(completedTopics),
+        ),
+        ...completedTopics.difference(before.completedTopics),
       }),
     );
   }

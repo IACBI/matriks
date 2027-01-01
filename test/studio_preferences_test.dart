@@ -52,6 +52,17 @@ class FakeStore extends Fake implements SharedPreferencesAsync {
   Future<void> setString(String key, String value) async => values[key] = value;
 }
 
+class FlakyStore extends FakeStore {
+  final Iterator<bool> _fails;
+  FlakyStore(int failedReads)
+    : _fails = List.filled(failedReads, true).iterator;
+  @override
+  Future<String?> getString(String key) {
+    if (_fails.moveNext()) throw StateError('locked');
+    return super.getString(key);
+  }
+}
+
 void main() {
   test(
     'All preferences survive restart and reset without storing matrices',
@@ -376,5 +387,112 @@ void main() {
       SettingsState.fromJson({'version': 1, 'theme': 'dark'}).chalkboard,
       isFalse,
     );
+  });
+
+  test('Quick changes after a failed read do not write over it', () async {
+    final repository = FlakyPreferences(1)..saved = progress;
+    final cubit = SettingsCubit(repository: repository);
+    addTearDown(cubit.close);
+    await cubit.restore();
+    cubit
+      ..openTopic('eigen')
+      ..setDefaultSpeed(2);
+    await cubit.flushed;
+    const merged = SettingsState(
+      themeMode: ThemeMode.dark,
+      locale: Locale('tr'),
+      defaultPlaybackSpeed: 2,
+      lastTopic: 'eigen',
+      completedTopics: {'gauss', 'rref'},
+    );
+    expect(repository.saved, merged);
+    expect(cubit.state, merged);
+  });
+
+  test('Progress survives a read that keeps failing', () async {
+    final store = FlakyStore(3);
+    store.values['matriks.preferences.v1'] = jsonEncode(progress.toJson());
+    final cubit = SettingsCubit(repository: LocalPreferencesRepository(store));
+    addTearDown(cubit.close);
+    await cubit.restore();
+    cubit.openTopic('eigen');
+    cubit.completeTopic('eigen');
+    await cubit.flushed;
+    SettingsState saved() => SettingsState.fromJson(
+      jsonDecode(store.values['matriks.preferences.v1']!)
+          as Map<String, dynamic>,
+    );
+    expect(saved(), progress, reason: 'an unread value was overwritten');
+    expect(cubit.state.storageError, isTrue);
+
+    // Once the store answers, what was held back is written with it.
+    cubit.setDefaultSpeed(2);
+    await cubit.flushed;
+    expect(cubit.state.storageError, isFalse);
+    expect(saved().completedTopics, {'gauss', 'rref', 'eigen'});
+    expect(saved().locale, const Locale('tr'));
+    expect(saved().lastTopic, 'eigen');
+  });
+
+  test('Changes queued when the app closes keep the saved progress', () async {
+    final repository = MemoryPreferences()..saved = progress;
+    final cubit = SettingsCubit(repository: repository);
+    cubit
+      ..openTopic('eigen')
+      ..completeTopic('eigen');
+    await cubit.close();
+    await cubit.flushed;
+    expect(repository.saved!.completedTopics, {'gauss', 'rref', 'eigen'});
+    expect(repository.saved!.locale, const Locale('tr'));
+  });
+
+  test('Two open tabs keep each other\'s preferences and resets', () async {
+    final repository = MemoryPreferences()..saved = progress;
+    final a = SettingsCubit(repository: repository);
+    final b = SettingsCubit(repository: repository);
+    addTearDown(a.close);
+    addTearDown(b.close);
+    await a.restore();
+    await b.restore();
+
+    a.setLocale(const Locale('es'));
+    a.completeTopic('lu');
+    await a.flushed;
+    b
+      ..completeTopic('eigen')
+      ..completeTopic('inverse');
+    await b.flushed;
+    expect(repository.saved!.locale, const Locale('es'));
+    expect(repository.saved!.completedTopics, {
+      'gauss',
+      'rref',
+      'lu',
+      'eigen',
+      'inverse',
+    });
+
+    // A has not seen B's topics, and clears them all the same.
+    a.resetProgress();
+    await a.flushed;
+    expect(repository.saved!.completedTopics, isEmpty);
+    b.setDefaultSpeed(2);
+    await b.flushed;
+    expect(repository.saved!.completedTopics, isEmpty);
+    expect(repository.saved!.lastTopic, isNull);
+  });
+
+  test('A theme chosen while the store answers is taken whole', () async {
+    final repository = MemoryPreferences()
+      ..delayedRead = Completer<SettingsState?>();
+    final cubit = SettingsCubit(repository: repository);
+    addTearDown(cubit.close);
+    final loading = cubit.restore();
+    cubit.setThemeMode(ThemeMode.dark, chalkboard: false);
+    repository.delayedRead!.complete(
+      const SettingsState(themeMode: ThemeMode.light, chalkboard: true),
+    );
+    await loading;
+    expect(cubit.state.themeMode, ThemeMode.dark);
+    expect(cubit.state.chalkboard, isFalse);
   });
 }

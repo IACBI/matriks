@@ -117,7 +117,11 @@ class SettingsScreen extends StatelessWidget {
                       (ThemeMode.dark, false): l.darkTheme,
                       (ThemeMode.dark, true): l.chalkboardTheme,
                     },
-                    (v) => cubit.setThemeMode(v.$1, chalkboard: v.$2),
+                    // Only a dark choice says which dark theme to use.
+                    (v) => cubit.setThemeMode(
+                      v.$1,
+                      chalkboard: v.$1 == ThemeMode.dark ? v.$2 : null,
+                    ),
                   ),
                 ]),
                 const SizedBox(height: 16),

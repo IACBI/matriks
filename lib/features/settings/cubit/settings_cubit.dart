@@ -11,105 +11,67 @@ class SettingsCubit extends Cubit<SettingsState> {
   int _revision = 0;
   bool _restoring = false;
 
-  /// The state the learner's changes are made on while the stored
-  /// preferences are still unknown: during a slow load and after a failed one.
-  SettingsState? _unread;
+  /// What the store held when this instance last read or wrote it, or the
+  /// state it started with while that is unknown. What differs between it and
+  /// [state] are the changes still to be written.
+  SettingsState _stored;
+
+  /// A reset is a change even where it lands on the value it started from.
   bool _settingsReset = false;
   bool _progressReset = false;
-
-  /// The finished topics this instance last read or wrote. What the store
-  /// holds beyond them was finished in another tab or window.
-  Set<String> _storedTopics;
   SettingsCubit({
     this.repository,
     SettingsState initial = const SettingsState(),
-  }) : _storedTopics = initial.completedTopics,
+  }) : _stored = initial,
        super(initial);
 
   /// Reads the saved preferences. Changes made while a slow store answers
   /// are kept on top of what it holds, and are written only afterwards: the
-  /// defaults they were made on would overwrite the saved progress. After a
-  /// failed read the next write reads again first, for the same reason.
+  /// defaults they were made on would overwrite the saved progress.
   Future<void> restore() async {
     final repository = this.repository;
     if (repository == null) return;
     final revision = _revision;
-    _unread = state;
-    SettingsState? saved;
-    var failed = false;
     _restoring = true;
+    var failed = false;
     try {
-      saved = await repository.load();
+      _rebase(await repository.load());
     } catch (_) {
       failed = true;
     }
     _restoring = false;
     if (isClosed) return;
-    if (failed) {
-      emit(state.copyWith(storageError: true));
-    } else {
-      emit(_onto(saved, state));
-      _markRead(saved);
-    }
+    if (failed) emit(state.copyWith(storageError: true));
     if (revision != _revision) update(state);
   }
 
-  /// [settings] with everything the learner has not changed taken from
-  /// [stored]. A reset is a change even where it lands on the default.
-  SettingsState _onto(SettingsState? stored, SettingsState settings) {
-    final before = _unread;
-    if (stored == null || before == null) return settings;
-    var base = stored;
+  /// Puts the learner's changes on top of [stored], what the store holds
+  /// now, and returns the result, which becomes the current state. Saving
+  /// anything older would undo what another tab, or an earlier visit this
+  /// instance could not read, has saved.
+  SettingsState _rebase(SettingsState? stored) {
+    final now = state;
+    var next = stored == null ? now : now.changesSince(_stored, onto: stored);
     if (_settingsReset) {
-      base = SettingsState(
-        lastTopic: base.lastTopic,
-        completedTopics: base.completedTopics,
+      next = now.copyWith(
+        lastTopic: () => next.lastTopic,
+        completedTopics: next.completedTopics,
       );
     }
     if (_progressReset) {
-      base = base.copyWith(lastTopic: () => null, completedTopics: const {});
+      next = next.copyWith(
+        lastTopic: () => now.lastTopic,
+        completedTopics: now.completedTopics,
+      );
     }
-    return settings.changesSince(before, onto: base);
-  }
-
-  void _markRead(SettingsState? stored) {
-    _unread = null;
+    next = next.copyWith(storageError: now.storageError);
+    // A closed cubit keeps its state, so its changes must keep their origin.
+    if (isClosed) return next;
+    if (stored != null) _stored = stored;
     _settingsReset = false;
     _progressReset = false;
-    _storedTopics = stored?.completedTopics ?? const {};
-  }
-
-  /// [settings] with the topics finished, or reset, in another tab since
-  /// this instance last read or wrote the store.
-  SettingsState _withOtherTabs(SettingsState stored, SettingsState settings) =>
-      settings.copyWith(
-        completedTopics: settings.completedTopics
-            .union(stored.completedTopics.difference(_storedTopics))
-            .difference(_storedTopics.difference(stored.completedTopics)),
-      );
-
-  /// Brings what the store holds into [settings] and the current state, and
-  /// returns what to write. An unreadable store leaves both as they are.
-  Future<SettingsState> _merged(SettingsState settings) async {
-    final SettingsState? stored;
-    try {
-      stored = await repository!.load();
-    } catch (_) {
-      return settings;
-    }
-    final SettingsState Function(SettingsState) merge;
-    if (_unread != null) {
-      final changes = _onto;
-      merge = (s) => changes(stored, s);
-    } else if (stored != null) {
-      merge = (s) => _withOtherTabs(stored!, s);
-    } else {
-      return settings;
-    }
-    final result = merge(settings);
-    if (!isClosed) emit(merge(state));
-    if (_unread != null) _markRead(stored);
-    return result;
+    emit(next);
+    return next;
   }
 
   void update(SettingsState settings) {
@@ -117,20 +79,27 @@ class SettingsCubit extends Cubit<SettingsState> {
     emit(settings);
     if (repository == null || _restoring) return;
     // Serialize writes: a slow older write must never overwrite a newer setting.
-    _pending = _pending.then((_) async {
+    _pending = _pending.then((_) => _write(revision));
+  }
+
+  Future<void> _write(int revision) async {
+    var failed = false;
+    try {
+      SettingsState? stored;
       try {
-        final merged = await _merged(settings);
-        await repository!.save(merged);
-        _storedTopics = merged.completedTopics;
-        if (!isClosed && revision == _revision) {
-          emit(state.copyWith(storageError: false));
-        }
+        stored = await repository!.load();
       } catch (_) {
-        if (!isClosed && revision == _revision) {
-          emit(state.copyWith(storageError: true));
-        }
+        // The repository refuses to overwrite a value it could not read.
       }
-    });
+      final merged = _rebase(stored);
+      await repository!.save(merged);
+      if (!isClosed) _stored = merged;
+    } catch (_) {
+      failed = true;
+    }
+    if (!isClosed && revision == _revision) {
+      emit(state.copyWith(storageError: failed));
+    }
   }
 
   Future<void> get flushed => _pending;
@@ -138,7 +107,7 @@ class SettingsCubit extends Cubit<SettingsState> {
   /// Restores display and playback defaults. The learner's progress is not
   /// a display preference and survives; [resetProgress] clears it.
   void reset() {
-    _settingsReset = _unread != null;
+    _settingsReset = true;
     update(
       SettingsState(
         lastTopic: state.lastTopic,
@@ -157,7 +126,7 @@ class SettingsCubit extends Cubit<SettingsState> {
   }
 
   void resetProgress() {
-    _progressReset = _unread != null;
+    _progressReset = true;
     update(state.copyWith(lastTopic: () => null, completedTopics: const {}));
   }
 

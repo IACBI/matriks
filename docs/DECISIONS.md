@@ -15,10 +15,12 @@ Why the project is the way it is, where the code alone does not say. Dated audit
 - **Two row-operation hues.** Amber marks the row used and cyan the row that changes. A choice of accent colours was removed because it collided with them. Roles also carry text, since the hues have nearly equal luminance.
 - **Wide matrices scroll on phones.** A 3×6 [A | I] does not fit at 320–411 px without making its values too small to read.
 - **A 5×5 matrix shows three rows on a 360×640 phone.** Solve and the whole keypad stay on screen instead; before, all five rows showed but typing meant scrolling them away.
-- **Keypad keys are 46 px high,** above the project's 44 px minimum but under Android's 48 dp guideline.
+- **Keypad keys are 44 or 46 px high on phones,** depending on the room, at or above the project's 44 px minimum but under Android's 48 dp guideline. Beside the matrix on a wide screen they are 52 px.
 - **Example matrices instead of the identity.** Topics open on a small worked example, because the identity's steps and eigenvalues teach little.
 - **Turkish suffixes never follow a placeholder.** The suffix depends on how the number is read (1'i, 2'yi, 3'ü), so the sentence puts it on the next noun.
 - **Search folds ı and i together** but not и and й, which are different letters.
+- **Preferences that cannot be read are not overwritten.** They may hold progress. A change made meanwhile is kept in memory, Settings says that it is not saved, and the next change tries again.
+- **Two open tabs merge their preferences one write at a time.** Each write reads the store first and adds only what changed. Two tabs that write within the same few milliseconds can still lose one change, because browser storage has no transaction.
 - **Matrices and quiz answers are never saved.** Only preferences, the last topic and the finished topics are.
 
 - **Chalkboard is a dark theme, not a third brightness.** The platform knows only light and dark, so choosing it sets the dark mode and its palette together. That also keeps older saved settings valid.
