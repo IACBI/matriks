@@ -514,12 +514,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String eigen_roots_cardano_desc(Object poly) {
-    return '$poly 没有有理根，判别式为负：有一个实特征值和一对共轭复特征值。用 卡尔达诺公式可以得到这三个根的精确值，写在矩阵上方。';
+    return '$poly 没有有理根，判别式为负：有一个实特征值和一对共轭复特征值。用卡尔达诺公式可以得到这三个根的精确值，写在矩阵上方。';
   }
 
   @override
   String eigen_roots_trig_desc(Object poly) {
-    return '$poly 没有有理根，判别式为正：有三个不同的实特征值。此时 卡尔达诺公式需要对复数开立方，因此精确根用 cos 表示，写在矩阵上方。';
+    return '$poly 没有有理根，判别式为正：有三个不同的实特征值。此时卡尔达诺公式需要对复数开立方，因此精确根用 cos 表示，写在矩阵上方。';
   }
 
   @override
@@ -1088,7 +1088,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get eigenCubicNote =>
-      '特征多项式有一个在有理数上不能分解的三次因式。它的根用 卡尔达诺公式或 cos 精确表示，特征向量则写成 λ 的多项式。';
+      '特征多项式有一个在有理数上不能分解的三次因式。它的根用卡尔达诺公式或 cos 精确表示，特征向量则写成 λ 的多项式。';
 
   @override
   String get guideAddSource => '对应 A 和 B 中的相同位置。';
