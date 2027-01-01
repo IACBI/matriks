@@ -8,6 +8,7 @@ import 'package:matriks/app.dart';
 import 'package:matriks/core/theme/app_theme.dart';
 import 'package:matriks/core/widgets/studio_shell.dart';
 import 'package:matriks/features/settings/cubit/settings_cubit.dart';
+import 'package:matriks/features/settings/cubit/settings_state.dart';
 import 'package:matriks/features/settings/views/settings_screen.dart';
 import 'package:matriks/features/step_player/views/step_player_screen.dart';
 import 'package:matriks/features/step_player/widgets/step_card.dart';
@@ -240,5 +241,84 @@ void main() {
     await tester.tap(find.text('Practice').last);
     await tester.pumpAndSettle();
     expect(store.saved!.lastTopic, 'gauss');
+  });
+
+  testWidgets('The default speed slider has a name and saves key presses', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final store = MemoryPreferences();
+    await tester.pumpWidget(
+      MatrixEducatorApp(
+        preferences: store,
+        initialSettings: const SettingsState(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.tune_rounded).first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(l.moreOptions));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.moreOptions));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byType(Slider));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.byType(Slider)).getSemanticsData().label,
+      startsWith(l.playbackSpeedLabel),
+    );
+    Focus.of(
+      tester.element(
+        find
+            .descendant(
+              of: find.byType(Slider),
+              matching: find.byType(CompositedTransformTarget),
+            )
+            .first,
+      ),
+    ).requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(store.saved?.defaultPlaybackSpeed, 1.25);
+    handle.dispose();
+  });
+
+  testWidgets('A lesson of one static step offers no replay', (tester) async {
+    for (final (size, offered) in [(1, false), (3, true)]) {
+      final cubit = SettingsCubit(
+        initial: const SettingsState(solutionMode: SolutionMode.steps),
+      );
+      addTearDown(cubit.close);
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: cubit,
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: StepPlayerScreen(
+              key: ValueKey(size),
+              solution: DeterminantSolver.solve(Matrix.identity(size)),
+              topicTitle: 'Determinant',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      while (true) {
+        final next = find.widgetWithIcon(IconButton, Icons.skip_next_rounded);
+        if (next.evaluate().isEmpty ||
+            tester.widget<IconButton>(next).onPressed == null) {
+          break;
+        }
+        await tester.tap(next);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text(l.showResult), findsOneWidget);
+      expect(
+        find.text(l.replayLesson),
+        offered ? findsOneWidget : findsNothing,
+      );
+    }
   });
 }

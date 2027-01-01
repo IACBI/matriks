@@ -5,6 +5,7 @@ import 'package:matriks/features/step_player/cubit/player_cubit.dart';
 import 'package:matriks/features/settings/cubit/settings_state.dart';
 import 'package:matriks/features/step_player/cubit/player_state.dart';
 import 'package:matriks/features/step_player/widgets/instruction_timeline.dart';
+import 'package:matriks/features/step_player/widgets/matrix_cell_widget.dart';
 import 'package:matriks/features/step_player/widgets/matrix_display_grid.dart';
 import 'package:matriks/l10n/generated/app_localizations.dart';
 import 'package:matrix_engine/matrix_engine.dart';
@@ -492,5 +493,44 @@ void main() {
     await cubit.close();
     // Reaching here without an exception is the assertion.
     expect(cubit.isClosed, isTrue);
+  });
+
+  testWidgets('Scrubbing an adjugate step back shows its source entries', (
+    tester,
+  ) async {
+    final solution = InverseSolver.solve(
+      Matrix.fromInts([
+        [4, 7],
+        [2, 6],
+      ]),
+    );
+    final cubit = PlayerCubit(solution);
+    addTearDown(cubit.close);
+    cubit.jumpToStep(
+      solution.steps.indexWhere(
+        (s) => s.transformation is AdjugateTransformation,
+      ),
+    );
+    await tester.pumpWidget(_host(cubit));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('operation-inspector')));
+    await tester.pumpAndSettle();
+    List<String?> formulas() => [
+      for (final cell in tester.widgetList<MatrixCellWidget>(
+        find.byType(MatrixCellWidget),
+      ))
+        cell.calculationLatex,
+    ];
+    Future<void> scrub(double value) async {
+      tester.widget<Slider>(find.byType(Slider)).onChanged!(value);
+      await tester.pump();
+    }
+
+    await scrub(0);
+    expect(formulas(), everyElement(isNull));
+    await scrub(.5);
+    expect(formulas(), contains(isNotNull));
+    await scrub(0);
+    expect(formulas(), everyElement(isNull));
   });
 }

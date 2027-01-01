@@ -182,7 +182,8 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
   // cells are held.
   Map<Object, Widget> _carriedCells = const {};
   final Map<int, ({List<Widget> cells, Widget row})> _rowCache = {};
-  final Map<(int, int, bool), List<Widget>> _stageRows = {};
+  final Map<(int, int, bool), List<({List<Widget> cells, Widget row})>>
+  _stageRows = {};
   final ScrollController _matrixScroll = ScrollController();
   (int, int, int)? _followedColumn;
   Object? _revealedStep;
@@ -556,8 +557,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                               mainAxisSize: MainAxisSize.min,
                               children: cells,
                             );
-                      _rowCache[r] = (cells: cells, row: row);
-                      return row;
+                      return _rowCache[r] = (cells: cells, row: row);
                     });
                   },
                 );
@@ -616,11 +616,11 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                                   progress,
                                   reduceMotion,
                                 );
-                                final rowWidget = rows[r];
+                                final (:cells, row: rowWidget) = rows[r];
                                 if (trans is AdjugateTransformation &&
                                     !reduceMotion &&
                                     progress < 1) {
-                                  return _adjugateRow(r, rowWidget, progress);
+                                  return _adjugateRow(r, cells, progress);
                                 }
 
                                 if (trans is! RowSwapTransformation ||
@@ -1259,9 +1259,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
 
   /// Adjugate motion: the two diagonal entries travel along the diagonal to
   /// each other's place, bending apart so they never cover each other.
-  Widget _adjugateRow(int r, Widget row, double progress) {
-    final cells = _rowCache[r]?.cells;
-    if (cells == null || r >= cells.length) return row;
+  Widget _adjugateRow(int r, List<Widget> cells, double progress) {
     final eased = Curves.easeInOutCubic.transform(progress);
     final direction = r == 0 ? 1.0 : -1.0;
     final travel = Offset(cellWidth, cellHeight) * direction * (1 - eased);

@@ -371,10 +371,14 @@ class _StepPlayerViewState extends State<_StepPlayerView>
           final lessonEnd = state.isLastStep && state.hasCompletedAnimation
               ? _LessonComplete(
                   onShowResult: playerCubit.showResult,
-                  onReplay: () {
-                    playerCubit.jumpToStep(0);
-                    playerCubit.play();
-                  },
+                  // One static step has nothing to go back to or play.
+                  onReplay:
+                      state.mode == SolutionMode.steps && state.totalSteps < 2
+                      ? null
+                      : () {
+                          playerCubit.jumpToStep(0);
+                          playerCubit.play();
+                        },
                   ownMatrixLabel: widget.onOwnMatrix == null
                       ? null
                       : widget.workedExample
@@ -590,7 +594,7 @@ class _StepPlayerViewState extends State<_StepPlayerView>
 /// Shown under the explanation once the last step has finished.
 class _LessonComplete extends StatelessWidget {
   final VoidCallback onShowResult;
-  final VoidCallback onReplay;
+  final VoidCallback? onReplay;
   final String? ownMatrixLabel;
   final VoidCallback? onOwnMatrix;
   final Widget? transformLink;
@@ -643,11 +647,12 @@ class _LessonComplete extends StatelessWidget {
                   icon: const Icon(Icons.last_page_rounded),
                   label: Text(l10n.showResult),
                 ),
-                OutlinedButton.icon(
-                  onPressed: onReplay,
-                  icon: const Icon(Icons.restart_alt_rounded),
-                  label: Text(l10n.replayLesson),
-                ),
+                if (onReplay != null)
+                  OutlinedButton.icon(
+                    onPressed: onReplay,
+                    icon: const Icon(Icons.restart_alt_rounded),
+                    label: Text(l10n.replayLesson),
+                  ),
                 if (onOwnMatrix != null && ownMatrixLabel != null)
                   OutlinedButton.icon(
                     onPressed: onOwnMatrix,
