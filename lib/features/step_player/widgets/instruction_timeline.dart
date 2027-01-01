@@ -33,6 +33,16 @@ List<int> changingColumns(
   return changing.isEmpty ? all : changing;
 }
 
+/// Products a determinant step traces one after another, or null for a step
+/// that traces none. A recap only adds the totals already shown.
+int? tracedProducts(StepTransformation? step) => switch (step) {
+  DeterminantSarrusTransformation(recap: false, :final phase) =>
+    phase == 3 ? 6 : 3,
+  DeterminantCrossProductTransformation(recap: false, :final phase) =>
+    phase == 3 ? 2 : 1,
+  _ => null,
+};
+
 class InstructionTimeline {
   final int sourceMs;
   final int operationMs;
@@ -103,11 +113,9 @@ class InstructionTimeline {
         1,
         step.diagonalElements.length - (step.sign.isNegative ? 0 : 1),
       );
-    } else if (step is DeterminantSarrusTransformation) {
-      // A recap only combines the two totals already shown.
-      count = step.recap ? 1 : (step.phase == 3 ? 6 : 3);
-    } else if (step is DeterminantCrossProductTransformation) {
-      count = step.recap ? 1 : (step.phase == 3 ? 2 : 1);
+    } else if (step is DeterminantSarrusTransformation ||
+        step is DeterminantCrossProductTransformation) {
+      count = tracedProducts(step) ?? 1;
     } else {
       return const InstructionTimeline();
     }
