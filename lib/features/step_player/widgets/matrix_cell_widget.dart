@@ -97,7 +97,7 @@ class MatrixCellWidget extends StatelessWidget {
           break;
       }
     } else if (hasValueChanged) {
-      borderColor = colors.changed.withValues(alpha: 0.7);
+      borderColor = colors.changed.withValues(alpha: 0.85);
       borderWidth = 1.8;
     }
 

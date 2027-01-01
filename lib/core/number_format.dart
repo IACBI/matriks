@@ -60,7 +60,7 @@ String decimalLatex(Rational value) {
 }
 
 final _numericFraction = RegExp(r'\\frac\{(-?\d+)\}\{(\d+)\}');
-final _irrational = RegExp(r'\\(sqrt|arccos)');
+final _irrational = RegExp(r'\\(sqrt|arccos|cos)');
 
 /// [latex] with its numeric fractions in the decimal view. Closed forms with
 /// roots or cosines are left as they are: half a formula in decimals is

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:matriks/core/theme/app_theme.dart';
 import 'package:matriks/core/theme/math_colors.dart';
+import 'package:matriks/features/step_player/widgets/determinant_lines_painter.dart';
 
 double _contrast(Color a, Color b) {
   final x = a.computeLuminance(), y = b.computeLuminance();
@@ -66,6 +67,16 @@ void main() {
             reason: surface.key,
           );
         }
+      }
+      for (final (color, alpha, surface) in [
+        // Counted diagonals, a changed entry, the unit square's edge.
+        (math.positive, DeterminantLinesPainter.fadedAlpha, scheme.surfaceDim),
+        (math.negative, DeterminantLinesPainter.fadedAlpha, scheme.surfaceDim),
+        (math.changed, .85, scheme.surfaceDim),
+        (math.used, .85, scheme.surface),
+      ]) {
+        final drawn = Color.alphaBlend(color.withValues(alpha: alpha), surface);
+        expect(_contrast(drawn, surface), greaterThanOrEqualTo(3));
       }
       final field = theme.inputDecorationTheme.enabledBorder!;
       expect(field.borderSide.color, scheme.outline);

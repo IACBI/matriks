@@ -6,7 +6,7 @@ import 'sideways_scroll.dart';
 
 /// What a fraction written directly against it multiplies: a symbol, a
 /// bracket or a root. A space already separates "1/4 R₂".
-const _factor = r'(?:[A-Za-z(]|\\(?:sqrt|lambda|pi|mathbf))';
+const _factor = r'(?:[A-Za-z(√∛π]|\\(?:sqrt|lambda|pi|mathbf|cos|arccos|left))';
 
 // Inline prose uses readable symbols; complete formulas remain in MathText.
 //
@@ -247,8 +247,13 @@ String mathSemanticsLabel(String latex, {String repeating = 'repeating'}) {
           (m) => '√${operand(m[1]!)}',
         )
         .replaceAllMapped(
-          RegExp(r'\\frac\{([^{}]*)\}\{([^{}]*)\}'),
+          RegExp(r'\\frac\{([^{}]*)\}\{([^{}]*)\}(?!' + _factor + r')'),
           (m) => '${operand(m[1]!)}/${operand(m[2]!)}',
+        )
+        // √3/2i could be heard as √3/(2i).
+        .replaceAllMapped(
+          RegExp(r'\\frac\{([^{}]*)\}\{([^{}]*)\}'),
+          (m) => '(${operand(m[1]!)}/${operand(m[2]!)})',
         );
   }
   text = text

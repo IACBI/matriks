@@ -423,7 +423,7 @@ class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: surface,
         elevation: 0,
-        shape: shape,
+        shape: shape.copyWith(side: BorderSide(color: border)),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: surface,

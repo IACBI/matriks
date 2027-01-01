@@ -224,4 +224,9 @@ void main() {
     expect(formulas().join(), contains(r'0.1\overline{6}'));
     expect(formulas().join(), isNot(contains(r'\frac')));
   });
+
+  test('A cosine form keeps its fractions in the decimal view', () {
+    const form = r'\frac{1}{2} + 2\cos\left(\frac{8\pi}{9}\right)';
+    expect(decimalFractions(form), form);
+  });
 }

@@ -1144,6 +1144,12 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     required bool divided,
     required AppLocalizations? l10n,
   }) {
+    final spoken = widget.isDecimalView
+        ? mathSemanticsLabel(
+            decimalLatex(displayVal),
+            repeating: l10n?.mathRepeating ?? 'repeating',
+          )
+        : '$displayVal';
     final cell = SizedBox(
       width: cellWidth,
       height: cellHeight,
@@ -1161,8 +1167,8 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
         semanticLabel: pending
             ? (l10n?.matrixCellPendingLabel(r + 1, c + 1) ??
                   'Row ${r + 1}, column ${c + 1}, not calculated yet')
-            : (l10n?.matrixCellLabel(r + 1, c + 1, '$displayVal') ??
-                  'Row ${r + 1}, column ${c + 1}, $displayVal'),
+            : (l10n?.matrixCellLabel(r + 1, c + 1, spoken) ??
+                  'Row ${r + 1}, column ${c + 1}, $spoken'),
         // Reads the current callback when tapped, so a cell carried over
         // from an earlier update never calls a stale one.
         onTap: tappable ? () => widget.onCellTap?.call(r, c) : null,

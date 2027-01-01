@@ -258,6 +258,7 @@ void main() {
               reason: '$matrix',
             );
             for (final pair in pairs) {
+              expect(pair.eigenspaceBasis, isNotEmpty, reason: '$matrix');
               final field = pair.eigenvalue.field;
               for (final v in pair.eigenspaceBasis) {
                 expect(v.any((e) => !e.isZero), isTrue);

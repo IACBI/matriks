@@ -11,6 +11,10 @@ import '../../../core/theme/math_colors.dart';
 /// explanation below the matrix. Products already covered stay visible,
 /// faded, so the learner can see which diagonals have been counted.
 class DeterminantLinesPainter extends CustomPainter {
+  /// A counted diagonal still shows which entries it joined, so it keeps
+  /// 3:1 on every page; a thinner line sets it back instead.
+  static const fadedAlpha = .72;
+
   final int rows;
   final int cols;
   final double cellWidth;
@@ -106,9 +110,10 @@ class DeterminantLinesPainter extends CustomPainter {
         _drawPath(
           canvas,
           [for (final cell in cells) centre(cell)],
-          color.withValues(alpha: .3),
+          color.withValues(alpha: fadedAlpha),
           1,
           radius,
+          stroke: 1.5,
         );
       }
       return;
@@ -121,9 +126,10 @@ class DeterminantLinesPainter extends CustomPainter {
       _drawPath(
         canvas,
         [for (final cell in cells) centre(cell)],
-        p == index ? color : color.withValues(alpha: .3),
+        p == index ? color : color.withValues(alpha: fadedAlpha),
         p == index ? local : 1,
         radius,
+        stroke: p == index ? 3 : 1.5,
       );
     }
   }
@@ -133,11 +139,12 @@ class DeterminantLinesPainter extends CustomPainter {
     List<Offset> points,
     Color color,
     double reveal,
-    double radius,
-  ) {
+    double radius, {
+    double stroke = 2,
+  }) {
     final paint = Paint()
       ..color = color
-      ..strokeWidth = 2
+      ..strokeWidth = stroke
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
     for (var i = 0; i < points.length; i++) {

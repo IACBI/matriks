@@ -497,4 +497,15 @@ void main() {
     expect(mathSemanticsLabel(r'a \neq 0'), 'a ≠ 0');
     expect(mathSemanticsLabel(r'a \ne 0'), 'a ≠ 0');
   });
+
+  test('A screen reader hears what a fraction of a root multiplies', () {
+    expect(
+      mathSemanticsLabel(r'\frac{1}{2} + \frac{\sqrt{3}}{2}i'),
+      '1/2 + (√3/2)i',
+    );
+    expect(
+      mathSemanticsLabel(r'\frac{2}{3}\cos\left(\frac{2\pi}{9}\right)'),
+      '(2/3)cos(2π/9)',
+    );
+  });
 }
