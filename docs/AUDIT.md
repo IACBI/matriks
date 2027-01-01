@@ -86,7 +86,7 @@ Each item was confirmed in the code before it was accepted. "A", "B", "G" and "N
 | 24 | The topic glyph did not dispose its text painters | G, N | fixed |
 | 25 | One-off colours, radii and durations; duplicated badge, keypad and A/B switch; keypad heights that never applied | A, B, own | fixed |
 | 26 | The row outline was short on augmented matrices; hover was square on rounded cells; the quiz trophy used the pivot colour | B, own | fixed |
-| 27 | The Chinese word for a repeating decimal was not the mathematical one | B | open, needs approval 1 |
+| 27 | The Chinese word for a repeating decimal was not the mathematical one | B | fixed in the follow-up |
 | 28 | Two animation tests and the 625-matrix eigenvector test checked less than their names say | B, G | fixed; see R7 |
 | 29 | The offline worker had no automated test | A | fixed |
 | 30 | The README said only presentation preferences are stored; `docs/SECURITY_REVIEW.md` overstated the benchmark | A, G | fixed |
@@ -152,14 +152,15 @@ The release web build was captured in Chrome before and after: eight screens (ca
 |---|---|
 | `packages/matrix_engine` (solvers, rationals, number fields, tests) | reviewed |
 | `lib/` (all features, core, startup), five ARB files | reviewed |
-| `web/` and the offline worker | reviewed, and run in Chrome only |
+| `web/` and the offline worker | reviewed, and run in Chrome, Firefox and WebKit |
 | CI, Dependabot, pubspec and lock files | reviewed |
 | `android/`, `ios/`, `macos/`, `windows/`, `linux/` | partial: hand-edited files read; generated runner code skipped |
-| `tool/` | reviewed; the font and icon scripts were not run |
+| `tool/` | reviewed; of the font and icon scripts only `build_cjk_font.py` was run |
 | `test/` | partial: every file a change touched, and those named in findings |
 | Generated localizations, fonts, icons, build output | skipped as generated or binary |
 | Backend, database, authentication, background jobs | none exist |
-| Physical phones, screen readers, Firefox, Safari | not tested |
+| Physical phones, Safari, NVDA, Narrator, VoiceOver | not tested |
+| Firefox, WebKit, TalkBack on an emulator | partial; see the follow-up |
 | Spanish, Russian and Chinese wording by a native speaker | not checked |
 
 ## After the changes
@@ -183,11 +184,23 @@ Same machine and commands as the baseline, on the last code commit.
 
 The player may have become slightly slower: by about 0.4 ms per pump at the median, and 0.2 to 0.7 ms between single runs. A second comparison over six commits gave 1.6 to 2.0 ms for the old code and 2.0 to 2.2 ms for the new, with no single commit responsible. `flutter test tool/motion_benchmark_test.dart` measures debug pumps, not frame times on a device, and a frame at 60 Hz has 16.7 ms. The engine differences are within the variation between runs.
 
-## Needs approval
+## Follow-up
 
-Nothing here was done.
+The owner then asked for the open points to be settled where possible.
 
-1. **Chinese wording.** 黑板 (chalkboard) and 循环小数 (repeating decimal) need characters the bundled font subset lacks. That means downloading Noto Sans SC and running `tool/build_cjk_font.py`.
-2. **Android backup.** The manifest leaves Android's automatic backup on, so the learner's preferences and progress can be copied to their Google account, while Settings says that they stay on the device. Either turn backup off, which loses progress when the phone is replaced, or change the sentence in five languages.
-3. **Android signing and store release**, as described in [PUBLISHING.md](PUBLISHING.md).
-4. **Dependabot for Gradle.** It watches the actions and Dart packages, not the Android build files.
+| Point | Result |
+|---|---|
+| Chinese wording | 黑板 and 循环节 are in, with a rebuilt `MatriksCJK` subset. The source is Noto Sans SC from `github.com/google/fonts` (OFL 1.1). |
+| Spanish, Russian and Chinese | One AI reviewer per language compared all 405 strings with the English. 18, 37 and 30 strings were corrected, among them some that said something untrue, such as a whole row becoming zero instead of one entry. No native speaker has read them. |
+| Android backup | Cloud backup is off. On an Android 16 emulator, the old release build restored the learner's theme after a reinstall and the new one restored nothing. |
+| Dependabot | Watches the Gradle files too, without major versions. |
+| Two tabs writing at once | A Web Lock orders the writes. Six simultaneous changes in two tabs: all kept in Chrome, Firefox and WebKit. With the lock removed, Chrome lost four of the six. |
+| Firefox and Safari | Solving a lesson, the tabs, saving, reloading and opening offline work in Playwright's Firefox 153 and WebKit 26 builds on Windows. That Firefox needed its content sandbox turned off, and it crashed now and then after several page loads, also without the offline worker. Safari itself was not available. |
+| Screen reader | TalkBack 16 on the Android emulator reads the lesson in order. Matrix entries are spoken with position, value and role ("Row 1, column 1, value 1, Pivot"), and a double tap activates the focused button. Only the first lesson was heard this way. |
+
+The browser checks of the lock are not in the test suite: `flutter test --platform chrome` could not load even an empty test on this machine.
+
+## Needs the owner
+
+1. **Android signing and store release**, as described in [PUBLISHING.md](PUBLISHING.md).
+2. **Checks by people:** a physical phone, Safari on a Mac or iPhone, daily use of a screen reader, and native speakers of Spanish, Russian and Chinese.

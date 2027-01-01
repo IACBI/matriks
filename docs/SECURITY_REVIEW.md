@@ -63,6 +63,7 @@ It is not shipped. The app never turns input into HTML or script, so there is no
 
 **Platforms**
 
+- Android's cloud backup gets nothing: `backup_rules.xml` and `data_extraction_rules.xml` exclude every directory of the app.
 - The Android release manifest requests no permission. INTERNET appears only in the debug and profile manifests. Code and resource shrinking are on by Flutter's default.
 - The macOS release build is sandboxed without network access. iOS has no transport security exception.
 - `*.jks`, `*.keystore` and `key.properties` are git-ignored.

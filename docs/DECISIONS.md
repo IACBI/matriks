@@ -20,13 +20,13 @@ Why the project is the way it is, where the code alone does not say. Dated audit
 - **Turkish suffixes never follow a placeholder.** The suffix depends on how the number is read (1'i, 2'yi, 3'ü), so the sentence puts it on the next noun.
 - **Search folds ı and i together** but not и and й, which are different letters.
 - **Preferences that cannot be read are not overwritten.** They may hold progress. A change made meanwhile is kept in memory, Settings says that it is not saved, and the next change tries again.
-- **Two open tabs merge their preferences one write at a time.** Each write reads the store first and adds only what changed. Two tabs that write within the same few milliseconds can still lose one change, because browser storage has no transaction.
+- **Two open tabs merge their preferences one write at a time.** Each write reads the store first and adds only what changed, under a Web Lock that all tabs share. The tab keeps the lock for 100 ms after writing, because a browser can grant it to another tab before that tab sees the write. A browser without Web Locks writes unprotected, and two writes within the same few milliseconds can then lose one change.
 - **Matrices and quiz answers are never saved.** Only preferences, the last topic and the finished topics are.
+- **Android's cloud backup holds nothing,** because Settings says that preferences and progress stay on the device. A direct transfer to a new phone still carries them on Android 12 and newer. On Android 11 and older the same rule covers both, so there they do not move. iOS and macOS are not covered: their own backups include an app's preferences.
 
 - **Chalkboard is a dark theme, not a third brightness.** The platform knows only light and dark, so choosing it sets the dark mode and its palette together. That also keeps older saved settings valid.
 - **Bottom navigation labels shrink at large text** instead of wrapping or being cut. The icon and the screen-reader label do not change.
 - **The decimal view leaves worked arithmetic in fractions.** A step that divides by 3 is easier to follow as `1/3` than as a repeating decimal; the values it produces are shown as decimals.
-- **The Chinese names of the chalkboard theme (自习, "self-study") and of a repeating decimal (重复) are second choices.** The usual words need characters that the bundled `MatriksCJK` subset lacks, and rebuilding it needs the Noto Sans SC source font.
 
 ## Web and delivery
 
