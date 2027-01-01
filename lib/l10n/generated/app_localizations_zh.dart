@@ -70,7 +70,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get topicRankNullity => '秩与零化度';
 
   @override
-  String get topicRankNullityDesc => '计算秩与零空间维数，验证它们的和。';
+  String get topicRankNullityDesc => '计算矩阵的秩与零化度，并验证秩－零化度定理。';
 
   @override
   String get topicEigen => '特征值与特征向量';
@@ -103,10 +103,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get matrixB => '矩阵 B';
 
   @override
-  String get rows => '行';
+  String get rows => '行数';
 
   @override
-  String get cols => '列';
+  String get cols => '列数';
 
   @override
   String get size => '大小';
@@ -304,7 +304,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get det_sarrus_pos_title => '萨吕斯：正向对角线';
+  String get det_sarrus_pos_title => '萨吕斯法则：带正号的对角线';
 
   @override
   String det_sarrus_pos_desc(Object p1, Object p2, Object p3, Object total) {
@@ -312,7 +312,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get det_sarrus_neg_title => '萨吕斯：反向对角线';
+  String get det_sarrus_neg_title => '萨吕斯法则：带负号的对角线';
 
   @override
   String det_sarrus_neg_desc(Object n1, Object n2, Object n3, Object total) {
@@ -324,7 +324,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String det_sarrus_final_desc(Object det, Object neg, Object pos) {
-    return '行列式 = 正向 − 反向：($pos) − ($neg) = $det。';
+    return '行列式 = 带正号的对角线之和 − 带负号的对角线之和：($pos) − ($neg) = $det。';
   }
 
   @override
@@ -420,7 +420,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get error_inverse_not_square => '该运算需要方阵。';
 
   @override
-  String get error_dimension_mismatch_add => '矩阵维度必须相同。';
+  String get error_dimension_mismatch_add => '两个矩阵的行数和列数必须分别相同，才能相加。';
 
   @override
   String get error_dimension_mismatch_multiply => 'A 的列数必须等于 B 的行数。';
@@ -468,7 +468,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String eigen_trace_det_desc(Object det, Object trace) {
-    return '对于 2×2：λ² − tr(A)λ + det(A) = 0，迹为 $trace，行列式为 $det。';
+    return '对于 2×2 矩阵，特征方程为 λ² − tr(A)λ + det(A) = 0，迹为 $trace，行列式为 $det。';
   }
 
   @override
@@ -499,7 +499,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String eigen_3x3_poly_desc(Object det, Object poly, Object trace) {
-    return '对于 3×3：$poly，迹为 $trace，行列式为 $det。';
+    return '对于 3×3 矩阵，特征方程为 $poly，迹为 $trace，行列式为 $det。';
   }
 
   @override
@@ -514,12 +514,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String eigen_roots_cardano_desc(Object poly) {
-    return '$poly 没有有理根，判别式为负：有一个实特征值和一对共轭复特征值。用 Cardano 方法可以得到这三个根的精确值，写在矩阵上方。';
+    return '$poly 没有有理根，判别式为负：有一个实特征值和一对共轭复特征值。用 卡尔达诺公式可以得到这三个根的精确值，写在矩阵上方。';
   }
 
   @override
   String eigen_roots_trig_desc(Object poly) {
-    return '$poly 没有有理根，判别式为正：有三个不同的实特征值。此时 Cardano 方法需要对复数开立方，因此精确根用 cos 表示，写在矩阵上方。';
+    return '$poly 没有有理根，判别式为正：有三个不同的实特征值。此时 卡尔达诺公式需要对复数开立方，因此精确根用 cos 表示，写在矩阵上方。';
   }
 
   @override
@@ -539,7 +539,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String eigen_vector_cubic_desc(Object index, Object poly, Object vector) {
-    return 'λ_$index 是三次方程 $poly = 0 的一个根，这个三次式在有理数上不能分解；它的精确值写在矩阵上方，表格中仍显示 A。用 λ 表示求解 (A − λI)v = 0 得到 $vector，这个结果对该三次方程的每个根都成立。';
+    return 'λ_$index 是三次方程 $poly = 0 的一个根，这个三次式在有理数上不能分解；它的精确值写在矩阵上方，表格中仍显示 A。求解 (A − λI)v = 0，并用 λ 表示结果，得到 $vector；这个结果对该三次方程的每个根都成立。';
   }
 
   @override
@@ -623,7 +623,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get practiceCorrect => '回答正确！';
 
   @override
-  String get practiceIncorrect => '来看看这个答案';
+  String get practiceIncorrect => '回答错误';
 
   @override
   String get practiceNext => '下一题';
@@ -701,7 +701,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stepAlreadyReducedTitle => '已为所需形式';
 
   @override
-  String get stepAlreadyReducedDesc => '无需行运算，所示矩阵即为结果。';
+  String get stepAlreadyReducedDesc => '无需行变换，所示矩阵即为结果。';
 
   @override
   String get keyPreviousCell => '上一个元素';
@@ -806,16 +806,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String guideEliminateResult(String column, String value) {
-    return '第 $column 列现在为 $value，解集保持不变。';
+    return '第 $column 列的元素现在为 $value，解集保持不变。';
   }
 
   @override
   String guideScaleSource(String row, String factor) {
-    return '将第 $row 行的所有元素乘以同一个非零倍数：$factor。';
+    return '将第 $row 行的所有元素乘以同一个非零数：$factor。';
   }
 
   @override
-  String get guideScaleApply => '将倍数应用到整行，而不仅是主元。';
+  String get guideScaleApply => '整行的每个元素都要乘以这个数，而不仅是主元。';
 
   @override
   String get guideScaleResult => '比较倍乘前后的每个元素。';
@@ -841,7 +841,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String guideDotResult(String row, String column) {
-    return '和位于第 $row 行第 $column 列。';
+    return '所得的和就是第 $row 行第 $column 列的元素。';
   }
 
   @override
@@ -900,7 +900,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guideDotReason => 'C 的一个元素使用 A 的整行与 B 的整列。对应元素相乘，再求和。';
 
   @override
-  String get guideDetReason => '行列式衡量有向面积或体积的缩放。加上正项，减去负项；行列式为零表示变换会损失维度。';
+  String get guideDetReason =>
+      '行列式衡量有向面积或体积的缩放。加上标有 + 的乘积，减去标有 − 的乘积；行列式为零表示变换至少使空间降低一维。';
 
   @override
   String get settings => '设置';
@@ -927,7 +928,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get darkTheme => '深色';
 
   @override
-  String get chalkboardTheme => '自习';
+  String get chalkboardTheme => '黑板';
 
   @override
   String get solutionModeLabel => '解答视图';
@@ -1053,10 +1054,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checkInverse => 'A 乘以它的逆矩阵得到单位矩阵。';
 
   @override
-  String get checkDetRows => '通过行化简化为三角矩阵得到相同的值。';
+  String get checkDetRows => '用行变换化为三角矩阵，得到相同的值。';
 
   @override
-  String get checkDetCofactor => '按第一行的余子式展开得到相同的值。';
+  String get checkDetCofactor => '按第一行的代数余子式展开，得到相同的值。';
 
   @override
   String get checkLu => 'L 乘以 U 得回 A，行的顺序由 P 记录。';
@@ -1087,7 +1088,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get eigenCubicNote =>
-      '特征多项式有一个在有理数上不能分解的三次因式。它的根用 Cardano 方法或 cos 精确表示，特征向量则写成 λ 的多项式。';
+      '特征多项式有一个在有理数上不能分解的三次因式。它的根用 卡尔达诺公式或 cos 精确表示，特征向量则写成 λ 的多项式。';
 
   @override
   String get guideAddSource => '对应 A 和 B 中的相同位置。';
@@ -1102,7 +1103,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get quizQ1QuestionTitle => '高斯消元：主元与消元';
 
   @override
-  String get quizQ1Prompt => '主元位于 (1,1)。哪种运算能将第 2 行首元素消为零？';
+  String get quizQ1Prompt => '主元位于 (1,1)。哪种初等行变换能将第 2 行首元素消为零？';
 
   @override
   String get quizQ1Explanation => '目标元素为 2，主元为 1。减去第一行的两倍，得到 2 − 2×1 = 0。';
@@ -1207,7 +1208,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get quizQ5Hint => '对角线下方全为零时，直接将对角线元素相乘。';
 
   @override
-  String get quizQ5Feedback0 => '需要相乘，对角线之和是矩阵的迹。';
+  String get quizQ5Feedback0 => '需要相乘；对角线元素之和是矩阵的迹。';
 
   @override
   String get quizQ5Feedback1 => '2×3×4 = 24。';
@@ -1248,7 +1249,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get genDetFeedbackOrder => '顺序反了：应先取主对角线，所以符号相反。';
 
   @override
-  String get genElimTitle => '选择乘数';
+  String get genElimTitle => '选择倍数';
 
   @override
   String get genElimPrompt => '哪个行变换能使第 2 行的第一个元素变为零？';
@@ -1258,7 +1259,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String genElimExplanation(String entry, String pivot, String factor) {
-    return '乘数等于元素除以主元：$entry ÷ $pivot = $factor。减去第 1 行的 $factor 倍，该元素变为 0。';
+    return '倍数等于元素除以主元：$entry ÷ $pivot = $factor。减去第 1 行的 $factor 倍，该元素变为 0。';
   }
 
   @override
@@ -1340,7 +1341,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get multiplyRowsLocked => 'B 的行数与 A 的列数相同，因此 A × B 有定义。';
 
   @override
-  String get lessonComplete => '课程完成';
+  String get lessonComplete => '本课完成';
 
   @override
   String get lessonCompleteHint => '查看结果、重看本课，或用你自己的矩阵继续。';
@@ -1366,7 +1367,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transformShortcutsHint => '键盘：空格播放或倒放，S 剪切，P 投影，R 单位矩阵。';
 
   @override
-  String get transformLegendOriginal => '浅色网格：变换前的平面。';
+  String get transformLegendOriginal => '颜色较淡的网格：变换前的平面。';
 
   @override
   String get transformLegendEigen => '虚线：实特征向量方向，变换后仍在自身所在直线上。';
@@ -1425,7 +1426,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guideDetRecapResult => '差值就是行列式。';
 
   @override
-  String get mathRepeating => '重复';
+  String get mathRepeating => '循环节';
 
   @override
   String get systemNoSolution => '方程组无解';

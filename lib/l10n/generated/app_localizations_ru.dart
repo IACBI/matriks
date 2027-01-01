@@ -25,7 +25,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get categoryAll => 'Все темы';
 
   @override
-  String get categoryElimination => 'Исключение и системы';
+  String get categoryElimination => 'Метод Гаусса и системы';
 
   @override
   String get categoryAlgebra => 'Алгебра матриц';
@@ -50,11 +50,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Получите приведённый ступенчатый вид с единичными ведущими элементами.';
 
   @override
-  String get topicLinearSystems => 'Линейные системы (Ax = b)';
+  String get topicLinearSystems => 'Системы линейных уравнений (Ax = b)';
 
   @override
   String get topicLinearSystemsDesc =>
-      'Определите, имеет ли система одно, бесконечно много решений или ни одного.';
+      'Определите, имеет ли система единственное решение, бесконечно много решений или не имеет решений.';
 
   @override
   String get topicDeterminant => 'Определитель';
@@ -241,7 +241,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String step_row_swap_title(Object rowA, Object rowB) {
-    return 'Поменять строки $rowA и $rowB';
+    return 'Поменять местами строки $rowA и $rowB';
   }
 
   @override
@@ -251,7 +251,7 @@ class AppLocalizationsRu extends AppLocalizations {
     Object rowA,
     Object rowB,
   ) {
-    return 'Меняем строки $rowA и $rowB, чтобы поставить ненулевой ведущий элемент ($pivot) в столбец $col.';
+    return 'Меняем местами строки $rowA и $rowB, чтобы поставить ненулевой ведущий элемент ($pivot) в столбец $col.';
   }
 
   @override
@@ -288,23 +288,25 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get det_2x2_main_diagonal_title => 'Произведение главной диагонали';
+  String get det_2x2_main_diagonal_title =>
+      'Произведение элементов главной диагонали';
 
   @override
   String det_2x2_main_diagonal_desc(Object a, Object d, Object product) {
-    return 'Перемножаем главную диагональ: $a · $d = $product.';
+    return 'Перемножаем элементы главной диагонали: $a · $d = $product.';
   }
 
   @override
-  String get det_2x2_anti_diagonal_title => 'Произведение побочной диагонали';
+  String get det_2x2_anti_diagonal_title =>
+      'Произведение элементов побочной диагонали';
 
   @override
   String det_2x2_anti_diagonal_desc(Object b, Object c, Object product) {
-    return 'Перемножаем побочную диагональ: $b · $c = $product.';
+    return 'Перемножаем элементы побочной диагонали: $b · $c = $product.';
   }
 
   @override
-  String get det_2x2_final_title => 'Результат определителя';
+  String get det_2x2_final_title => 'Значение определителя';
 
   @override
   String det_2x2_final_desc(Object anti, Object det, Object main) {
@@ -312,23 +314,23 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get det_sarrus_pos_title => 'Саррюс: положительные диагонали';
+  String get det_sarrus_pos_title => 'Правило Саррюса: положительные диагонали';
 
   @override
   String det_sarrus_pos_desc(Object p1, Object p2, Object p3, Object total) {
-    return 'Сумма нисходящих произведений: $p1 + $p2 + $p3 = $total.';
+    return 'Сумма произведений по нисходящим диагоналям: $p1 + $p2 + $p3 = $total.';
   }
 
   @override
-  String get det_sarrus_neg_title => 'Саррюс: отрицательные диагонали';
+  String get det_sarrus_neg_title => 'Правило Саррюса: отрицательные диагонали';
 
   @override
   String det_sarrus_neg_desc(Object n1, Object n2, Object n3, Object total) {
-    return 'Сумма восходящих произведений: $n1 + $n2 + $n3 = $total.';
+    return 'Сумма произведений по восходящим диагоналям: $n1 + $n2 + $n3 = $total.';
   }
 
   @override
-  String get det_sarrus_final_title => 'Результат определителя';
+  String get det_sarrus_final_title => 'Значение определителя';
 
   @override
   String det_sarrus_final_desc(Object det, Object neg, Object pos) {
@@ -354,7 +356,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get det_diagonal_product_title =>
-      'Диагональное произведение треугольной матрицы';
+      'Произведение диагональных элементов треугольной матрицы';
 
   @override
   String det_diagonal_product_desc(Object det, Object diagonals, Object sign) {
@@ -606,12 +608,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String lu_swap_desc(Object rowA, Object rowB) {
-    return 'Ведущий элемент равен 0. Меняем строки $rowA и $rowB; нужна матрица перестановки P. Множители, уже записанные в L, переставляются вместе со своими строками.';
+    return 'Ведущий элемент равен 0. Меняем местами строки $rowA и $rowB; нужна матрица перестановки P. Множители, уже записанные в L, переставляются вместе со своими строками.';
   }
 
   @override
   String lu_elim_title(Object source, Object target) {
-    return 'Обнулить строку $target с помощью строки $source';
+    return 'Обнулить элемент строки $target с помощью строки $source';
   }
 
   @override
@@ -649,7 +651,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get practiceCorrect => 'Верный ответ!';
 
   @override
-  String get practiceIncorrect => 'Разберём этот ответ';
+  String get practiceIncorrect => 'Неверный ответ';
 
   @override
   String get practiceNext => 'Следующий вопрос';
@@ -714,7 +716,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String inputInvalid(String matrix, int row, int column) {
-    return 'Проверьте матрицу $matrix, строку $row, столбец $column. Введите полное число; знаменатель не может быть нулём.';
+    return 'Проверьте матрицу $matrix, строку $row, столбец $column. Введите число полностью; знаменатель не может быть равен нулю.';
   }
 
   @override
@@ -766,7 +768,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get basisVectors => 'Преобразованные базисные векторы';
 
   @override
-  String get targetDeterminant => 'Целевой определитель';
+  String get targetDeterminant => 'Определитель итоговой матрицы';
 
   @override
   String matrixCellLabel(int row, int column, String value) {
@@ -835,7 +837,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String guideEliminateResult(String column, String value) {
-    return 'В столбце $column теперь $value. Множество решений сохраняется.';
+    return 'Элемент в столбце $column теперь равен $value. Множество решений сохраняется.';
   }
 
   @override
@@ -873,7 +875,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String guideDotResult(String row, String column) {
-    return 'Сумма занимает строку $row, столбец $column.';
+    return 'Сумма — это элемент в строке $row, столбце $column.';
   }
 
   @override
@@ -881,7 +883,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get guideDetApply =>
-      'Следите за одним произведением за раз и проверяйте множители.';
+      'Произведения выделяются по одному. Множители показаны под матрицей.';
 
   @override
   String get guideDetResult => 'Их сумма — вклад этой группы в определитель.';
@@ -908,7 +910,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String guideEliminateReason(String entry, String pivot, String ratio) {
-    return 'Целевой элемент $entry ÷ ведущий $pivot = $ratio. Вычтите исходную строку, умноженную на это число, чтобы получить ноль.';
+    return 'Целевой элемент $entry ÷ ведущий $pivot = $ratio. Вычтите ведущую строку, умноженную на это число, чтобы получить ноль.';
   }
 
   @override
@@ -935,7 +937,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get guideDetReason =>
-      'Определитель задаёт изменение ориентированной площади или объёма. Сложите произведения + и вычтите −; ноль означает потерю хотя бы одного измерения.';
+      'Определитель показывает, во сколько раз изменяется ориентированная площадь или объём. Сложите произведения + и вычтите −; ноль означает потерю хотя бы одного измерения.';
 
   @override
   String get settings => 'Настройки';
@@ -999,7 +1001,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get hiddenExplanation => 'Скрыто';
 
   @override
-  String get predictionLabel => 'Вопросы на прогноз';
+  String get predictionLabel => 'Вопросы «Что будет дальше?»';
 
   @override
   String get predictionHelp => 'Необязательные вопросы в учебных примерах.';
@@ -1081,7 +1083,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Настройки и пройденные уроки хранятся на этом устройстве. Матрицы и ответы в тестах не сохраняются.';
 
   @override
-  String get resultExact => 'Точно';
+  String get resultExact => 'Точный результат';
 
   @override
   String get checkTitle => 'Проверка результата';
@@ -1122,7 +1124,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get seeAsTransform => 'Показать как преобразование';
 
   @override
-  String get resultComplete => 'Полностью';
+  String get resultComplete => 'Полный результат';
 
   @override
   String get resultUnsupported => 'Не поддерживается';
@@ -1149,7 +1151,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get guideAddResult => 'Их сумма занимает ту же позицию в C.';
 
   @override
-  String get quizQ1QuestionTitle => 'Гаусс: ведущий элемент и исключение';
+  String get quizQ1QuestionTitle => 'Метод Гаусса: ведущий элемент и обнуление';
 
   @override
   String get quizQ1Prompt =>
@@ -1264,10 +1266,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get quizQ5Prompt =>
-      'У треугольной матрицы перемножьте главную диагональ. Чему равен det(A)?';
+      'Определитель верхнетреугольной матрицы равен произведению элементов главной диагонали. Чему равен det(A)?';
 
   @override
-  String get quizQ5Explanation => 'Произведение главной диагонали: 2×3×4 = 24.';
+  String get quizQ5Explanation =>
+      'Произведение элементов главной диагонали: 2×3×4 = 24.';
 
   @override
   String get quizQ5Hint =>
@@ -1275,7 +1278,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get quizQ5Feedback0 =>
-      'Диагональ нужно перемножить; сумма — это след.';
+      'Диагональные элементы нужно перемножить; их сумма — это след.';
 
   @override
   String get quizQ5Feedback1 => '2×3×4 = 24.';
@@ -1296,7 +1299,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get genDetHint =>
-      'Для матрицы 2×2 из произведения главной диагонали вычтите произведение другой диагонали: ad − bc.';
+      'Для матрицы 2×2 из произведения элементов главной диагонали вычтите произведение элементов побочной: ad − bc.';
 
   @override
   String genDetExplanation(
@@ -1454,7 +1457,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get transformShortcutsHint =>
-      'Клавиатура: Пробел — воспроизвести или обратно, S — сдвиг, P — проекция, R — единичная.';
+      'Клавиатура: Пробел — воспроизвести вперёд или назад, S — сдвиг, P — проекция, R — единичная матрица.';
 
   @override
   String get transformLegendOriginal =>
@@ -1504,7 +1507,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get guideDiagSource =>
-      'Матрица теперь верхнетреугольная, поэтому её определитель — произведение диагонали.';
+      'Матрица теперь верхнетреугольная, поэтому её определитель равен произведению диагональных элементов.';
 
   @override
   String get guideDiagApply =>
@@ -1512,7 +1515,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get guideDiagResult =>
-      'Исключение строк не меняет определитель, поэтому это произведение — det исходной матрицы.';
+      'Обнуление элементов с помощью строк не изменило определитель, поэтому это произведение равно определителю исходной матрицы.';
 
   @override
   String get guideDetRecapSource => 'Обе суммы известны из предыдущих шагов.';
