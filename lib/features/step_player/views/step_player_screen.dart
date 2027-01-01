@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,6 +8,7 @@ import '../../../l10n/generated/app_localizations.dart';
 
 import 'package:matrix_engine/matrix_engine.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/math_text.dart';
 import '../../settings/cubit/settings_cubit.dart';
 import '../cubit/player_cubit.dart';
@@ -161,6 +164,7 @@ class _StepPlayerViewState extends State<_StepPlayerView>
             showModalBottomSheet(
               context: context,
               isScrollControlled: true,
+              sheetAnimationStyle: AppTheme.sheetMotion(context),
               useSafeArea: true,
               backgroundColor: Colors.transparent,
               builder: (ctx) => SingleChildScrollView(
@@ -233,13 +237,13 @@ class _StepPlayerViewState extends State<_StepPlayerView>
           // Converted here rather than at each display: the heading, the card and
           // the step list all show this as prose, and a title carrying TeX reached
           // the heading unconverted when only the card was wrapped.
-          final title = readableMathProse(
-            localizedStepText(
-              l10n,
-              currentStep.titleKey,
-              currentStep.titleParams,
-            ),
-          );
+          final titles = [
+            for (final step in state.solution.steps)
+              readableMathProse(
+                localizedStepText(l10n, step.titleKey, step.titleParams),
+              ),
+          ];
+          final title = titles[state.currentStepIndex];
           final description = localizedStepText(
             l10n,
             currentStep.explanationKey,
@@ -486,8 +490,9 @@ class _StepPlayerViewState extends State<_StepPlayerView>
                                   header: true,
                                   headingLevel: 2,
                                   liveRegion: true,
-                                  child: Text(
+                                  child: _StepTitle(
                                     title,
+                                    titles: titles,
                                     style: isWideScreen
                                         ? Theme.of(context)
                                               .textTheme
@@ -558,17 +563,7 @@ class _StepPlayerViewState extends State<_StepPlayerView>
                         state.mode == SolutionMode.guided && !prediction,
                     currentStepIndex: state.currentStepIndex,
                     totalSteps: state.totalSteps,
-                    stepTitles: state.solution.steps
-                        .map(
-                          (step) => readableMathProse(
-                            localizedStepText(
-                              l10n,
-                              step.titleKey,
-                              step.titleParams,
-                            ),
-                          ),
-                        )
-                        .toList(),
+                    stepTitles: titles,
                     onOpenSteps: playerCubit.pause,
                     isPlaying: state.isAnimating,
                     playbackSpeed: state.playbackSpeed,
@@ -589,6 +584,40 @@ class _StepPlayerViewState extends State<_StepPlayerView>
       ),
     );
   }
+}
+
+/// The step's title, as tall as the tallest of the lesson's [titles]: one
+/// that wraps to a second line would push the matrix down for its step.
+class _StepTitle extends StatelessWidget {
+  final String title;
+  final List<String> titles;
+  final TextStyle? style;
+
+  const _StepTitle(this.title, {required this.titles, required this.style});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final painter = TextPainter(
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        locale: Localizations.maybeLocaleOf(context),
+      );
+      final effective = DefaultTextStyle.of(context).style.merge(style);
+      var height = 0.0;
+      for (final text in titles.toSet()) {
+        painter
+          ..text = TextSpan(text: text, style: effective)
+          ..layout(maxWidth: constraints.maxWidth);
+        height = max(height, painter.height);
+      }
+      painter.dispose();
+      return ConstrainedBox(
+        constraints: BoxConstraints(minHeight: height),
+        child: Text(title, style: style),
+      );
+    },
+  );
 }
 
 /// Shown under the explanation once the last step has finished.

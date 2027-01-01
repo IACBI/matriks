@@ -14,6 +14,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import 'determinant_lines_painter.dart';
 import 'matrix_cell_widget.dart';
 import 'multiplication_sources.dart';
+import 'raised_flex.dart';
 import 'row_swap_brackets_painter.dart';
 import 'step_card.dart';
 import 'instruction_timeline.dart';
@@ -37,10 +38,15 @@ class MatrixLayoutHint {
   /// Some step swaps rows and draws its connector beside the matrix.
   final bool reserveSwapLane;
 
+  /// Some row operation uses a fraction, whose formula is taller than one
+  /// with a whole number or a swap's.
+  final bool reserveFormulaHeight;
+
   const MatrixLayoutHint({
     this.minimumDigits = 1,
     this.reserveOperationWidth = false,
     this.reserveSwapLane = false,
+    this.reserveFormulaHeight = false,
   });
 
   factory MatrixLayoutHint.forSolution(
@@ -50,6 +56,7 @@ class MatrixLayoutHint {
     var digits = 1;
     var operation = false;
     var swap = false;
+    var fraction = false;
     for (final step in solution.steps) {
       for (final snapshot in [step.matrixBefore, step.matrixAfter]) {
         digits = math.max(digits, _widestEntry(snapshot, decimal));
@@ -64,11 +71,19 @@ class MatrixLayoutHint {
           t is AdjugateTransformation ||
           t is MatrixScaleTransformation;
       swap = swap || t is RowSwapTransformation;
+      fraction =
+          fraction ||
+          switch (t) {
+            RowEliminationTransformation(:final factor) => !factor.isInteger,
+            RowScaleTransformation(:final scalar) => !scalar.isInteger,
+            _ => false,
+          };
     }
     return MatrixLayoutHint(
       minimumDigits: digits,
       reserveOperationWidth: operation,
       reserveSwapLane: swap,
+      reserveFormulaHeight: fraction,
     );
   }
 
@@ -77,11 +92,16 @@ class MatrixLayoutHint {
       other is MatrixLayoutHint &&
       other.minimumDigits == minimumDigits &&
       other.reserveOperationWidth == reserveOperationWidth &&
-      other.reserveSwapLane == reserveSwapLane;
+      other.reserveSwapLane == reserveSwapLane &&
+      other.reserveFormulaHeight == reserveFormulaHeight;
 
   @override
-  int get hashCode =>
-      Object.hash(minimumDigits, reserveOperationWidth, reserveSwapLane);
+  int get hashCode => Object.hash(
+    minimumDigits,
+    reserveOperationWidth,
+    reserveSwapLane,
+    reserveFormulaHeight,
+  );
 }
 
 int _widestEntry(MatrixSnapshot snapshot, bool decimal) {
@@ -435,7 +455,9 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     );
     final termCount = trans is MatrixElementMultiplicationTransformation
         ? trans.rowElements.length
-        : lesson.progressiveCount;
+        // The total after the products is not a product: it appears with the
+        // result, so every line shows while its own diagonal is traced.
+        : tracedProducts(trans) ?? lesson.progressiveCount;
     final changing = changingColumns(
       trans,
       widget.snapshotBefore,
@@ -605,8 +627,13 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Column(
-                              mainAxisSize: MainAxisSize.min,
+                            RaisedFlex(
+                              direction: Axis.vertical,
+                              raised:
+                                  trans is RowSwapTransformation &&
+                                      !reduceMotion
+                                  ? {trans.rowA, trans.rowB}
+                                  : const {},
                               children: List.generate(widget.snapshot.rows, (
                                 r,
                               ) {
@@ -618,18 +645,23 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                                 );
                                 final (:cells, row: rowWidget) = rows[r];
                                 if (trans is AdjugateTransformation &&
-                                    !reduceMotion &&
-                                    progress < 1) {
+                                    !reduceMotion) {
                                   return _adjugateRow(r, cells, progress);
                                 }
 
                                 if (trans is! RowSwapTransformation ||
-                                    reduceMotion) {
+                                    reduceMotion ||
+                                    (r != trans.rowA && r != trans.rowB)) {
                                   return rowWidget;
                                 }
+                                // New for each swap: the slots already hold
+                                // the other row's values, and a cell kept
+                                // from the step before would fade from one to
+                                // the other while it stands elsewhere.
                                 return Transform.translate(
+                                  key: ValueKey((widget.stepIndex, trans, r)),
                                   offset: rowOffset,
-                                  child: rowWidget,
+                                  child: _movingBackdrop(rowWidget),
                                 );
                               }),
                             ),
@@ -678,6 +710,14 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                                   transformation: trans!,
                                   progress: progress,
                                   colors: colors,
+                                  valueWidth:
+                                      _widestEntry(
+                                        widget.snapshot,
+                                        widget.isDecimalView,
+                                      ) *
+                                      _fontSize *
+                                      .55 *
+                                      scale,
                                   showAll: reduceMotion,
                                   copiedColumnsGap: sarrusCopies
                                       ? _sarrusGap
@@ -727,6 +767,10 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                 return _explanationCache.putIfAbsent(
                   (phase, active, announce),
                   () => InstructionExplanation(
+                    // A new step starts with its own sentence. Fading the
+                    // last one out would show it under the new title, and
+                    // move the page again once its lines are gone.
+                    key: ValueKey((widget.stepIndex, widget.animationRevision)),
                     lesson: lesson,
                     phase: phase,
                     activeCalculation: active,
@@ -957,6 +1001,29 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     });
   }
 
+  /// How far a swapped row leans aside on its way: the room between the cells
+  /// and the brackets, so it never covers one or leaves the scene.
+  static const _swapBend = 8.0;
+
+  /// What [child] passes over stays hidden behind it. The cells are tinted
+  /// but see-through, and numbers showing through numbers cannot be read.
+  Widget _movingBackdrop(Widget child) => Stack(
+    children: [
+      Positioned.fill(
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            ),
+          ),
+        ),
+      ),
+      child,
+    ],
+  );
+
   /// Calculates physical curved vertical translation for Row Swap
   Offset _computeRowOffset(
     int r,
@@ -980,7 +1047,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
       // At progress = 1: offset is 0.0 (snapped into topRow).
       final dy = deltaY * (1.0 - curved);
       // Curve to the right during transit
-      final dx = 26.0 * math.sin(curved * math.pi);
+      final dx = _swapBend * math.sin(curved * math.pi);
       return Offset(dx, dy);
     } else {
       // Row slot bottomRow contains matrixAfter.row(bottomRow) which came from topRow.
@@ -988,7 +1055,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
       // At progress = 1: offset is 0.0 (snapped into bottomRow).
       final dy = -deltaY * (1.0 - curved);
       // Curve to the left during transit
-      final dx = -26.0 * math.sin(curved * math.pi);
+      final dx = -_swapBend * math.sin(curved * math.pi);
       return Offset(dx, dy);
     }
   }
@@ -1257,19 +1324,25 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     return null;
   }
 
-  /// Adjugate motion: the two diagonal entries travel along the diagonal to
-  /// each other's place, bending apart so they never cover each other.
+  /// Adjugate motion: the two diagonal entries travel to each other's place,
+  /// one over the top and one under the bottom, so that they overlap only
+  /// briefly.
   Widget _adjugateRow(int r, List<Widget> cells, double progress) {
     final eased = Curves.easeInOutCubic.transform(progress);
     final direction = r == 0 ? 1.0 : -1.0;
     final travel = Offset(cellWidth, cellHeight) * direction * (1 - eased);
-    final bend = Offset(18, -18) * direction * math.sin(eased * math.pi);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    final bend =
+        Offset(0, -.45 * cellHeight) * direction * math.sin(eased * math.pi);
+    return RaisedFlex(
+      direction: Axis.horizontal,
+      raised: {r},
       children: [
         for (var c = 0; c < cells.length; c++)
           c == r
-              ? Transform.translate(offset: travel + bend, child: cells[c])
+              ? Transform.translate(
+                  offset: travel + bend,
+                  child: _movingBackdrop(cells[c]),
+                )
               : cells[c],
       ],
     );
@@ -1386,6 +1459,25 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     );
   }
 
+  /// Gives every row operation of a solution the height of its tallest one,
+  /// so the matrix below does not move from step to step.
+  Widget _formulaLine(Widget formula) {
+    if (!(widget.layoutHint?.reserveFormulaHeight ?? false)) return formula;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        const Visibility(
+          visible: false,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: MathText(r'\frac{0}{0}', fontSize: 20),
+        ),
+        formula,
+      ],
+    );
+  }
+
   Widget _buildOperationBadge(StepTransformation trans) {
     if (trans is LUDecompositionTransformation) {
       return MathText(
@@ -1415,9 +1507,11 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
       );
     }
     if (trans is RowSwapTransformation) {
-      return Text(
-        'R${trans.rowA + 1} ↔ R${trans.rowB + 1}',
-        style: Theme.of(context).textTheme.titleLarge,
+      return _formulaLine(
+        Text(
+          'R${trans.rowA + 1} ↔ R${trans.rowB + 1}',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
       );
     }
     if (trans is RowEliminationTransformation) {
@@ -1430,9 +1524,11 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
       // the source row that is subtracted. In braces, or TeX would space the
       // mark as punctuation and close it up to the minus sign.
       final term = widget.concealOperation ? '- {?}' : '$sign $factor';
-      final operation = MathText(
-        'R_{${trans.targetRow + 1}} \\leftarrow R_{${trans.targetRow + 1}} $term R_{${trans.sourceRow + 1}}',
-        fontSize: 20,
+      final operation = _formulaLine(
+        MathText(
+          'R_{${trans.targetRow + 1}} \\leftarrow R_{${trans.targetRow + 1}} $term R_{${trans.sourceRow + 1}}',
+          fontSize: 20,
+        ),
       );
       if (trans is! LUEliminationTransformation) return operation;
       return Column(
@@ -1457,9 +1553,11 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
       );
     }
     if (trans is RowScaleTransformation) {
-      return MathText(
-        'R_{${trans.row + 1}} \\leftarrow ${formulaOperandLatex(trans.scalar)} R_{${trans.row + 1}}',
-        fontSize: 20,
+      return _formulaLine(
+        MathText(
+          'R_{${trans.row + 1}} \\leftarrow ${formulaOperandLatex(trans.scalar)} R_{${trans.row + 1}}',
+          fontSize: 20,
+        ),
       );
     }
     return const SizedBox.shrink();

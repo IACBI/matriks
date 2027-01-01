@@ -29,6 +29,10 @@ class DeterminantLinesPainter extends CustomPainter {
   /// Without copies the wrapped diagonals bend back inside the matrix.
   final double? copiedColumnsGap;
 
+  /// Widest value in the matrix, as drawn. The ring around an entry is a
+  /// circle until a long number needs it to stretch.
+  final double valueWidth;
+
   /// Draw every product of the step at once, without motion: reduced motion
   /// and static steps still need to see which entries are multiplied.
   final bool showAll;
@@ -42,6 +46,7 @@ class DeterminantLinesPainter extends CustomPainter {
     required this.progress,
     required this.colors,
     this.copiedColumnsGap,
+    this.valueWidth = 0,
     this.showAll = false,
   });
 
@@ -104,32 +109,21 @@ class DeterminantLinesPainter extends CustomPainter {
       return;
     }
     if (progress <= 0) return;
-    if (progress >= 1) {
-      // The result is under review: the counted diagonals stay, faded.
-      for (final (cells, color) in paths) {
-        _drawPath(
-          canvas,
-          [for (final cell in cells) centre(cell)],
-          color.withValues(alpha: fadedAlpha),
-          1,
-          radius,
-          stroke: 1.5,
-        );
-      }
-      return;
-    }
-    final scaled = progress * paths.length;
-    final index = scaled.floor().clamp(0, paths.length - 1);
-    final local = (scaled - index).clamp(0.0, 1.0);
+    final scaled = progress.clamp(0.0, 1.0) * paths.length;
+    final index = math.min(scaled.floor(), paths.length - 1);
     for (var p = 0; p <= index; p++) {
       final (cells, color) = paths[p];
+      final local = (scaled - p).clamp(0.0, 1.0);
+      // Traced, held for a moment, then set back to its counted look before
+      // the next product or the result takes over.
+      final counted = ((local - .88) / .12).clamp(0.0, 1.0);
       _drawPath(
         canvas,
         [for (final cell in cells) centre(cell)],
-        p == index ? color : color.withValues(alpha: fadedAlpha),
-        p == index ? local : 1,
+        color.withValues(alpha: 1 - (1 - fadedAlpha) * counted),
+        (local / .75).clamp(0.0, 1.0),
         radius,
-        stroke: p == index ? 3 : 1.5,
+        stroke: 3 - 1.5 * counted,
       );
     }
   }
@@ -142,26 +136,58 @@ class DeterminantLinesPainter extends CustomPainter {
     double radius, {
     double stroke = 2,
   }) {
+    final ring = Size(
+      math.max(radius * 2, math.min(valueWidth + 10, cellWidth - 6)),
+      radius * 2,
+    );
     final paint = Paint()
       ..color = color
       ..strokeWidth = stroke
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
+    // Each factor is ringed as the line reaches it.
+    final reached = reveal * (points.length - 1);
     for (var i = 0; i < points.length; i++) {
-      if (reveal >= i / points.length) {
-        canvas.drawCircle(points[i], radius, paint);
-      }
+      final shown = ((reached - i) / .15 + (i == 0 ? 0 : 1)).clamp(0.0, 1.0);
+      if (shown == 0) continue;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: points[i],
+            width: ring.width,
+            height: ring.height,
+          ),
+          Radius.circular(radius),
+        ),
+        Paint()
+          ..color = color.withValues(alpha: color.a * shown)
+          ..strokeWidth = stroke
+          ..style = PaintingStyle.stroke,
+      );
     }
     // Leave a gap around each value so the line cannot obscure the number.
     for (var i = 0; i < points.length - 1; i++) {
       final delta = points[i + 1] - points[i];
       final length = delta.distance;
-      if (length <= radius * 2) continue;
-      final start = points[i] + delta / length * radius;
-      final end = points[i + 1] - delta / length * radius;
-      final segment = (reveal * (points.length - 1) - i).clamp(0.0, 1.0);
+      final gap = _ringReach(delta / length, ring.width / 2 - radius, radius);
+      if (length <= gap * 2) continue;
+      final start = points[i] + delta / length * gap;
+      final end = points[i + 1] - delta / length * gap;
+      final segment = (reached - i).clamp(0.0, 1.0);
+      // Round caps would leave a dot where a line has yet to start.
+      if (segment == 0) break;
       canvas.drawLine(start, Offset.lerp(start, end, segment)!, paint);
     }
+  }
+
+  /// From a ring's centre to its edge along [direction]. The ring has
+  /// straight sides [flat] long on either side of the centre, closed by half
+  /// circles.
+  static double _ringReach(Offset direction, double flat, double radius) {
+    final dx = direction.dx.abs();
+    final dy = direction.dy.abs();
+    if (radius * dx <= flat * dy) return radius / dy;
+    return flat * dx + math.sqrt(radius * radius - flat * flat * dy * dy);
   }
 
   @override
@@ -174,5 +200,6 @@ class DeterminantLinesPainter extends CustomPainter {
       old.progress != progress ||
       old.colors != colors ||
       old.copiedColumnsGap != copiedColumnsGap ||
+      old.valueWidth != valueWidth ||
       old.showAll != showAll;
 }
