@@ -637,4 +637,26 @@ void main() {
     expect(scene(tester).a, closeTo(.1, 1e-12));
     expect(scene(tester).basisCoincides, isFalse);
   });
+
+  test('The basis labels never cover an arrow', () {
+    final canvas = TestRecordingCanvas();
+    TransformGridPainter(
+      a: .5,
+      b: 0,
+      c: -1,
+      d: -1,
+    ).paint(canvas, const Size(256, 256));
+    final calls = [
+      for (final call in canvas.invocations) call.invocation.memberName,
+    ];
+    // The unit square's fill and edge come first, then an arrow head each.
+    final heads = [
+      for (var i = 0; i < calls.length; i++)
+        if (calls[i] == #drawPath) i,
+    ].skip(2);
+    expect(heads, hasLength(2));
+    expect(calls.where((c) => c == #drawRRect), hasLength(2));
+    expect(calls.lastIndexOf(#drawRRect), lessThan(heads.first));
+    expect(calls.indexOf(#drawParagraph), greaterThan(heads.last));
+  });
 }

@@ -160,9 +160,29 @@ class TransformGridPainter extends CustomPainter {
       );
 
     final labels = basisLabels(shared: (p10 - p01).distance < .1);
-    _drawArrow(canvas, p00, p10, iColor, label: labels.first);
-    if (labels.length > 1) {
-      _drawArrow(canvas, p00, p01, jColor, label: labels.last);
+    final arrows = [
+      (p10, iColor, _label(labels.first, iColor, p00, p10)),
+      if (labels.length > 1)
+        (p01, jColor, _label(labels.last, jColor, p00, p01)),
+    ];
+    // The labels can land on the unit square, whose tint takes their contrast
+    // below 4.5:1. Their plates go under both arrows, which they would cut.
+    for (final (_, _, (text, at)) in arrows) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          (at & text.size).inflate(2),
+          const Radius.circular(AppTheme.radiusXs),
+        ),
+        Paint()..color = surface,
+      );
+    }
+    for (final (end, color, _) in arrows) {
+      _drawArrow(canvas, p00, end, color);
+    }
+    for (final (_, _, (text, at)) in arrows) {
+      text
+        ..paint(canvas, at)
+        ..dispose();
     }
 
     canvas.drawCircle(
@@ -222,13 +242,7 @@ class TransformGridPainter extends CustomPainter {
     return ['${equal ? 'î = ĵ' : 'î, ĵ'}${iZero && jZero ? ' = 0' : ''}'];
   }
 
-  void _drawArrow(
-    Canvas canvas,
-    Offset start,
-    Offset end,
-    Color color, {
-    required String label,
-  }) {
+  void _drawArrow(Canvas canvas, Offset start, Offset end, Color color) {
     final paint = Paint()
       ..color = color
       ..strokeWidth = 3.0
@@ -259,8 +273,16 @@ class TransformGridPainter extends CustomPainter {
           ..style = PaintingStyle.fill,
       );
     }
+  }
 
-    final textPainter = TextPainter(
+  /// A basis label, laid out, and where it goes beside the tip of its arrow.
+  (TextPainter, Offset) _label(
+    String label,
+    Color color,
+    Offset start,
+    Offset end,
+  ) {
+    final text = TextPainter(
       text: TextSpan(
         text: label,
         style: TextStyle(
@@ -273,22 +295,15 @@ class TransformGridPainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    final at = Offset(
-      // Beside an upright arrow, not on the axis it runs along.
-      end.dx + (6 + 20 * math.cos(angle)) * textScale,
-      end.dy - 20 * textScale - (textPainter.height / 2),
-    );
-    // The label can land on the unit square, whose tint takes its contrast
-    // below 4.5:1.
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        (at & textPainter.size).inflate(2),
-        const Radius.circular(AppTheme.radiusXs),
+    final angle = math.atan2(end.dy - start.dy, end.dx - start.dx);
+    return (
+      text,
+      Offset(
+        // Beside an upright arrow, not on the axis it runs along.
+        end.dx + (6 + 20 * math.cos(angle)) * textScale,
+        end.dy - 20 * textScale - (text.height / 2),
       ),
-      Paint()..color = surface,
     );
-    textPainter.paint(canvas, at);
-    textPainter.dispose();
   }
 
   @override

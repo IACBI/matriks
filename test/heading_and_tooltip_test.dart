@@ -14,6 +14,8 @@ import 'package:matriks/features/step_player/widgets/step_card.dart';
 import 'package:matriks/l10n/generated/app_localizations.dart';
 import 'package:matrix_engine/matrix_engine.dart';
 
+import 'studio_preferences_test.dart' show MemoryPreferences;
+
 Widget _host(Widget home) => BlocProvider(
   create: (_) => SettingsCubit(),
   child: MaterialApp(
@@ -202,6 +204,26 @@ void main() {
     expect(
       Theme.of(tester.element(find.byType(SettingsScreen))).colorScheme.primary,
       AppTheme.studio(true, chalkboard: true).colorScheme.primary,
+    );
+  });
+
+  testWidgets('Tapping the chosen option again brings in no other tab', (
+    tester,
+  ) async {
+    final store = MemoryPreferences();
+    await tester.pumpWidget(MatrixEducatorApp(preferences: store));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.tune_rounded).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.darkTheme));
+    await tester.pumpAndSettle();
+    expect(store.saved!.themeMode, ThemeMode.dark);
+    store.saved = store.saved!.copyWith(themeMode: ThemeMode.light);
+    await tester.tap(find.text(l.darkTheme));
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.byType(SettingsScreen))).brightness,
+      Brightness.dark,
     );
   });
 }

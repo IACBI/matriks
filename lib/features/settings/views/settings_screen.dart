@@ -40,7 +40,11 @@ class SettingsScreen extends StatelessWidget {
                 OptionChip(
                   label: e.value,
                   selected: value == e.key,
-                  onSelected: () => onChanged(e.key),
+                  // Another tab may have saved something else meanwhile; a
+                  // tap that changes nothing here must not bring it in.
+                  onSelected: () {
+                    if (value != e.key) onChanged(e.key);
+                  },
                 ),
             ],
           ),
