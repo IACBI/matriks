@@ -4,6 +4,10 @@ import 'package:flutter_math_fork/flutter_math.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'sideways_scroll.dart';
 
+/// What a fraction written directly against it multiplies: a symbol, a
+/// bracket or a root. A space already separates "1/4 R₂".
+const _factor = r'(?:[A-Za-z(]|\\(?:sqrt|lambda|pi|mathbf))';
+
 // Inline prose uses readable symbols; complete formulas remain in MathText.
 //
 // A repeating decimal is spelled out with [repeating] (0.1\overline{6} reads
@@ -18,8 +22,13 @@ String readableMathProse(String text, {String repeating = 'repeating'}) {
     (match) => ' $repeating ${match[1]}',
   );
   result = result.replaceAllMapped(
-    RegExp(r'\\frac\{(-?\d+)\}\{(-?\d+)\}'),
+    RegExp(r'\\frac\{(-?\d+)\}\{(-?\d+)\}(?!' + _factor + r')'),
     (match) => '${match[1]}/${match[2]}',
+  );
+  // 3/2R₁ could be read as 3/(2R₁).
+  result = result.replaceAllMapped(
+    RegExp(r'\\frac\{(-?\d+)\}\{(-?\d+)\}'),
+    (match) => '(${match[1]}/${match[2]})',
   );
   // A column vector reads as its entries, a matrix as rows of entries:
   // (5, 3, -2) and (1, 0; 0, 1).
@@ -72,6 +81,8 @@ String readableMathProse(String text, {String repeating = 'repeating'}) {
     r'\pm': '±',
     r'\mp': '∓',
     r'\emptyset': '∅',
+    r'\neq': '≠',
+    r'\ne': '≠',
   };
   for (final entry in symbols.entries) {
     result = result.replaceAll(entry.key, entry.value);

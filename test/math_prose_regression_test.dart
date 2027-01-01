@@ -484,4 +484,17 @@ void main() {
       });
     }
   });
+
+  test('A fraction that multiplies what follows is bracketed', () {
+    expect(readableMathProse(r'\frac{3}{2}R_{1}'), '(3/2)R₁');
+    expect(readableMathProse(r'-\frac{3}{2}\lambda + 1'), '-(3/2)λ + 1');
+    // Ordinary division and prose stay plain.
+    expect(readableMathProse(r'\frac{3}{2} + x'), '3/2 + x');
+    expect(readableMathProse(r'\frac{3}{2} R_{1}'), '3/2 R₁');
+  });
+
+  test('An inequality is spoken as one', () {
+    expect(mathSemanticsLabel(r'a \neq 0'), 'a ≠ 0');
+    expect(mathSemanticsLabel(r'a \ne 0'), 'a ≠ 0');
+  });
 }
