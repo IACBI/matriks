@@ -460,9 +460,45 @@ void main() {
     });
   });
 
-  testWidgets('The reduced motion setting stops pages and sheets sliding', (
+  testWidgets('The reduced motion setting stops the step list sliding', (
     tester,
   ) async {
+    for (final reduced in [true, false]) {
+      await tester.pumpWidget(
+        MatrixEducatorApp(
+          key: ValueKey(reduced),
+          initialSettings: SettingsState(reduceMotion: reduced),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final solution = DeterminantSolver.solve(
+        Matrix.fromInts([
+          [1, 2],
+          [3, 4],
+        ]),
+      );
+      Navigator.of(tester.element(find.byType(Scaffold).first)).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              StepPlayerScreen(solution: solution, topicTitle: 'Lesson'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.byIcon(Icons.list_rounded));
+      await tester.pump();
+      await tester.pump(_frame);
+      expect(
+        ModalRoute.of(tester.element(find.byType(BottomSheet)))!
+            .animation!
+            .isCompleted,
+        reduced,
+      );
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('The reduced motion setting stops pages sliding', (tester) async {
     for (final reduced in [true, false]) {
       await tester.pumpWidget(
         MatrixEducatorApp(
