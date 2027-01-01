@@ -708,11 +708,10 @@ class _MatrixInputViewState extends State<_MatrixInputView> {
                                       buildSolveButton(),
                                       if (isWide)
                                         Padding(
-                                          padding: const EdgeInsets.fromLTRB(
-                                            16,
-                                            12,
-                                            16,
-                                            0,
+                                          // As wide as the panel, so that its keys line up
+                                          // with Solve.
+                                          padding: const EdgeInsets.only(
+                                            top: 12,
                                           ),
                                           child: buildKeypad(52),
                                         )
