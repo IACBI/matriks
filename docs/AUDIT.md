@@ -124,7 +124,7 @@ The reviewers then read the whole diff, and twice more the fixes that followed (
 | R10 | P1–P3 | Choosing the value already shown (an option, the language, a shortcut, the speed, the open tab) brought in another tab's value or moved "Continue" | fixed |
 | R11 | P2–P3 | The background of the î and ĵ labels covered an arrow, and an arrow pointing down ran through its own label | fixed |
 
-The fixes for round 3 were checked by tests and the main audit, not by another review: three rounds was the limit.
+The fixes for round 3 and the follow-up below were then read by one more Claude subagent, which found only three stray spaces in Chinese sentences, since removed. Codex could not do it: `You've hit your usage limit`.
 
 ## Design direction
 
