@@ -64,6 +64,10 @@ jobs:
         working-directory: packages/matrix_engine
         run: dart test
 
+      # Node comes with the runner image; the test has no dependencies.
+      - name: Test offline worker
+        run: node --test tool/offline_worker_test.mjs
+
       # Branches other than main never deploy; they publish the web build as a
       # downloadable artifact so a change can be reviewed in a browser first.
       - name: Build web preview
