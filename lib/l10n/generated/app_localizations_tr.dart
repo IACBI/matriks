@@ -574,7 +574,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get topicLu => 'LU Ayrışımı (A = LU)';
+  String get topicLu => 'LU Ayrışımı (PA = LU)';
 
   @override
   String get topicLuDesc =>

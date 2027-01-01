@@ -580,7 +580,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get topicLu => 'Разложение LU (A = LU)';
+  String get topicLu => 'Разложение LU (PA = LU)';
 
   @override
   String get topicLuDesc =>

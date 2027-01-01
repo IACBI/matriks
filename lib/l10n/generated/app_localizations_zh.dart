@@ -556,7 +556,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get topicLu => 'LU 分解（A = LU）';
+  String get topicLu => 'LU 分解（PA = LU）';
 
   @override
   String get topicLuDesc => '将矩阵分解为下三角矩阵 L 与上三角矩阵 U。';

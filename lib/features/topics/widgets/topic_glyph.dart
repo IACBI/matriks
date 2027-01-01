@@ -109,6 +109,7 @@ class _GlyphPainter extends CustomPainter {
         canvas,
         center - Offset(painter.width / 2, painter.height / 2),
       );
+      painter.dispose();
     }
 
     switch (type) {

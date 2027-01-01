@@ -143,7 +143,7 @@
   "eigen_vector_cubic_desc": "λ_{index} is a root of the irreducible cubic {poly} = 0; its exact value is above the matrix, which still shows A. Solving (A − λI)v = 0 in terms of λ gives {vector}, one formula that holds for every root of the cubic.",
   "eigen_eigenspace_desc": "λ = {lambda} is a root of multiplicity {multiplicity}, and the null space of A − λI has the same dimension. A basis is {vectors}; every nonzero combination of them is an eigenvector.",
   "eigen_defective_desc": "λ = {lambda} is a root of multiplicity {algebraic} (algebraic multiplicity), but the null space of A − λI has dimension only {geometric} (geometric multiplicity): {vectors}. A has too few independent eigenvectors, so it is defective and cannot be diagonalized.",
-  "topicLu": "LU Decomposition (A = LU)",
+  "topicLu": "LU Decomposition (PA = LU)",
   "topicLuDesc": "Factorize a square matrix into lower (L) and upper (U) triangular matrices.",
   "topicPractice": "Self-Test & Practice Quiz",
   "topicPracticeDesc": "Interactive challenges with instant pedagogical feedback and scoring.",

@@ -207,7 +207,7 @@
   "eigen_vector_cubic_desc": "λ_{index} 是三次方程 {poly} = 0 的一个根，这个三次式在有理数上不能分解；它的精确值写在矩阵上方，表格中仍显示 A。用 λ 表示求解 (A − λI)v = 0 得到 {vector}，这个结果对该三次方程的每个根都成立。",
   "eigen_eigenspace_desc": "λ = {lambda} 是 {multiplicity} 重根，A − λI 的零空间维数与之相同。一组基为 {vectors}；这个零空间中每个非零向量都是特征向量。",
   "eigen_defective_desc": "λ = {lambda} 的代数重数为 {algebraic}，但 A − λI 的零空间维数（几何重数）只有 {geometric}：{vectors}。A 的线性无关特征向量太少，因此不能对角化。",
-  "topicLu": "LU 分解（A = LU）",
+  "topicLu": "LU 分解（PA = LU）",
   "topicLuDesc": "将矩阵分解为下三角矩阵 L 与上三角矩阵 U。",
   "topicPractice": "自测与练习",
   "topicPracticeDesc": "通过即时讲解和评分练习。",

@@ -207,7 +207,7 @@
   "eigen_vector_cubic_desc": "λ_{index} es una raíz de la cúbica irreducible {poly} = 0; su valor exacto aparece sobre la matriz, que sigue mostrando A. Al resolver (A − λI)v = 0 en función de λ se obtiene {vector}, una fórmula válida para cada raíz de la cúbica.",
   "eigen_eigenspace_desc": "λ = {lambda} es una raíz de multiplicidad {multiplicity} y el espacio nulo de A − λI tiene la misma dimensión. Una base es {vectors}; cualquier combinación no nula de ellos es un vector propio.",
   "eigen_defective_desc": "λ = {lambda} tiene multiplicidad algebraica {algebraic}, pero el espacio nulo de A − λI solo tiene dimensión {geometric} (multiplicidad geométrica): {vectors}. A no tiene suficientes vectores propios independientes, así que es defectuosa y no se puede diagonalizar.",
-  "topicLu": "Descomposición LU (A = LU)",
+  "topicLu": "Descomposición LU (PA = LU)",
   "topicLuDesc": "Descompón la matriz en factores triangulares inferior L y superior U.",
   "topicPractice": "Autoevaluación y práctica",
   "topicPracticeDesc": "Retos con explicaciones inmediatas y puntuación.",

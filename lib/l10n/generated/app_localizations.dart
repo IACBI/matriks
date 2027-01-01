@@ -976,7 +976,7 @@ abstract class AppLocalizations {
   /// No description provided for @topicLu.
   ///
   /// In en, this message translates to:
-  /// **'LU Decomposition (A = LU)'**
+  /// **'LU Decomposition (PA = LU)'**
   String get topicLu;
 
   /// No description provided for @topicLuDesc.

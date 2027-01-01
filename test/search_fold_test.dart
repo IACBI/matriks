@@ -113,7 +113,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await _search(tester, 'ayrisim');
-      expect(find.text('LU Ayrışımı (A = LU)'), findsOneWidget);
+      expect(find.text('LU Ayrışımı (PA = LU)'), findsOneWidget);
     });
 
     testWidgets('still filters when nothing matches', (tester) async {

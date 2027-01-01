@@ -593,7 +593,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get topicLu => 'LU Decomposition (A = LU)';
+  String get topicLu => 'LU Decomposition (PA = LU)';
 
   @override
   String get topicLuDesc =>
