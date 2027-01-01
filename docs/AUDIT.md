@@ -181,7 +181,7 @@ Same machine and commands as the baseline, on the last code commit.
 | Rank check on the largest input | about 35 ms | about 3 ms |
 | Engine on the largest inputs, three runs each, same 39 cases | 398, 230 and 276 ms | 238, 274 and 253 ms |
 
-The player may have become slightly slower: up to about 0.4 ms per pump at the median. A second comparison over six commits gave 1.6 to 2.0 ms for the old code and 2.0 to 2.2 ms for the new, with no single commit responsible. `flutter test tool/motion_benchmark_test.dart` measures debug pumps, not frame times on a device, and a frame at 60 Hz has 16.7 ms. The engine differences are within the variation between runs.
+The player may have become slightly slower: by about 0.4 ms per pump at the median, and 0.2 to 0.7 ms between single runs. A second comparison over six commits gave 1.6 to 2.0 ms for the old code and 2.0 to 2.2 ms for the new, with no single commit responsible. `flutter test tool/motion_benchmark_test.dart` measures debug pumps, not frame times on a device, and a frame at 60 Hz has 16.7 ms. The engine differences are within the variation between runs.
 
 ## Needs approval
 
