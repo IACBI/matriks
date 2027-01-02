@@ -15,7 +15,7 @@ Before editing, read the relevant implementation and nearby tests. Use `README.m
 - `lib/features/practice`: five-language quiz; a curated five-question round plus generated rounds (`models/quiz_generator.dart`) built from named misconceptions.
 - `lib/features/transform_visualizer`: coefficient controls, presets, and canvas.
 - `lib/features/settings`: versioned local presentation preferences, configurable player shortcuts, and the last opened topic and finished topic names.
-- `lib/core`: shared theme tokens (`AppTheme`, one palette per theme; `MathColors`, the role colours; and `AppTheme.symbolFallback`, the bundled `MatriksSymbols` font used for math glyphs the system font lacks), mathematical text (`MathText`, which also exposes a readable semantics label for screen readers), and input controls.
+- `lib/core`: shared theme tokens (`AppTheme`, one palette per theme; `MathColors`, the role colours; `BoardStyle` and `Chalkboard` in `chalk.dart`, the chalk lines and wiped board of the chalkboard theme; and `AppTheme.symbolFallback`, the bundled `MatriksSymbols` font used for math glyphs the system font lacks), mathematical text (`MathText`, which also exposes a readable semantics label for screen readers), and input controls.
 - `lib/l10n`: ARB sources and generated localization classes.
 - `packages/matrix_engine`: independent Dart package; immutable matrices, BigInt rational arithmetic, solvers, and engine tests.
 - `test/`: application, flow, animation, and responsive/accessibility regression tests.
@@ -60,7 +60,7 @@ Before editing, read the relevant implementation and nearby tests. Use `README.m
 
 ## UI and accessibility
 
-Use `AppTheme` tokens and shared controls; read colours from the `ColorScheme` and `MathColors.of(context)`, never from a literal or a brightness check, so that all three themes stay right. Prefer neutral surfaces, clear dividers, and blue actions; mathematical role colors carry instructional meaning. Follow the detailed rules in `docs/DESIGN_SYSTEM.md`.
+Use `AppTheme` tokens and shared controls; read colours from the `ColorScheme` and `MathColors.of(context)`, never from a literal or a brightness check, so that all three themes stay right. Prefer neutral surfaces, clear dividers, and one action colour (blue; pistachio on the chalkboard). The chalkboard's scaffold is transparent, so an opaque backdrop uses `surfaceDim`; mathematical role colors carry instructional meaning. Follow the detailed rules in `docs/DESIGN_SYSTEM.md`.
 
 - Adapt to available width: single column below 600 px, flexible at 600–959. The step player is one centred stage column at every width (wide screens only get more padding); `matrix_input` and `transform_visualizer` still switch to side-by-side layouts from 960 px when text size permits; the matrix editor also does on short landscape screens (wider than tall, under 500 px high, at least 600 px wide) so a phone held sideways sees Solve and the keypad beside the matrix. Short screens and large text must scroll.
 - Respect system text scaling and reduced motion. Keep touch targets at least 44×44 logical pixels, visible focus, keyboard traversal, and localized semantic labels. `FocusRing` (installed in `app.dart`) outlines the focused control while the keyboard is in use, because Material's focus overlay alone changes a control by only about 1.3:1. `test/accessibility_guidelines_test.dart` runs Flutter's target-size, label and text-contrast guidelines over every tab, the editor and the player; keep it passing.
