@@ -25,6 +25,8 @@ Before editing, read the relevant implementation and nearby tests. Use `README.m
 - `tool/export_branding.py`: rebuilds every platform icon from `assets/branding/matriks.png`; needs Pillow.
 - `packages/matrix_engine/tool/adversarial_input_benchmark_test.dart`: optional timing and exactness run of every solver on the largest inputs the editor allows (32-character cells, 5×5); run it from `packages/matrix_engine` after solver changes.
 - `tool/offline_worker_test.mjs`: tests `web/offline_worker.js` against a fake browser (`node --test tool/offline_worker_test.mjs`); CI runs it.
+- `tool/add_csp.mjs`: adds the Content Security Policy to a release web build. It is not in `web/index.html`, because `flutter run` cannot start under it.
+- `tool/web_smoke_test.mjs`: starts that build in headless Chrome and fails on a startup error, a policy violation, a request to another host or a failed offline reload (`node --test tool/web_smoke_test.mjs`); CI runs it, also before each deployment.
 - `tool/build_symbol_font.py`: rebuilds `assets/fonts/MatriksSymbols-Regular.ttf` (a subset of DejaVu Sans, renamed as its Bitstream Vera license requires; see `assets/fonts/LICENSE-MatriksSymbols.txt`); needs `fontTools`.
 - `tool/build_text_font.py`: rebuilds the three `assets/fonts/Roboto-*.ttf` weights the web build draws text with, from the Flutter SDK's Roboto files; needs `fontTools`. No style may name the family, so other platforms keep their system font.
 - `tool/build_cjk_font.py`: rebuilds `assets/fonts/MatriksCJK-Regular.ttf` and `-Bold.ttf` (a Noto Sans SC subset of the CJK characters in `app_zh.arb` and the Dart sources, renamed; see `assets/fonts/LICENSE-MatriksCJK.txt`); needs `fontTools`. Rerun it whenever Chinese strings change; a test fails if a character is missing.
@@ -98,6 +100,8 @@ For release verification on a supported host:
 
 ```sh
 flutter build web --release --no-web-resources-cdn
+node tool/add_csp.mjs
+node --test tool/web_smoke_test.mjs
 flutter build windows --release
 ```
 

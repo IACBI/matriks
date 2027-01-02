@@ -15,9 +15,10 @@ Matriks builds for the web, Android, Windows, Linux, iOS and macOS. This guide c
 Every push to `main` that passes CI is deployed to <https://iacbi.github.io/matriks/>. To host it elsewhere:
 
 1. Build with `flutter build web --release --no-web-resources-cdn`. The flag bundles CanvasKit instead of loading it from Google's CDN. Add `--base-href /path/` when the site is not at the root of its domain.
-2. Upload all of `build/web` to a static host that serves HTTPS.
-3. On the live address, check a page reload, the five languages, saved settings, math symbols and a mobile browser. Then turn the network off and reload: `web/offline_worker.js` should open the app after one online visit.
-4. Keep the previous build so it can be restored.
+2. Run `node tool/add_csp.mjs` to add the Content Security Policy, then `node --test tool/web_smoke_test.mjs` to start the build in Chrome.
+3. Upload all of `build/web` to a static host that serves HTTPS.
+4. On the live address, check a page reload, the five languages, saved settings, math symbols and a mobile browser. Then turn the network off and reload: `web/offline_worker.js` should open the app after one online visit.
+5. Keep the previous build so it can be restored.
 
 [Flutter: web deployment](https://docs.flutter.dev/deployment/web)
 
@@ -40,7 +41,7 @@ Every push to `main` that passes CI is deployed to <https://iacbi.github.io/matr
    storeFile=<safe-path>/upload-keystore.jks
    ```
 
-   Without this file a release build is signed with the debug key, which the store rejects.
+   Without this file a release build is signed with the debug key, which the store rejects, and the build ends with a warning that says so.
 5. Build with `flutter build appbundle --release`.
 6. Check the signature with `keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab`. The certificate must not be `CN=Android Debug`. For an APK, use `apksigner verify --print-certs`.
 7. Upload the bundle, then complete the data safety form, the content rating and the testing your account requires.
@@ -67,6 +68,14 @@ CI compiles the iOS app without signing it, and it has never been run. Signing a
 4. Package the whole `build/windows/x64/runner/Release` folder as MSIX with that identity. The executable needs its DLLs and `data` folder.
 5. Test the package on a clean Windows machine, then submit it.
 
-Outside the store, the executable is unsigned until the owner adds a code-signing certificate.
+The store is also the simplest way to a signed app: [Microsoft signs an MSIX package itself](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options) after certification, free of charge. It does not do so for MSI or EXE installers.
+
+Outside the store the executable is unsigned until the owner has a certificate. Checked on 2027-01-02:
+
+- **[SignPath Foundation](https://signpath.org/terms)** signs open source projects free of charge, with its own name as the publisher. The project has to apply, have a release already, and publish a code signing policy.
+- **An OV certificate** costs about 150 to 300 US dollars a year and needs a hardware token or HSM.
+- **Azure Artifact Signing** accepts individuals only from the USA and Canada, and organizations also from the EU and the UK.
+
+A certificate does not remove the SmartScreen warning at once; a new file first has to gain reputation.
 
 [Flutter: Windows deployment](https://docs.flutter.dev/deployment/windows)

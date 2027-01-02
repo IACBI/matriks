@@ -4,7 +4,7 @@ Open work only; nothing here is implemented. Finished items are in the git histo
 
 ## Before a store release
 
-1. **Signing (owner).** Create the Android upload key named in `android/key.properties` and buy a Windows code-signing certificate. Done when the released artifacts verify against those identities.
+1. **Signing (owner).** Create the Android upload key named in `android/key.properties` and choose how Windows is signed: through the Microsoft Store, or with a certificate ([options](PUBLISHING.md#microsoft-store)). Done when the released artifacts verify against those identities.
 2. **Real devices.** Run the main flows on an Android phone and with NVDA or Narrator and TalkBack. Record device, reader and findings.
 3. **Performance on a low-end device.** Profile a 5×5 solve and a full multiplication lesson in a profile build. Optimize only what the numbers show.
 

@@ -30,7 +30,8 @@ These are recorded rather than hidden, and are not useful as reports:
 - The web app shares the `iacbi.github.io` origin with the owner's other GitHub Pages
   projects, which can therefore reach its stored preferences and offline cache. This
   is accepted until it moves to its own domain; a report needs a flaw in Matriks itself.
-- The site sends no Content Security Policy.
+- The Content Security Policy is a `<meta>` tag, because GitHub Pages sends no custom
+  headers, so it cannot restrict framing.
 
 Production signing identities belong to the release owner. The current state, with the
 reason for each accepted risk, is in [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md).
