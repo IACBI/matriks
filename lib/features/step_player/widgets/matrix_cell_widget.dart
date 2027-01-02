@@ -28,6 +28,15 @@ class MatrixCellWidget extends StatelessWidget {
   /// placeholder and is not shown as a number.
   final bool pending;
 
+  /// Changes when the cell starts on another step with another text. That
+  /// text is there at once: the old one fading out would stand under the new
+  /// step's title as if it belonged to it.
+  final int textEpoch;
+
+  /// The calculation is a sum that grows by one term at a time. When it is
+  /// wider than the cell its end stays in view, where the new term is.
+  final bool growingCalculation;
+
   const MatrixCellWidget({
     this.calculationLatex,
     super.key,
@@ -41,6 +50,8 @@ class MatrixCellWidget extends StatelessWidget {
     this.onTap,
     this.isZeroResult = false,
     this.pending = false,
+    this.textEpoch = 0,
+    this.growingCalculation = false,
   });
 
   @override
@@ -51,12 +62,12 @@ class MatrixCellWidget extends StatelessWidget {
     final containerDuration = reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: AppTheme.stateMs);
-    final textDuration = reduceMotion
-        ? Duration.zero
-        : const Duration(milliseconds: AppTheme.panelMs);
 
-    Color bgColor = Colors.transparent;
-    Color borderColor = Colors.transparent;
+    // The page's own colour, unseen. A box fading to or from
+    // Colors.transparent, which is black, would pass through grey.
+    final unseen = theme.colorScheme.surfaceDim.withValues(alpha: 0);
+    Color bgColor = unseen;
+    Color borderColor = unseen;
     Color textColor = theme.colorScheme.onSurface;
     double borderWidth = 1;
 
@@ -106,6 +117,7 @@ class MatrixCellWidget extends StatelessWidget {
       bgColor = colors.soft(colors.changed);
     }
 
+    final badgeText = highlight?.badgeText;
     final showPlaceholder = pending && calculationLatex == null;
     if (showPlaceholder) {
       textColor = colors.muted;
@@ -136,16 +148,8 @@ class MatrixCellWidget extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 5.0, vertical: 2.0),
-            // Fade through: the old text is gone before the new one appears, so
-            // an expression and its result are never drawn over each other.
-            child: AnimatedSwitcher(
-              duration: textDuration,
-              switchInCurve: const Interval(.5, 1, curve: Curves.easeOut),
-              switchOutCurve: const Interval(.5, 1, curve: Curves.easeIn),
-              transitionBuilder: (child, animation) {
-                if (reduceMotion) return child;
-                return FadeTransition(opacity: animation, child: child);
-              },
+            child: _FadeThrough(
+              key: ValueKey(textEpoch),
               child: KeyedSubtree(
                 key: ValueKey<String>(textToShow),
                 child: calculationLatex != null
@@ -153,6 +157,7 @@ class MatrixCellWidget extends StatelessWidget {
                         textToShow,
                         fontSize: fontSize,
                         color: textColor,
+                        keepEnd: growingCalculation,
                       )
                     : SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
@@ -165,35 +170,48 @@ class MatrixCellWidget extends StatelessWidget {
               ),
             ),
           ),
-          // Static Badge text (e.g. "+", "-", "1", "0", etc.). A completed zero
-          // has its own confirmation badge in the same corner.
-          if (highlight?.badgeText != null && !isZeroResult)
-            Positioned(
-              top: -8,
-              right: -6,
-              child: RoleBadge(highlight!.badgeText!, color: borderColor),
+          // A word or sign for the cell's role; a completed zero has its own
+          // confirmation in the same corner. It fades with the value, so it
+          // never confirms a result that is not there yet.
+          Positioned(
+            top: -8,
+            right: -6,
+            child: _FadeThrough(
+              key: ValueKey(textEpoch),
+              child: isZeroResult
+                  ? RoleBadge.zero(
+                      key: const ValueKey('zero'),
+                      color: colors.changed,
+                    )
+                  : badgeText != null
+                  ? RoleBadge(
+                      badgeText,
+                      key: ValueKey(badgeText),
+                      color: borderColor,
+                    )
+                  : const SizedBox.shrink(),
             ),
-          // Stable zero-result confirmation.
-          if (isZeroResult)
-            Positioned(
-              top: -8,
-              right: -6,
-              child: RoleBadge.zero(color: colors.changed),
-            ),
-          // Sub-calc indicator dot
-          if (hasSubCalculation)
-            Positioned(
-              bottom: 3,
-              right: 4,
-              child: Container(
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: borderColor,
-                ),
+          ),
+          // Marks a cell whose calculation opens on a tap. Always there, so
+          // that it fades with the border it takes its colour from. Unseen
+          // while the cell shows that calculation itself: it would stand at a
+          // fraction's denominator like a decimal point.
+          Positioned(
+            bottom: 3,
+            right: 4,
+            child: AnimatedContainer(
+              duration: containerDuration,
+              curve: Curves.easeInOutCubic,
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: hasSubCalculation && calculationLatex == null
+                    ? borderColor
+                    : unseen,
               ),
             ),
+          ),
         ],
       ),
     );
@@ -230,6 +248,26 @@ class MatrixCellWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         child: cellBody,
       ),
+    );
+  }
+}
+
+/// Fades the old child out before the new one appears, so an expression and
+/// its result are never drawn over each other.
+class _FadeThrough extends StatelessWidget {
+  final Widget child;
+  const _FadeThrough({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context);
+    return AnimatedSwitcher(
+      duration: AppTheme.motion(context, AppTheme.panelMs),
+      switchInCurve: const Interval(.5, 1, curve: Curves.easeOut),
+      switchOutCurve: const Interval(.5, 1, curve: Curves.easeIn),
+      transitionBuilder: (child, animation) =>
+          still ? child : FadeTransition(opacity: animation, child: child),
+      child: child,
     );
   }
 }

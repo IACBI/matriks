@@ -423,7 +423,12 @@ class _PracticeScreenState extends State<PracticeScreen> {
                                   color: scheme.outlineVariant,
                                 ),
                               ),
-                              child: _buildMatrixPreview(q.matrix),
+                              // New for each question: kept, its entries
+                              // would fade out under the next prompt.
+                              child: KeyedSubtree(
+                                key: ValueKey('matrix-$_currentIndex'),
+                                child: _buildMatrixPreview(q.matrix),
+                              ),
                             ),
                           ),
 
@@ -631,6 +636,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
           onTap: _hasAnswered ? null : () => _selectOption(index),
           borderRadius: BorderRadius.circular(AppTheme.radiusMd),
           child: AnimatedContainer(
+            // The next question's option does not start in the colour that
+            // marked the last answer.
+            key: ValueKey(_currentIndex),
             duration: AppTheme.motion(context),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(

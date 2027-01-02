@@ -72,7 +72,12 @@ class MatrixEducatorApp extends StatelessWidget {
                     settings.reduceMotion ||
                     MediaQuery.disableAnimationsOf(context),
               ),
-              child: FocusRing(child: child!),
+              // While the theme fades to or from the chalkboard the pages are
+              // partly see-through, and no board stands behind them yet.
+              child: ColoredBox(
+                color: Theme.of(context).colorScheme.surfaceDim,
+                child: FocusRing(child: child!),
+              ),
             ),
             home: const StudioShell(),
           );

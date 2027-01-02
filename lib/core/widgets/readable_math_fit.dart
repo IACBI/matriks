@@ -13,12 +13,16 @@ class ReadableMathFit extends StatelessWidget {
   final double minimumFontSize;
   final Color? color;
 
+  /// Shows the end of an expression that does not fit instead of its start.
+  final bool keepEnd;
+
   const ReadableMathFit(
     this.latex, {
     super.key,
     required this.fontSize,
     this.minimumFontSize = 14,
     this.color,
+    this.keepEnd = false,
   });
 
   @override
@@ -28,6 +32,7 @@ class ReadableMathFit extends StatelessWidget {
       builder: (context, constraints) {
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
+          reverse: keepEnd,
           child: _BoundedScale(
             availableWidth: constraints.maxWidth,
             minimumScale:

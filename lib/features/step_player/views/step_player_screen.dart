@@ -335,15 +335,7 @@ class _StepPlayerViewState extends State<_StepPlayerView>
           );
           final matrixGridWidget = MatrixDisplayGrid(
             key: _matrixKey,
-            sceneFormula: switch (currentStep.transformation) {
-              InformationalStepTransformation(:final sceneLatex?) => sceneLatex,
-              InformationalStepTransformation() =>
-                (currentStep.explanationParams['vector'] ??
-                        currentStep.explanationParams['poly'] ??
-                        currentStep.explanationParams['formula'])
-                    ?.toString(),
-              _ => null,
-            },
+            sceneFormula: SceneHeader.of(currentStep).formula,
             staticStep: state.mode == SolutionMode.steps,
             showExplanation:
                 settingsState.explanationLevel != ExplanationLevel.hidden,
@@ -410,6 +402,7 @@ class _StepPlayerViewState extends State<_StepPlayerView>
                   // Result, mode and number view share one menu; the lesson
                   // itself needs no choices before it starts.
                   PopupMenuButton<_PlayerMenu>(
+                    popUpAnimationStyle: AppTheme.sheetMotion(context),
                     key: const ValueKey('player-menu'),
                     tooltip: l10n.moreOptions,
                     icon: const Icon(Icons.more_vert_rounded),

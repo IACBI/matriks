@@ -141,12 +141,25 @@ class TransformGridPainter extends CustomPainter {
           ..style = PaintingStyle.stroke,
       );
 
-    final labels = basisLabels(shared: (p10 - p01).distance < .1);
-    final arrows = [
-      (p10, iColor, _label(labels.first, iColor, p00, p10)),
-      if (labels.length > 1)
-        (p01, jColor, _label(labels.last, jColor, p00, p01)),
+    List<(Offset, Color, (TextPainter, Offset))> named({required bool shared}) {
+      final labels = basisLabels(shared: shared);
+      return [
+        (p10, iColor, _label(labels.first, iColor, p00, p10)),
+        if (labels.length > 1)
+          (p01, jColor, _label(labels.last, jColor, p00, p01)),
+      ];
+    }
+
+    var arrows = named(shared: false);
+    final [iBounds, jBounds] = [
+      for (final (_, _, (text, at)) in arrows) at & text.size,
     ];
+    if (iBounds.overlaps(jBounds)) {
+      for (final (_, _, (text, _)) in arrows) {
+        text.dispose();
+      }
+      arrows = named(shared: true);
+    }
     // The labels can land on the unit square, whose tint takes their contrast
     // below 4.5:1. Their plates go under both arrows, which they would cut.
     for (final (_, _, (text, at)) in arrows) {
@@ -245,16 +258,17 @@ class TransformGridPainter extends CustomPainter {
     }
   }
 
-  /// What the arrows are called. Arrows that end on the same pixel ([shared])
-  /// get one label instead of obscuring each other. "=" and "0" appear only
-  /// where that is the mathematics: a vector such as (1/1000, 0) is merely
-  /// too short to see.
+  /// What the arrows are called. Arrows that end so close together that their
+  /// labels would overlap ([shared]) get one label instead. "=" and "0" appear
+  /// only where that is the mathematics: a vector such as (1/1000, 0) is
+  /// merely too short to see.
   List<String> basisLabels({required bool shared}) {
     final iZero = a == 0 && c == 0;
     final jZero = b == 0 && d == 0;
-    if (!shared) return [iZero ? 'î = 0' : 'î', jZero ? 'ĵ = 0' : 'ĵ'];
-    final equal = basisCoincides ?? (a == b && c == d);
-    return ['${equal ? 'î = ĵ' : 'î, ĵ'}${iZero && jZero ? ' = 0' : ''}'];
+    final apart = [iZero ? 'î = 0' : 'î', jZero ? 'ĵ = 0' : 'ĵ'];
+    if (!shared) return apart;
+    if (!(basisCoincides ?? (a == b && c == d))) return [apart.join(', ')];
+    return [iZero ? 'î = ĵ = 0' : 'î = ĵ'];
   }
 
   void _drawArrow(Canvas canvas, Offset start, Offset end, Color color) {

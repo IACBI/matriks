@@ -888,6 +888,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu çarpımların toplamı, grubun determinanta katkısıdır.';
 
   @override
+  String get guideDetProductResult =>
+      'Bu çarpım, bu köşegenin determinanta katkısıdır.';
+
+  @override
   String get coefficientError => '−1000 ile 1000 arasında bir sayı gir.';
 
   @override

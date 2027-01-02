@@ -270,8 +270,13 @@ class InstructionLesson {
       final lines = <String>[];
       final markers = <String>[];
       var recap = false;
+      var result =
+          l10n?.guideDetRecapResult ?? 'The difference is the determinant.';
       if (trans is DeterminantCrossProductTransformation) {
         recap = trans.recap;
+        if (trans.phase != 3) {
+          result = l10n?.guideDetProductResult ?? 'This product is this diagonal\'s contribution to the determinant.';
+        }
         if (trans.phase != 2) {
           final factors = original.rows == 2 && original.cols == 2
               ? '${math(original.get(0, 0))} \\cdot ${math(original.get(1, 1))} = '
@@ -317,7 +322,16 @@ class InstructionLesson {
             markers.add(identical(group.$1, positive) ? '+' : '−');
           }
         }
-        if (trans.phase == 3) {
+        if (trans.phase != 3) {
+          final products = trans.phase == 1
+              ? trans.positiveProducts
+              : trans.negativeProducts;
+          final total = products.fold(Rational.zero, (sum, v) => sum + v);
+          lines.add('${products.map(math).join(' + ')} = ${total.toLatex()}');
+          result =
+              l10n?.guideDetResult ??
+              'Their sum is this group\'s contribution to the determinant.';
+        } else {
           final pos = trans.positiveProducts.fold(
             Rational.zero,
             (sum, v) => sum + v,
@@ -339,8 +353,7 @@ class InstructionLesson {
           operation:
               l10n?.guideDetRecapApply ??
               'Subtract the − total from the + total.',
-          result:
-              l10n?.guideDetRecapResult ?? 'The difference is the determinant.',
+          result: result,
           calculations: lines,
           markers: markers,
           revealedAtStart: lines.length - 1,
@@ -354,9 +367,7 @@ class InstructionLesson {
         operation:
             l10n?.guideDetApply ??
             'Follow one product at a time below the matrix.',
-        result:
-            l10n?.guideDetResult ??
-            'Their sum is this group\'s contribution to the determinant.',
+        result: result,
         calculations: lines,
         markers: markers,
         rationale: l10n?.guideDetReason ?? 'The determinant measures signed area or volume scaling. Add the products marked + and subtract those marked −; a zero determinant means the transformation loses a dimension.',

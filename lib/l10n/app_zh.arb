@@ -294,6 +294,7 @@
   "guideDetSource": "观察每个乘积的因子和符号。",
   "guideDetApply": "逐个观察乘积并检查因子。",
   "guideDetResult": "这些乘积之和就是该组对行列式的贡献。",
+  "guideDetProductResult": "这个乘积就是该对角线对行列式的贡献。",
   "coefficientError": "请输入 −1000 到 1000 的数字。",
   "transformTransitionHint": "编辑系数后按 Enter 或离开输入框应用。范围为 −1000 到 1000。滑块显示状态之间的过渡。",
   "multiplicationSourceRow": "A · 第 {row} 行",
