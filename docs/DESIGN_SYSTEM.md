@@ -6,23 +6,31 @@ The interface is a mathematical workspace: the matrix, explanation, and next act
 
 Canonical implementation: `lib/core/theme/app_theme.dart` for surfaces, ink, actions, type, radii and durations; `lib/core/theme/math_colors.dart` (`MathColors`) for the colours that carry mathematical meaning.
 
-There are three themes, each with its own palette: **Light** is ink on paper, **Dark** is blue-black for studying at night, and **Chalkboard** is cream and coloured chalk on a green board. Chalkboard is a dark theme: it takes the place of Dark when chosen in Settings, and the app bar's light/dark button switches between Light and whichever of the two was used last.
+There are three themes, each with its own palette: **Light** is ink on paper, **Dark** is blue-black for studying at night, and **Chalkboard** is chalk on a slate board. Chalkboard is a dark theme: it takes the place of Dark when chosen in Settings, and the app bar's light/dark button switches between Light and whichever of the two was used last.
 
 | Token | Light | Dark | Chalkboard |
 | --- | --- | --- | --- |
-| Workspace | `#F5F7FA` | `#101A29` | `#13241C` |
-| Surface | `#FFFFFF` | `#182537` | `#1B3027` |
-| Raised surface | `#EDF0F4` | `#252F3D` | `#274036` |
-| Primary text | `#202938` | `#EEF2F7` | `#F4F1E6` |
-| Secondary text | `#526174` | `#BCC7D6` | `#CBD5C9` |
-| Control outline | `#7B8798` | `#77869B` | `#7D9A8C` |
-| Action | `#2455B2` | `#AAC7FF` | `#F3E7C4` |
-| `used` (pivot, source) | `#9A5F06` | `#E0A03A` | `#F2B24C` |
-| `changed` (target, finished zero) | `#0F7292` | `#56BCDA` | `#7ACFEA` |
-| `positive` | `#1B7558` | `#55C79F` | `#8ADB9F` |
-| `negative` | `#C23B3B` | `#F28B82` | `#FF9E90` |
+| Workspace | `#F5F7FA` | `#101A29` | `#262B2C` |
+| Surface | `#FFFFFF` | `#182537` | `#2C3233` |
+| Raised surface | `#EDF0F4` | `#252F3D` | `#394041` |
+| Primary text | `#202938` | `#EEF2F7` | `#F2F2ED` |
+| Secondary text | `#526174` | `#BCC7D6` | `#C6CBC7` |
+| Control outline | `#7B8798` | `#77869B` | `#8D9694` |
+| Action | `#2455B2` | `#AAC7FF` | `#C9E096` |
+| `used` (pivot, source) | `#9A5F06` | `#E0A03A` | `#F6D368` |
+| `changed` (target, finished zero) | `#0F7292` | `#56BCDA` | `#8CCBF2` |
+| `positive` | `#1B7558` | `#55C79F` | `#74DBBE` |
+| `negative` | `#C23B3B` | `#F28B82` | `#FF9F97` |
+| `basis` (î) | `#2455B2` | `#AAC7FF` | `#CDBBFF` |
 
 Each role colour reaches 4.5:1 on the workspace, a card and a raised surface, and text on its own tint does too; `test/theme_palette_test.dart` checks every theme. Widgets read `Theme.of(context).colorScheme` and `MathColors.of(context)` and never branch on brightness or write a colour literal. Fills behind an entry come from `MathColors.strong`, `soft` and `faint`, and text on a solid role colour from `MathColors.on`.
+
+The chalkboard keeps to four rules:
+
+- Text and brackets are white chalk, actions are pistachio, and every other colour belongs to the mathematics. Roles that appear in one scene stay at least 30° of hue apart; the palette test checks this in every theme.
+- Outlines carry a role and fills only hint at it (`MathColors.wash`), because a full fill of yellow over slate turns olive.
+- Matrix brackets have the grain of chalk (`BoardStyle.stroke`, used through `BracketPainter`). The grain is seeded, so a bracket does not shimmer when it repaints, and a solid core keeps its contrast.
+- `Chalkboard` paints the wiped board once behind each page, and scaffolds and app bars are transparent over it. The page transitions add it (`onChalkboard`), so a page sliding in brings its own board. Anything that must hide what is beneath uses `ColorScheme.surfaceDim`, never `scaffoldBackgroundColor`. The wiping lightens the board by at most `Chalkboard.maxHaze`, and the contrast test includes that lightest spot.
 
 Typography uses each platform's own system font for body text: Segoe UI on Windows, the system sans-serif on Android and iOS, and the first of Ubuntu, Adwaita Sans, Cantarell, DejaVu Sans, Liberation Sans and Arial that is installed on Linux. The web has none, so the app bundles Roboto in three real weights (400, 500, 700; about 67 KB each), subset by `tool/build_text_font.py` to its languages' scripts. Weights 600 and 800 draw as 700; 900 would be smeared from it, so it is not used for text. No style names the family: on Android and Linux that would replace the system font with the web subset. To these comes a bundled `MatriksSymbols` fallback font (`AppTheme.symbolFallback`, a DejaVu Sans subset renamed as its Bitstream Vera license requires and rebuilt by `tool/build_symbol_font.py`) declared on the text theme and on explicit `TextStyle`s that can carry math notation. It covers glyphs the system font lacks — arrows, sub/superscripts, ⟹, ∅, ✓ and similar step-prose symbols — so the web build no longer fetches them from Google Fonts at runtime. Chinese text uses a second bundled fallback, `MatriksCJK` (about 120 KB per weight, regular and bold): a Noto Sans SC subset of the characters the Chinese strings use, rebuilt by `tool/build_cjk_font.py`, so Chinese also renders offline. Headlines use 24–30 px, section titles 20 px, topic titles 16 px, body copy 14–16 px, and secondary labels 12 px. Body line heights are 1.4–1.5. Every text style sets its own letter spacing (0 for titles, body and large labels, 0.1–0.2 px for 12 px labels), because Material's English type geometry otherwise adds up to 0.5 px per letter and loosens paragraphs. `labelSmall` is 12 px, not Material's 11 px, and `titleSmall`/`headlineSmall` are defined rather than left to Material defaults. Content width is capped at 1280 px; single-column reading and form screens (practice, settings) use `AppTheme.readingWidth` (720 px). Spacing is primarily 8, 12, 16, 20, 24, and 48 px; corner radii are 8–20 px, with 6 px for badges and row labels and 24 px reserved for sheets. The theme's text theme also defines `labelLarge`/`labelMedium` styles, used for section labels such as the role legend and the details drawer's headings. Screens use these text styles and `ColorScheme` roles rather than literal sizes or colors; matrix brackets use `MathColors.bracket`, and the keypad's clear key uses the scheme's error color.
 
@@ -40,7 +48,7 @@ Typography uses each platform's own system font for body text: Segoe UI on Windo
 - A calculation brackets only a negative operand (`5 - 2 · 2 = 1`, `5 - (-2)`); a positive one gets none. The engine writes its own calculations the same way through one helper (`packages/matrix_engine/lib/src/algorithms/operand.dart`), so no formula reads `2 · -4` or `3 + -15`. In a typeset formula the brackets grow with a fraction (`\left( … \right)`); step texts are prose and keep plain ones. The elimination operation label reads `R_{j} ← R_{j} ± c·R_{i}` with the sign written separately from the factor, so the factor itself needs no brackets.
 - The decimal view never rounds. A terminating expansion is written in full and a repeating one carries a bar over its repetend (1/6 = 0.1\overline{6}, read aloud as "0.1 repeating 6" in the interface language); an expansion longer than 24 digits after the point is shown as the exact fraction instead. It applies to every value shown as a result: matrix entries, the result, its checks and the operand rows. Worked arithmetic, the formulas that explain a step, stays in fractions, because that is the calculation being taught.
 - A finished lesson offers the result, a restart and the learner's own matrix. Static steps show no play button. Bottom navigation marks the selected destination with an indicator behind the icon and a bolder label.
-- The transform canvas draws with theme tokens (outline colours for grid and axes, `MathColors.used`/`negative` for the unit square, the action colour and `MathColors.positive` for î and ĵ) and its preset chips start-align with the readout. It keeps a faint untransformed grid behind the moving one, fits the view to both animation endpoints (zooming over the slow first or last part of the movement, never in one frame), thins each family of grid lines on its own by fading out every second line, lets a label cross its axis gradually, draws real eigenvector directions as dashed lines (from the exact matrix, so a nearly cancelling term does not turn one), labels î and ĵ as equal or zero only when they are exactly so, uses the same colours as the basis labels, and turns the unit square red when orientation flips.
+- The transform canvas draws with theme tokens (outline colours for grid and axes, `MathColors.used`/`negative` for the unit square, `MathColors.basis` and `MathColors.positive` for î and ĵ) and its preset chips start-align with the readout. It keeps a faint untransformed grid behind the moving one, fits the view to both animation endpoints (zooming over the slow first or last part of the movement, never in one frame), thins each family of grid lines on its own by fading out every second line, lets a label cross its axis gradually, draws real eigenvector directions as dashed lines (from the exact matrix, so a nearly cancelling term does not turn one), labels î and ĵ as equal or zero only when they are exactly so, uses the same colours as the basis labels, and turns the unit square red when orientation flips.
 - Lesson navigation advances on the visible animation's completion, never on an independent periodic timer. Revision tokens reject stale completion callbacks. Manual navigation, scrubbing, replay, and arithmetic inspection stop automatic navigation.
 - One primary play/pause control governs the active animation. The step-count button opens a named step list, scrolled to the current step. A single collapsed `Details` drawer (`ExpansionTile`, key `operation-inspector`) holds the rationale ("Why this works"), per-cell calculations when the phase caption has none of its own, and the labeled progress slider with replay; it is titled "Details" when it has a rationale or calculations to show and "Inspect this operation" otherwise. Opening it, or dragging the matrix sideways, pauses automatic progression; only its slider scrubs. It starts expanded when the explanation level setting is "detailed".
 - Reduced motion shows the final matrix, all three explanations, and all calculations, except while a prediction is open; completion still waits for the reading interval. Backgrounding the app pauses playback.
