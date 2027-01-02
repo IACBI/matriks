@@ -32,6 +32,7 @@ Why the project is the way it is, where the code alone does not say. Dated audit
 
 - **CanvasKit and all fonts ship with the site** (`--no-web-resources-cdn`, Roboto, `MatriksSymbols`, `MatriksCJK`). Only characters a learner types outside the subsets are fetched at runtime.
 - **No style names Roboto.** It is bundled for the web, which has no system font and drew bold text by smearing one regular weight. Naming it would replace the system font on Android and Linux.
+- **The Content Security Policy is added after the build,** by `tool/add_csp.mjs`, because `flutter run` cannot start under it.
 - **Network first, cache on failure.** `web/offline_worker.js` always gives online visitors the latest deployment. A file not fetched on the last online visit can come from an older deployment when offline.
 - **The base path comes from `configure-pages`**, so a rename or a custom domain needs no edit.
 - **The site shares its origin** with the owner's other GitHub Pages projects. Accepted until it has its own domain; see [SECURITY.md](../SECURITY.md).

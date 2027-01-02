@@ -61,6 +61,18 @@ android {
             signingConfig = signingConfigs.getByName(if (hasUploadKey) "upload" else "debug")
         }
     }
+
+    if (!hasUploadKey) {
+        tasks.matching { it.name == "packageRelease" || it.name == "signReleaseBundle" }.configureEach {
+            doLast {
+                // Flutter runs Gradle with -q, which hides the warn level.
+                logger.quiet(
+                    "WARNING: signed with the debug key, because android/key.properties " +
+                        "is missing. Do not distribute this build; see docs/PUBLISHING.md.",
+                )
+            }
+        }
+    }
 }
 
 kotlin {

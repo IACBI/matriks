@@ -72,7 +72,14 @@ jobs:
       # downloadable artifact so a change can be reviewed in a browser first.
       - name: Build web preview
         if: github.ref != 'refs/heads/main'
-        run: flutter build web --release --no-web-resources-cdn
+        run: |
+          flutter build web --release --no-web-resources-cdn
+          node tool/add_csp.mjs
+
+      # Chrome comes with the runner image.
+      - name: Start the web preview in a browser
+        if: github.ref != 'refs/heads/main'
+        run: node --test tool/web_smoke_test.mjs
 
       - name: Upload web preview
         if: github.ref != 'refs/heads/main'
@@ -207,6 +214,13 @@ jobs:
         run: |
           sed -i "s|</title>|&\n  <link rel=\"canonical\" href=\"$SITE\">\n  <meta property=\"og:url\" content=\"$SITE\">\n  <meta property=\"og:image\" content=\"${SITE}icons/Icon-512.png\">|" build/web/index.html
           grep -q 'rel="canonical"' build/web/index.html
+
+      # On the exact files that are published, so a build the policy breaks
+      # never replaces the live site.
+      - name: Add the Content Security Policy and start the site in a browser
+        run: |
+          node tool/add_csp.mjs
+          node --test tool/web_smoke_test.mjs
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
