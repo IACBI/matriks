@@ -299,7 +299,7 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
                                   .scale(1),
                               viewRadius: _viewRadius,
                               // Same colours as the basis vector labels.
-                              iColor: theme.colorScheme.primary,
+                              iColor: colors.basis,
                               jColor: colors.positive,
                               eigenDirections: _eigenDirections,
                             ),
@@ -460,7 +460,7 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
                                 children: [
                                   _buildBadge(
                                     label: l10n.basisVectorI('$a', '$c'),
-                                    color: theme.colorScheme.primary,
+                                    color: colors.basis,
                                   ),
                                   _buildBadge(
                                     label: l10n.basisVectorJ('$b', '$d'),

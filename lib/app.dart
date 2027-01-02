@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'l10n/generated/app_localizations.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/chalk.dart';
 import 'features/settings/cubit/settings_cubit.dart';
 import 'features/settings/cubit/settings_state.dart';
 import 'core/widgets/focus_ring.dart';
@@ -32,7 +33,12 @@ class MatrixEducatorApp extends StatelessWidget {
           // The system's own setting already shortens page transitions; the
           // app's has to ask for it.
           ThemeData still(ThemeData theme) => settings.reduceMotion
-              ? theme.copyWith(pageTransitionsTheme: _noTransitions)
+              ? theme.copyWith(
+                  pageTransitionsTheme:
+                      theme.extension<BoardStyle>()?.chalk ?? false
+                      ? onChalkboard(_noTransitions)
+                      : _noTransitions,
+                )
               : theme;
           return MaterialApp(
             // Resolved per locale so the task switcher matches the interface.

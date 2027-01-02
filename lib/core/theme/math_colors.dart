@@ -23,9 +23,16 @@ class MathColors extends ThemeExtension<MathColors> {
   final Color muted;
   final Color bracket;
 
+  /// The vector î; ĵ is [positive].
+  final Color basis;
+
   /// An entry, option or key that can be pressed or edited.
   final Color field;
   final bool dark;
+
+  /// Scales the fills behind entries. On a board the outline carries a role:
+  /// a full fill of yellow over slate is olive.
+  final double wash;
 
   const MathColors({
     required this.used,
@@ -34,8 +41,10 @@ class MathColors extends ThemeExtension<MathColors> {
     required this.negative,
     required this.muted,
     required this.bracket,
+    required this.basis,
     required this.field,
     required this.dark,
+    this.wash = 1,
   });
 
   static const light = MathColors(
@@ -45,6 +54,7 @@ class MathColors extends ThemeExtension<MathColors> {
     negative: Color(0xFFC23B3B),
     muted: Color(0xFF5D6B7D),
     bracket: Color(0xFF5D6B7D),
+    basis: Color(0xFF2455B2),
     field: Color(0xFFFFFFFF),
     dark: false,
   );
@@ -56,20 +66,23 @@ class MathColors extends ThemeExtension<MathColors> {
     negative: Color(0xFFF28B82),
     muted: Color(0xFFA8B6C9),
     bracket: Color(0xFF8C9BB0),
+    basis: Color(0xFFAAC7FF),
     field: Color(0xFF252F3D),
     dark: true,
   );
 
-  /// Coloured chalk on a green board.
+  /// The coloured sticks of a box of chalk.
   static const chalkboard = MathColors(
-    used: Color(0xFFF2B24C),
-    changed: Color(0xFF7ACFEA),
-    positive: Color(0xFF8ADB9F),
-    negative: Color(0xFFFF9E90),
-    muted: Color(0xFFB2C1B6),
-    bracket: Color(0xFFD9DCCB),
-    field: Color(0xFF274036),
+    used: Color(0xFFF6D368),
+    changed: Color(0xFF8CCBF2),
+    positive: Color(0xFF74DBBE),
+    negative: Color(0xFFFF9F97),
+    muted: Color(0xFFB4BBB8),
+    bracket: Color(0xFFECEDE7),
+    basis: Color(0xFFCDBBFF),
+    field: Color(0xFF333A3B),
     dark: true,
+    wash: .55,
   );
 
   /// The theme's colours; a plain [ThemeData] gets those of its brightness.
@@ -80,9 +93,11 @@ class MathColors extends ThemeExtension<MathColors> {
   }
 
   /// Fills behind an entry, from the strongest role to the quietest.
-  Color strong(Color color) => color.withValues(alpha: dark ? .28 : .16);
-  Color soft(Color color) => color.withValues(alpha: dark ? .18 : .09);
-  Color faint(Color color) => color.withValues(alpha: dark ? .12 : .05);
+  Color strong(Color color) =>
+      color.withValues(alpha: (dark ? .28 : .16) * wash);
+  Color soft(Color color) => color.withValues(alpha: (dark ? .18 : .09) * wash);
+  Color faint(Color color) =>
+      color.withValues(alpha: (dark ? .12 : .05) * wash);
 
   /// Text on a solid [color]: whichever of black and white reads better.
   static Color on(Color color) =>
@@ -96,8 +111,10 @@ class MathColors extends ThemeExtension<MathColors> {
     Color? negative,
     Color? muted,
     Color? bracket,
+    Color? basis,
     Color? field,
     bool? dark,
+    double? wash,
   }) => MathColors(
     used: used ?? this.used,
     changed: changed ?? this.changed,
@@ -105,8 +122,10 @@ class MathColors extends ThemeExtension<MathColors> {
     negative: negative ?? this.negative,
     muted: muted ?? this.muted,
     bracket: bracket ?? this.bracket,
+    basis: basis ?? this.basis,
     field: field ?? this.field,
     dark: dark ?? this.dark,
+    wash: wash ?? this.wash,
   );
 
   @override
@@ -119,7 +138,9 @@ class MathColors extends ThemeExtension<MathColors> {
           negative: Color.lerp(negative, other.negative, t)!,
           muted: Color.lerp(muted, other.muted, t)!,
           bracket: Color.lerp(bracket, other.bracket, t)!,
+          basis: Color.lerp(basis, other.basis, t)!,
           field: Color.lerp(field, other.field, t)!,
           dark: t < .5 ? dark : other.dark,
+          wash: wash + (other.wash - wash) * t,
         );
 }

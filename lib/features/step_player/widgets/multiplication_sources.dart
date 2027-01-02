@@ -3,8 +3,10 @@ import 'package:matrix_engine/matrix_engine.dart';
 
 import '../../../core/number_format.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/chalk.dart';
 import '../../../core/theme/math_colors.dart';
 import '../../../core/widgets/math_text.dart';
+import '../../../core/widgets/matrix_bracket.dart';
 import '../../../core/widgets/sideways_scroll.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
@@ -74,7 +76,12 @@ class MultiplicationSources extends StatelessWidget {
               border: Border(left: BorderSide(color: color, width: 2)),
             ),
             child: CustomPaint(
-              painter: _BracketsPainter(colors.bracket),
+              painter: BracketPainter(
+                color: colors.bracket,
+                style: BoardStyle.of(context),
+                thickness: 2,
+                tick: 6,
+              ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: body,
@@ -116,42 +123,4 @@ class MultiplicationSources extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Square brackets on both sides of whatever the child's size turns out to be.
-class _BracketsPainter extends CustomPainter {
-  final Color color;
-  const _BracketsPainter(this.color);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 2
-      ..style = PaintingStyle.stroke;
-    const tick = 6.0;
-    final h = size.height;
-    final w = size.width;
-    canvas
-      ..drawPath(
-        Path()
-          ..moveTo(tick, 1)
-          ..lineTo(1, 1)
-          ..lineTo(1, h - 1)
-          ..lineTo(tick, h - 1),
-        paint,
-      )
-      ..drawPath(
-        Path()
-          ..moveTo(w - tick, 1)
-          ..lineTo(w - 1, 1)
-          ..lineTo(w - 1, h - 1)
-          ..lineTo(w - tick, h - 1),
-        paint,
-      );
-  }
-
-  @override
-  bool shouldRepaint(covariant _BracketsPainter oldDelegate) =>
-      oldDelegate.color != color;
 }

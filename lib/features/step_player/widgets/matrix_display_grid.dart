@@ -1014,7 +1014,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
           padding: const EdgeInsets.all(4),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: Theme.of(context).scaffoldBackgroundColor,
+              color: Theme.of(context).colorScheme.surfaceDim,
               borderRadius: BorderRadius.circular(AppTheme.radiusMd),
             ),
           ),

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:matriks/core/theme/app_theme.dart';
+import 'package:matriks/core/theme/chalk.dart';
 import 'package:matriks/core/theme/math_colors.dart';
 import 'package:matriks/features/step_player/widgets/determinant_lines_painter.dart';
 
@@ -25,6 +26,11 @@ void main() {
       'page': scheme.surfaceDim,
       'card': scheme.surface,
       'raised': scheme.surfaceContainerHighest,
+      if (theme.extension<BoardStyle>()!.chalk)
+        'wiped page': Color.alphaBlend(
+          scheme.onSurface.withValues(alpha: Chalkboard.maxHaze),
+          scheme.surfaceDim,
+        ),
     };
 
     test('$name: text, actions and roles are readable on every surface', () {
@@ -38,6 +44,7 @@ void main() {
         'changed': math.changed,
         'positive': math.positive,
         'negative': math.negative,
+        'basis': math.basis,
       };
       for (final ink in inks.entries) {
         for (final surface in surfaces.entries) {
@@ -97,6 +104,27 @@ void main() {
           expect(_contrast(role, fill), greaterThanOrEqualTo(3));
         }
         expect(_contrast(MathColors.on(role), role), greaterThanOrEqualTo(4.5));
+      }
+    });
+  }
+
+  for (final MapEntry(key: name, value: theme) in themes.entries) {
+    test('$name: no two roles of one scene share a hue', () {
+      final math = theme.extension<MathColors>()!;
+      double apart(Color a, Color b) {
+        final d = (HSVColor.fromColor(a).hue - HSVColor.fromColor(b).hue).abs();
+        return d > 180 ? 360 - d : d;
+      }
+
+      for (final (a, b) in [
+        (math.used, math.changed),
+        (math.positive, math.negative),
+        (math.used, math.negative),
+        (math.basis, math.positive),
+        (math.basis, math.used),
+        (math.basis, math.negative),
+      ]) {
+        expect(apart(a, b), greaterThanOrEqualTo(30));
       }
     });
   }

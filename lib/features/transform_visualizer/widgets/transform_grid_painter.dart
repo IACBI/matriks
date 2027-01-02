@@ -130,7 +130,7 @@ class TransformGridPainter extends CustomPainter {
       ..drawPath(
         areaPath,
         Paint()
-          ..color = areaColor.withValues(alpha: 0.22)
+          ..color = areaColor.withValues(alpha: 0.22 * colors.wash)
           ..style = PaintingStyle.fill,
       )
       ..drawPath(

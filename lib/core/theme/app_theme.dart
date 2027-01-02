@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'chalk.dart';
 import 'math_colors.dart';
 
 /// Surfaces, ink and the action colour of one theme.
@@ -72,18 +73,19 @@ class AppTheme {
     math: MathColors.night,
   );
 
-  /// Cream chalk on a green board.
+  /// White chalk on slate, with one pistachio stick for actions. The other
+  /// colours of the box are left to the mathematics.
   static const _chalkboard = _Palette(
-    primary: Color(0xFFF3E7C4),
-    onPrimary: Color(0xFF22301F),
-    scaffold: Color(0xFF13241C),
-    surface: Color(0xFF1B3027),
-    variant: Color(0xFF274036),
-    border: Color(0xFF3C574B),
-    outline: Color(0xFF7D9A8C),
-    ink: Color(0xFFF4F1E6),
-    secondaryInk: Color(0xFFCBD5C9),
-    error: Color(0xFFFFB4A8),
+    primary: Color(0xFFC9E096),
+    onPrimary: Color(0xFF242E12),
+    scaffold: Color(0xFF262B2C),
+    surface: Color(0xFF2C3233),
+    variant: Color(0xFF394041),
+    border: Color(0xFF50595A),
+    outline: Color(0xFF8D9694),
+    ink: Color(0xFFF2F2ED),
+    secondaryInk: Color(0xFFC6CBC7),
+    error: Color(0xFFFFB0A6),
     math: MathColors.chalkboard,
   );
 
@@ -132,9 +134,10 @@ class AppTheme {
     bool compact = false,
     bool chalkboard = false,
   }) {
+    final onBoard = dark && chalkboard;
     final palette = !dark
         ? _light
-        : chalkboard
+        : onBoard
         ? _chalkboard
         : _dark;
     final _Palette(
@@ -198,12 +201,19 @@ class AppTheme {
       fontFamilyFallback: symbolFallback,
     );
     return base.copyWith(
-      extensions: [palette.math],
+      extensions: [
+        palette.math,
+        BoardStyle(chalk: onBoard),
+      ],
+      pageTransitionsTheme: onBoard
+          ? onChalkboard(const PageTransitionsTheme())
+          : null,
       listTileTheme: ListTileThemeData(
         minTileHeight: compact ? 48 : 64,
         contentPadding: EdgeInsets.symmetric(horizontal: compact ? 12 : 20),
       ),
-      scaffoldBackgroundColor: scaffold,
+      // The board is painted once behind the whole page.
+      scaffoldBackgroundColor: onBoard ? Colors.transparent : scaffold,
       dividerColor: border,
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
@@ -301,7 +311,7 @@ class AppTheme {
           )
           .apply(fontFamilyFallback: symbolFallback),
       appBarTheme: AppBarTheme(
-        backgroundColor: scaffold,
+        backgroundColor: onBoard ? Colors.transparent : scaffold,
         foregroundColor: ink,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
