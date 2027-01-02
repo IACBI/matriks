@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../cubit/settings_cubit.dart';
 
@@ -17,6 +18,7 @@ class LanguageMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     return PopupMenuButton<String>(
+      popUpAnimationStyle: AppTheme.sheetMotion(context),
       tooltip: l.changeLanguage,
       icon: const Icon(Icons.language_rounded),
       initialValue:

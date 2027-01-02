@@ -36,11 +36,16 @@ class MultiplicationSources extends StatelessWidget {
       duration: AppTheme.motion(context),
       margin: const EdgeInsets.all(2),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      constraints: BoxConstraints(minWidth: scaler.scale(36)),
+      // A digit is less tall than one with a minus sign, and the matrix below
+      // would move by the difference from step to step.
+      constraints: BoxConstraints(
+        minWidth: scaler.scale(36),
+        minHeight: scaler.scale(14) + 12,
+      ),
       decoration: BoxDecoration(
-        color: active ? color.withValues(alpha: .12) : Colors.transparent,
+        color: color.withValues(alpha: active ? .12 : 0),
         border: Border.all(
-          color: active ? color : Colors.transparent,
+          color: color.withValues(alpha: active ? 1 : 0),
           width: 2,
         ),
         borderRadius: BorderRadius.circular(AppTheme.radiusSm),

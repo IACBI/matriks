@@ -354,6 +354,7 @@
   "guideDetSource": "Follow the factors in each product. The signs determine which products are subtracted.",
   "guideDetApply": "One product is highlighted at a time. Read its factors below the matrix.",
   "guideDetResult": "Their sum is this group's contribution to the determinant.",
+  "guideDetProductResult": "This product is this diagonal's contribution to the determinant.",
   "coefficientError": "Enter a number from −1000 to 1000.",
   "transformTransitionHint": "Edit a coefficient and press Enter or leave the field to apply. Values: −1000 to 1000. The slider compares the previous and new states; intermediate frames are transitions between transformations.",
   "multiplicationSourceRow": "A · row {row}",

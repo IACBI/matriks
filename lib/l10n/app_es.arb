@@ -294,6 +294,7 @@
   "guideDetSource": "Observa los factores y los signos de cada producto.",
   "guideDetApply": "Sigue un producto cada vez y revisa sus factores.",
   "guideDetResult": "Su suma es la aportación de este grupo al determinante.",
+  "guideDetProductResult": "Este producto es la aportación de esta diagonal al determinante.",
   "coefficientError": "Introduce un número entre −1000 y 1000.",
   "transformTransitionHint": "Edita un coeficiente y pulsa Intro o sal del campo para aplicarlo. Rango: −1000 a 1000. El deslizador muestra la transición entre estados.",
   "multiplicationSourceRow": "A · fila {row}",

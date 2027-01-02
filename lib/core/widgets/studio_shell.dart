@@ -195,9 +195,7 @@ class _BottomDestination extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: selected
-                      ? scheme.primary.withValues(alpha: .14)
-                      : Colors.transparent,
+                  color: scheme.primary.withValues(alpha: selected ? .14 : 0),
                   borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                 ),
                 child: Icon(

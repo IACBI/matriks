@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/math_colors.dart';
 import '../../../core/widgets/math_text.dart';
 import '../../../core/widgets/matrix_bracket.dart';
+import '../../../core/widgets/reserved_room.dart';
 import '../../../core/widgets/sideways_scroll.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import 'determinant_lines_painter.dart';
@@ -20,6 +21,25 @@ import 'step_card.dart';
 import 'instruction_timeline.dart';
 import 'instruction_lesson.dart';
 import '../../../core/widgets/slider_while_shown.dart';
+
+/// What a step shows above the matrix: a formula of the scene, the entries
+/// being combined, or the row operation.
+class SceneHeader {
+  final StepTransformation? transformation;
+  final String? formula;
+  const SceneHeader(this.transformation, [this.formula]);
+
+  factory SceneHeader.of(MatrixStep step) =>
+      SceneHeader(step.transformation, switch (step.transformation) {
+        InformationalStepTransformation(:final sceneLatex?) => sceneLatex,
+        InformationalStepTransformation() =>
+          (step.explanationParams['vector'] ??
+                  step.explanationParams['poly'] ??
+                  step.explanationParams['formula'])
+              ?.toString(),
+        _ => null,
+      });
+}
 
 /// Geometry that must stay the same for every step of one solution.
 ///
@@ -42,11 +62,16 @@ class MatrixLayoutHint {
   /// with a whole number or a swap's.
   final bool reserveFormulaHeight;
 
+  /// The largest of each kind of header in the solution. Every step keeps
+  /// room for all of them, so the matrix below stays where it is.
+  final List<SceneHeader> headers;
+
   const MatrixLayoutHint({
     this.minimumDigits = 1,
     this.reserveOperationWidth = false,
     this.reserveSwapLane = false,
     this.reserveFormulaHeight = false,
+    this.headers = const [],
   });
 
   factory MatrixLayoutHint.forSolution(
@@ -84,7 +109,80 @@ class MatrixLayoutHint {
       reserveOperationWidth: operation,
       reserveSwapLane: swap,
       reserveFormulaHeight: fraction,
+      headers: _largestHeaders(solution, decimal),
     );
+  }
+
+  static List<SceneHeader> _largestHeaders(
+    StepSolution solution,
+    bool decimal,
+  ) {
+    int width(Rational v) => decimal ? decimalWidth(v) : fractionWidth(v);
+    // A fraction takes two lines; among equals the wider one may wrap.
+    int room(Rational v) => width(v) + (_isStacked(v, decimal) ? 1 << 16 : 0);
+    final largest = <Object, (int, SceneHeader)>{};
+    void keep(Object kind, int size, SceneHeader header) {
+      final kept = largest[kind];
+      if (kept == null || size > kept.$1) largest[kind] = (size, header);
+    }
+
+    // A product's row and column are as tall as their entries together, so
+    // the largest header takes the largest entry of each place.
+    MatrixElementMultiplicationTransformation? widest;
+    MatrixElementMultiplicationTransformation? tallest;
+    MatrixElementMultiplicationTransformation merge(
+      MatrixElementMultiplicationTransformation? kept,
+      MatrixElementMultiplicationTransformation next,
+      int Function(Rational) size,
+    ) {
+      if (kept == null) return next;
+      List<Rational> larger(List<Rational> a, List<Rational> b) => [
+        for (var i = 0; i < a.length; i++)
+          size(b[i]) > size(a[i]) ? b[i] : a[i],
+      ];
+      return MatrixElementMultiplicationTransformation(
+        targetRow: kept.targetRow,
+        targetCol: kept.targetCol,
+        rowElements: larger(kept.rowElements, next.rowElements),
+        colElements: larger(kept.colElements, next.colElements),
+        result: kept.result,
+      );
+    }
+
+    for (final step in solution.steps) {
+      final header = SceneHeader.of(step);
+      switch (step.transformation) {
+        case LUEliminationTransformation(:final factor, :final lower):
+          var size = fractionWidth(factor);
+          for (final row in lower.values) {
+            for (final value in row) {
+              size += width(value);
+            }
+          }
+          keep(('lu', factor.isInteger), size, header);
+        case RowEliminationTransformation(:final factor):
+          keep(('row', factor.isInteger), fractionWidth(factor), header);
+        case RowScaleTransformation(:final scalar):
+          keep(
+            ('scale', scalar.isInteger, scalar.isNegative),
+            fractionWidth(scalar),
+            header,
+          );
+        case MatrixElementAdditionTransformation(:final left, :final right):
+          keep('wide sum', width(left) + width(right), header);
+          keep('tall sum', room(left) + room(right), header);
+        case final MatrixElementMultiplicationTransformation product:
+          widest = merge(widest, product, width);
+          tallest = merge(tallest, product, room);
+        default:
+          keep((step.transformation.runtimeType, header.formula), 0, header);
+      }
+    }
+    return [
+      for (final (_, header) in largest.values) header,
+      for (final product in [widest, tallest])
+        if (product != null) SceneHeader(product),
+    ];
   }
 
   @override
@@ -103,6 +201,10 @@ class MatrixLayoutHint {
     reserveFormulaHeight,
   );
 }
+
+/// Whether [value] is drawn as a fraction in the chosen number view.
+bool _isStacked(Rational value, bool decimal) =>
+    !value.isInteger && (!decimal || decimalLatex(value).contains(r'\frac'));
 
 int _widestEntry(MatrixSnapshot snapshot, bool decimal) {
   var digits = 1;
@@ -187,6 +289,9 @@ class MatrixDisplayGrid extends StatefulWidget {
   State<MatrixDisplayGrid> createState() => _MatrixDisplayGridState();
 }
 
+/// One row of cells as drawn, with the text in each of them.
+typedef _GridRow = ({List<Widget> cells, Widget row, List<Object?> texts});
+
 class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     with SingleTickerProviderStateMixin {
   late AnimationController _animController;
@@ -201,12 +306,25 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
   // only the ones it touches. Replaced on each update, so at most two steps'
   // cells are held.
   Map<Object, Widget> _carriedCells = const {};
-  final Map<int, ({List<Widget> cells, Widget row})> _rowCache = {};
-  final Map<(int, int, bool), List<({List<Widget> cells, Widget row})>>
-  _stageRows = {};
+  final Map<int, _GridRow> _rowCache = {};
+  final Map<(int, int, bool), List<_GridRow>> _stageRows = {};
   final ScrollController _matrixScroll = ScrollController();
   (int, int, int)? _followedColumn;
   Object? _revealedStep;
+
+  /// Hidden headers of the lesson's other steps; see [MatrixLayoutHint].
+  List<Widget>? _reservedHeaders;
+
+  /// Which row of cells stands in each row of the matrix. Two rows that
+  /// trade places take their cells along, fading boxes included.
+  List<int> _rowIds = const [];
+
+  /// The rows drawn last, and what the step before left standing in each
+  /// cell. Where a new step starts with another text, that text is there at
+  /// once (see [MatrixCellWidget.textEpoch]).
+  List<_GridRow> _shownRows = const [];
+  Map<(int, int), Object?>? _leftTexts;
+  final Map<(int, int), int> _textEpochs = {};
 
   double _cellWidth = 88;
   double _cellHeight = 64;
@@ -243,9 +361,25 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
   /// The augmented matrix's divider with its margins; see [_newCell].
   static const _dividerWidth = 2.0 + 2 * 4;
 
+  /// A bracket with the gap between it and the cells.
+  static const _bracketWidth = 10.0 + 4;
+  static const _swapLane = 20.0;
+  static const _labelGap = 6.0;
+
+  /// The same for every row label, highlighted or not, so the matrix stays
+  /// where it is and [_columnLeft] knows where that is.
+  double get _labelWidth => 14 + 16 * MediaQuery.textScalerOf(context).scale(1);
+
+  /// What stands left of the first column.
+  double get _leadWidth =>
+      _labelWidth +
+      _labelGap +
+      (_reserveSwapLane ? _swapLane : 0) +
+      _bracketWidth;
+
   double get _minCellWidth => _showSarrusCopies ? 42 : 52;
 
-  double _measureCellWidth() {
+  double _measureCellWidth({bool tight = false}) {
     var digits = widget.layoutHint?.minimumDigits ?? 1;
     for (final snapshot in [widget.snapshot, widget.snapshotBefore]) {
       if (snapshot == null) continue;
@@ -253,7 +387,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     }
     // Five columns of a Sarrus scene share a phone's width, so its cells keep
     // only the room their own margin, border and padding take.
-    final frame = _showSarrusCopies ? 24.0 : 32.0;
+    final frame = tight || _showSarrusCopies ? 24.0 : 32.0;
     return (frame + digits * _fontSize * .65).clamp(_minCellWidth, 400.0) *
         MediaQuery.textScalerOf(context).scale(1);
   }
@@ -309,6 +443,10 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     _sourceCache.clear();
     _stageRows.clear();
     _followedColumn = null;
+    if (!identical(widget.layoutHint, oldWidget.layoutHint) ||
+        widget.isDecimalView != oldWidget.isDecimalView) {
+      _reservedHeaders = null;
+    }
     _animController.duration = _timeline.duration(widget.playbackSpeed);
     if (widget.staticStep != oldWidget.staticStep ||
         widget.animationRevision != oldWidget.animationRevision ||
@@ -316,6 +454,19 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
         widget.stepIndex != oldWidget.stepIndex) {
       _scrubbing = false;
       _animController.stop();
+      _leftTexts = {
+        for (final (r, row) in _shownRows.indexed)
+          for (final (c, text) in row.texts.indexed) (_rowIds[r], c): text,
+      };
+      final trans = widget.transformation;
+      if (trans is RowSwapTransformation &&
+          !identical(trans, oldWidget.transformation) &&
+          !_stepIsShownAtOnce &&
+          _rowIds.length == widget.snapshot.rows) {
+        final moved = _rowIds[trans.rowA];
+        _rowIds[trans.rowA] = _rowIds[trans.rowB];
+        _rowIds[trans.rowB] = moved;
+      }
       // This build already draws the new step; left at the old position, a
       // finished step would show the next one's result for one frame.
       if (!widget.staticStep) _animController.value = 0;
@@ -363,6 +514,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     _sourceCache.clear();
     _stageRows.clear();
     _followedColumn = null;
+    _reservedHeaders = null;
   }
 
   @override
@@ -372,6 +524,11 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     super.dispose();
   }
 
+  /// Whether the finished step is shown at once instead of being played.
+  bool get _stepIsShownAtOnce =>
+      !widget.concealOperation &&
+      (widget.staticStep || MediaQuery.disableAnimationsOf(context));
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: _buildLayout);
 
@@ -379,12 +536,10 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     final scale = MediaQuery.textScalerOf(context).scale(1);
     final available = constraints.maxWidth;
     final extras =
-        64 * scale +
-        (_reserveSwapLane ? 20 : 0) +
-        (widget.snapshot.augmentedColIndex != null ? 10 : 0) +
-        // The gap before the copies, and slack for a row label wider than the
-        // 64 above allows: every pixel over would make the scene scroll.
-        (_showSarrusCopies ? 16 : 0);
+        _leadWidth +
+        _bracketWidth +
+        (widget.snapshot.augmentedColIndex != null ? _dividerWidth : 0) +
+        (_showSarrusCopies ? _sarrusGap - _bracketWidth : 0);
     // The two copied columns of a Sarrus scene need room like the others.
     final columns = widget.snapshot.cols + (_showSarrusCopies ? 2 : 0);
     final previousGeometry = (_cellWidth, _cellHeight, _fontSize);
@@ -393,6 +548,11 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     if (naturalWidth * columns + extras > available) {
       _fontSize = 18;
       naturalWidth = _measureCellWidth();
+      // Cells give up their slack where that saves the matrix from scrolling.
+      final fitting = (available - extras) / columns;
+      if (fitting < naturalWidth && fitting >= _measureCellWidth(tight: true)) {
+        naturalWidth = fitting;
+      }
     }
     final preferredWidth = available.isFinite
         ? ((available - extras) / columns).clamp(
@@ -437,16 +597,32 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     final gridHeight = widget.snapshot.rows * cellHeight;
     final bracketHeight = (widget.snapshot.rows * cellHeight) - 8.0;
     final gridWidth = widget.snapshot.cols * cellWidth;
-    // Whether the finished step is shown at once instead of being played.
-    final reduceMotion =
-        !widget.concealOperation &&
-        (widget.staticStep || MediaQuery.disableAnimationsOf(context));
+    final reduceMotion = _stepIsShownAtOnce;
     final sarrusCopies = _showSarrusCopies;
     final trans = widget.transformation;
-    final rowLabels = List.generate(
-      widget.snapshot.rows,
-      (r) => _buildRowLabel(r, colors),
-    );
+    final rows = widget.snapshot.rows;
+    if (_rowIds.length != rows) {
+      _rowIds = List.generate(rows, (r) => r);
+      _textEpochs.clear();
+    }
+    final rowLabels = [
+      for (var r = 0; r < rows; r++) _buildRowLabel(r, colors, roleOf: r),
+    ];
+    // Until two rows have crossed, each label still names the other one.
+    final labelsBeforeSwap = trans is RowSwapTransformation && !reduceMotion
+        ? [
+            for (var r = 0; r < rows; r++)
+              _buildRowLabel(
+                r,
+                colors,
+                roleOf: r == trans.rowA
+                    ? trans.rowB
+                    : r == trans.rowB
+                    ? trans.rowA
+                    : r,
+              ),
+          ]
+        : rowLabels;
     final lesson = InstructionLesson.forStep(
       transformation: trans,
       after: widget.snapshot,
@@ -474,75 +650,41 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     final drawsDiagonals =
         (trans is DeterminantCrossProductTransformation && !trans.recap) ||
         (trans is DeterminantSarrusTransformation && !trans.recap);
+    final stacked =
+        drawsDiagonals &&
+        widget.snapshot.values.any(
+          (row) => row.any((v) => _isStacked(v, widget.isDecimalView)),
+        );
+    // Only a row operation marks the zeros it makes; elsewhere no cell has
+    // the badge the legend would explain.
+    final roles = [
+      for (final h in widget.highlights)
+        if (h.type != HighlightType.zeroed ||
+            trans is RowEliminationTransformation)
+          h,
+    ];
     return RepaintBoundary(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (widget.sceneFormula != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: SidewaysScroll(
-                child: MathText(widget.sceneFormula!, fontSize: 20),
-              ),
-            ),
-          if (trans is MatrixElementAdditionTransformation)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 16,
-                runSpacing: 8,
-                // Each entry scrolls on its own when a long fraction is
-                // wider than a phone at large text.
-                children: [
-                  for (final (name, value) in [
-                    ('A', trans.left),
-                    ('B', trans.right),
-                  ])
-                    SidewaysScroll(
-                      child: MathText(
-                        '${name}_{${trans.row + 1},${trans.col + 1}} = ${_number(value)}',
-                        fontSize: 20,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          if (trans is MatrixElementMultiplicationTransformation)
-            AnimatedBuilder(
-              animation: _animController,
-              builder: (context, _) {
-                final phase = _timeline.phase(_animController.value);
-                final active =
-                    !reduceMotion && phase == InstructionPhase.operation
-                    ? (_timeline.operationProgress(_animController.value) *
-                              trans.rowElements.length)
-                          .floor()
-                          .clamp(0, trans.rowElements.length - 1)
-                    : -1;
-                return _sourceCache.putIfAbsent(
-                  active,
-                  () => MultiplicationSources(
-                    transformation: trans,
-                    activeTerm: active,
-                    decimal: widget.isDecimalView,
+          Stack(
+            alignment: Alignment.bottomCenter,
+            children: [
+              ..._reservedHeaders ??= [
+                for (final header in widget.layoutHint?.headers ?? const [])
+                  ReservedRoom(
+                    // The solution of a large system, shown once at the end,
+                    // can be as tall as the matrix. Its room would push the
+                    // matrix off a phone in every step before it.
+                    limit: header.transformation is LinearSystemTransformation
+                        ? 96 * scale
+                        : double.infinity,
+                    child: _buildHeader(header, blank: true),
                   ),
-                );
-              },
-            ),
-          if (trans is MatrixElementMultiplicationTransformation)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                l10n!.multiplicationOutput,
-                style: theme.textTheme.labelLarge,
-              ),
-            ),
-          if (trans != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: SidewaysScroll(child: _buildOperationBadge(trans)),
-            ),
+              ],
+              _buildHeader(SceneHeader(trans, widget.sceneFormula)),
+            ],
+          ),
           _buildMatrixViewport(
             child: AnimatedBuilder(
               animation: _animController,
@@ -550,27 +692,31 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                 final progress = reduceMotion ? 1.0 : _operationProgress;
                 // Numeric cells change at column boundaries, not on every frame.
                 final stage = (progress * stageCount).floor();
-                _followActiveColumn(trans, progress, reduceMotion, changing);
+                if (!reduceMotion) {
+                  _followActiveColumn(trans, progress, changing);
+                }
                 _revealHighlights();
                 final term = trans is MatrixElementMultiplicationTransformation
                     ? (progress * trans.rowElements.length).floor()
                     : 0;
-                final rows = _stageRows.putIfAbsent(
+                final gridRows = _stageRows.putIfAbsent(
                   (stage, term, progress > 0 && progress < 1),
                   () {
-                    return List.generate(widget.snapshot.rows, (r) {
-                      final cells = List.generate(
-                        widget.snapshot.cols,
-                        (c) => _buildCellAt(
-                          r,
-                          c,
-                          trans,
-                          progress,
-                          dividerCol,
-                          reduceMotion,
-                          changing,
-                        ),
-                      );
+                    return List.generate(rows, (r) {
+                      final entries = [
+                        for (var c = 0; c < widget.snapshot.cols; c++)
+                          _buildCellAt(
+                            r,
+                            c,
+                            trans,
+                            progress,
+                            dividerCol,
+                            reduceMotion,
+                            changing,
+                          ),
+                      ];
+                      final cells = [for (final (cell, _) in entries) cell];
+                      final texts = [for (final (_, text) in entries) text];
                       final previous = _rowCache[r];
                       final row =
                           previous != null && listEquals(previous.cells, cells)
@@ -579,10 +725,18 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                               mainAxisSize: MainAxisSize.min,
                               children: cells,
                             );
-                      return _rowCache[r] = (cells: cells, row: row);
+                      return _rowCache[r] = (
+                        cells: cells,
+                        row: row,
+                        texts: texts,
+                      );
                     });
                   },
                 );
+                _shownRows = gridRows;
+                _leftTexts = null;
+                final moving = progress > 0 && progress < 1;
+                final labels = progress < .5 ? labelsBeforeSwap : rowLabels;
                 return
                 // Main Matrix Grid with Side Brackets and Animated Overlays
                 Row(
@@ -592,19 +746,20 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                     // Row Index Headers (R1, R2, ...) on the left (fixed grid coordinates)
                     Column(
                       mainAxisSize: MainAxisSize.min,
-                      children: List.generate(widget.snapshot.rows, (r) {
+                      children: List.generate(rows, (r) {
                         return SizedBox(
+                          width: _labelWidth,
                           height: cellHeight,
-                          child: Center(child: rowLabels[r]),
+                          child: Center(child: labels[r]),
                         );
                       }),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: _labelGap),
 
                     // Left Swap Brackets Painter (for Row Swap)
                     if (trans is RowSwapTransformation)
                       CustomPaint(
-                        size: Size(20, gridHeight),
+                        size: Size(_swapLane, gridHeight),
                         painter: RowSwapBracketsPainter(
                           rowA: trans.rowA,
                           rowB: trans.rowB,
@@ -613,7 +768,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                         ),
                       )
                     else if (_reserveSwapLane)
-                      const SizedBox(width: 20),
+                      const SizedBox(width: _swapLane),
 
                     // Left Matrix Bracket [
                     MatrixBracket(height: bracketHeight, isLeft: true),
@@ -634,36 +789,36 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                                       !reduceMotion
                                   ? {trans.rowA, trans.rowB}
                                   : const {},
-                              children: List.generate(widget.snapshot.rows, (
-                                r,
-                              ) {
-                                final rowOffset = _computeRowOffset(
-                                  r,
-                                  trans,
-                                  progress,
-                                  reduceMotion,
-                                );
-                                final (:cells, row: rowWidget) = rows[r];
-                                if (trans is AdjugateTransformation &&
-                                    !reduceMotion) {
-                                  return _adjugateRow(r, cells, progress);
-                                }
-
-                                if (trans is! RowSwapTransformation ||
-                                    reduceMotion ||
-                                    (r != trans.rowA && r != trans.rowB)) {
-                                  return rowWidget;
-                                }
-                                // New for each swap: the slots already hold
-                                // the other row's values, and a cell kept
-                                // from the step before would fade from one to
-                                // the other while it stands elsewhere.
-                                return Transform.translate(
-                                  key: ValueKey((widget.stepIndex, trans, r)),
-                                  offset: rowOffset,
-                                  child: _movingBackdrop(rowWidget),
-                                );
-                              }),
+                              // Built alike in every step, or the cells of
+                              // a row that starts or stops moving would be
+                              // new ones and their boxes would snap.
+                              children: [
+                                for (final (r, row) in gridRows.indexed)
+                                  Transform.translate(
+                                    key: ValueKey(_rowIds[r]),
+                                    offset: _computeRowOffset(
+                                      r,
+                                      trans,
+                                      progress,
+                                      reduceMotion,
+                                    ),
+                                    child: _movingBackdrop(
+                                      rows == 2 && widget.snapshot.cols == 2
+                                          ? _adjugateRow(
+                                              r,
+                                              row.cells,
+                                              trans is AdjugateTransformation
+                                                  ? progress
+                                                  : 1,
+                                            )
+                                          : row.row,
+                                      moving:
+                                          moving &&
+                                          trans is RowSwapTransformation &&
+                                          (r == trans.rowA || r == trans.rowB),
+                                    ),
+                                  ),
+                              ],
                             ),
                             // Sarrus: the first two columns written again to
                             // the right of the matrix, so every product runs
@@ -682,11 +837,11 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
 
                         // Ghost Row Projection (Phase 1 of Row Elimination: R_t <- R_t - c*R_s)
                         if (trans is RowEliminationTransformation &&
-                            !reduceMotion &&
-                            progress < 0.45) ...[
+                            !reduceMotion) ...[
                           _buildGhostRowOverlay(
                             trans,
-                            progress,
+                            // Gone before the first column has its result.
+                            progress / math.min(.4, 1 / changing.length),
                             // The augmented divider widens the row.
                             gridWidth +
                                 (dividerCol == null ? 0 : _dividerWidth),
@@ -710,14 +865,20 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                                   transformation: trans!,
                                   progress: progress,
                                   colors: colors,
+                                  // A fraction's sign stands beside its bar,
+                                  // not over the digits it is counted with.
                                   valueWidth:
-                                      _widestEntry(
-                                        widget.snapshot,
-                                        widget.isDecimalView,
-                                      ) *
+                                      (_widestEntry(
+                                                widget.snapshot,
+                                                widget.isDecimalView,
+                                              ) *
+                                              .55 +
+                                          (stacked ? .5 : 0)) *
                                       _fontSize *
-                                      .55 *
                                       scale,
+                                  valueHeight: stacked
+                                      ? 2 * _fontSize * scale
+                                      : 0,
                                   showAll: reduceMotion,
                                   copiedColumnsGap: sarrusCopies
                                       ? _sarrusGap
@@ -740,9 +901,9 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
               },
             ),
           ),
-          if (RoleLegend.hasRoles(widget.highlights)) ...[
+          if (RoleLegend.hasRoles(roles)) ...[
             const SizedBox(height: 8),
-            RoleLegend(highlights: widget.highlights),
+            RoleLegend(highlights: roles),
           ],
           // Steps without step-specific teaching text rely on the solver's
           // description; three placeholder phases would add nothing.
@@ -852,6 +1013,101 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     );
   }
 
+  /// [header] as it stands above the matrix. A [blank] one only reserves its
+  /// room: it has zeros for digits, so it gives nothing away.
+  Widget _buildHeader(SceneHeader header, {bool blank = false}) {
+    final trans = header.transformation;
+    final formula = header.formula;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (formula != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: SidewaysScroll(child: _headerMath(formula, blank: blank)),
+          ),
+        if (trans is MatrixElementAdditionTransformation)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 16,
+              runSpacing: 8,
+              // Each entry scrolls on its own when a long fraction is
+              // wider than a phone at large text.
+              children: [
+                for (final (name, value) in [
+                  ('A', trans.left),
+                  ('B', trans.right),
+                ])
+                  SidewaysScroll(
+                    child: _headerMath(
+                      '${name}_{${trans.row + 1},${trans.col + 1}} = ${_number(value)}',
+                      blank: blank,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        if (trans is MatrixElementMultiplicationTransformation) ...[
+          if (blank)
+            MultiplicationSources(
+              transformation: trans,
+              decimal: widget.isDecimalView,
+            )
+          else
+            AnimatedBuilder(
+              animation: _animController,
+              builder: (context, _) {
+                final phase = _timeline.phase(_animController.value);
+                final active =
+                    !_stepIsShownAtOnce && phase == InstructionPhase.operation
+                    ? (_timeline.operationProgress(_animController.value) *
+                              trans.rowElements.length)
+                          .floor()
+                          .clamp(0, trans.rowElements.length - 1)
+                    : -1;
+                return _sourceCache.putIfAbsent(
+                  active,
+                  () => MultiplicationSources(
+                    transformation: trans,
+                    activeTerm: active,
+                    decimal: widget.isDecimalView,
+                  ),
+                );
+              },
+            ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              AppLocalizations.of(context)!.multiplicationOutput,
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+          ),
+        ],
+        if (trans != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: SidewaysScroll(
+              child: _buildOperationBadge(trans, blank: blank),
+            ),
+          ),
+      ],
+    );
+  }
+
+  static final _digit = RegExp(r'\d');
+
+  Widget _headerMath(
+    String latex, {
+    double fontSize = 20,
+    bool blank = false,
+  }) => MathText(
+    blank ? latex.replaceAll(_digit, '0') : latex,
+    fontSize: fontSize,
+  );
+
   Widget _buildMatrixViewport({required Widget child}) {
     return NotificationListener<ScrollStartNotification>(
       onNotification: (notification) {
@@ -879,7 +1135,6 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
   void _followActiveColumn(
     StepTransformation? transformation,
     double progress,
-    bool reduced,
     List<int> changing,
   ) {
     if (!_running || _scrubbing) return;
@@ -890,12 +1145,26 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
         !transformation.recap) {
       final count = transformation.phase == 3 ? 6 : 3;
       final first = (progress * count).floor().clamp(0, count - 1) % 3;
-      _followColumns(first, first + 2, reduced);
+      _followColumns(first, first + 2);
       return;
     }
     final column = switch (transformation) {
       MatrixElementMultiplicationTransformation t => t.targetCol,
       MatrixElementAdditionTransformation t => t.col,
+      // The last result has been read, and the text speaks of the pivot's
+      // column again.
+      RowEliminationTransformation() || RowScaleTransformation()
+          when _animController.value * _timeline.totalMs >
+              _timeline.sourceMs + _timeline.operationMs + 800 =>
+        widget.highlights
+                .where(
+                  (h) =>
+                      h.type == HighlightType.pivot ||
+                      h.type == HighlightType.zeroed,
+                )
+                .firstOrNull
+                ?.col ??
+            changing.first,
       RowEliminationTransformation() || RowScaleTransformation() =>
         changing[(progress * changing.length).floor().clamp(
           0,
@@ -907,12 +1176,12 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
             .clamp(0, widget.snapshot.cols - 1),
       _ => _highlightedColumns?.$1 ?? 0,
     };
-    _followColumns(column, column, reduced);
+    _followColumns(column, column);
   }
 
   /// Scrolls columns [first]–[last] into view once per animation revision,
   /// keeping [first] in sight when the range is wider than the screen.
-  void _followColumns(int first, int last, bool reduced) {
+  void _followColumns(int first, int last) {
     final token = (widget.animationRevision, first, last);
     if (_followedColumn == token) return;
     _followedColumn = token;
@@ -931,27 +1200,24 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
         offset = right - position.viewportDimension;
       }
       if (left < offset) offset = left;
+      // With the first column come its bracket and the row labels.
+      if (first == 0 && right <= position.viewportDimension) offset = 0;
       offset = offset.clamp(0.0, position.maxScrollExtent);
       if ((offset - position.pixels).abs() < 1) return;
-      if (reduced) {
-        _matrixScroll.jumpTo(offset);
-      } else {
-        _matrixScroll.animateTo(
-          offset,
-          duration: const Duration(milliseconds: AppTheme.stateMs),
-          curve: Curves.easeInOut,
-        );
-      }
+      _matrixScroll.animateTo(
+        offset,
+        duration: const Duration(milliseconds: AppTheme.stateMs),
+        curve: Curves.easeInOut,
+      );
     });
   }
 
   /// Left edge of [column] inside the horizontally scrolling matrix.
   double _columnLeft(int column) {
     final divider = widget.snapshot.augmentedColIndex;
-    return 64 * MediaQuery.textScalerOf(context).scale(1) +
-        (_reserveSwapLane ? 20 : 0) +
+    return _leadWidth +
         column * cellWidth +
-        (divider != null && column >= divider ? 10 : 0) +
+        (divider != null && column >= divider ? _dividerWidth : 0) +
         (_showSarrusCopies && column >= widget.snapshot.cols ? _sarrusGap : 0);
   }
 
@@ -962,13 +1228,13 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     return (columns.reduce(math.min), columns.reduce(math.max));
   }
 
-  /// A step that is not animating (static steps, a paused or finished
-  /// lesson) opens scrolled to the cells it is about. On a phone the matrix
+  /// A step that is not animating (static steps, reduced motion, a paused or
+  /// finished lesson) opens scrolled to the cells it is about. On a phone the matrix
   /// [I | A⁻¹] or a contradiction row [0 … 0 | b] is wider than the screen,
   /// and the highlighted block would otherwise start out of sight. Once per
   /// step, so a learner's own scrolling is left alone.
   void _revealHighlights() {
-    if (_running) return;
+    if (_running && !_stepIsShownAtOnce) return;
     final range = _highlightedColumns;
     final token = (widget.stepIndex, widget.animationRevision, widget.snapshot);
     if (range == null || _revealedStep == token) return;
@@ -1007,16 +1273,18 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
 
   /// What [child] passes over stays hidden behind it. The cells are tinted
   /// but see-through, and numbers showing through numbers cannot be read.
-  Widget _movingBackdrop(Widget child) => Stack(
+  Widget _movingBackdrop(Widget child, {required bool moving}) => Stack(
     children: [
       Positioned.fill(
         child: Padding(
           padding: const EdgeInsets.all(4),
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceDim,
-              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-            ),
+            decoration: moving
+                ? BoxDecoration(
+                    color: Theme.of(context).colorScheme.surfaceDim,
+                    borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                  )
+                : const BoxDecoration(),
           ),
         ),
       ),
@@ -1060,8 +1328,8 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     }
   }
 
-  /// Builds a single cell widget with appropriate instructional state
-  Widget _buildCellAt(
+  /// Builds a single cell with its instructional state, and the text in it.
+  (Widget, Object?) _buildCellAt(
     int r,
     int c,
     StepTransformation? trans,
@@ -1137,7 +1405,14 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
       );
     }
 
-    if (!reduceMotion && progress < 1 && matchHighlight != null) {
+    // A badge names a result. A step that only points something out has none
+    // to wait for.
+    final informs =
+        trans is InformationalStepTransformation ||
+        trans is LinearSystemTransformation ||
+        trans is RankNullityTransformation ||
+        trans is EigenTransformation;
+    if (!reduceMotion && !informs && progress < 1 && matchHighlight != null) {
       matchHighlight = CellHighlight(row: r, col: c, type: matchHighlight.type);
     }
 
@@ -1170,6 +1445,16 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
             (order == current && !reduceMotion && progress < 1));
     final tappable = hasSub && widget.onCellTap != null;
     final divided = dividerCol != null && c == dividerCol - 1;
+    final growing =
+        calculation != null &&
+        trans is MatrixElementMultiplicationTransformation;
+    final text = calculation ?? (pending ? null : displayVal);
+    final place = (_rowIds[r], c);
+    final left = _leftTexts;
+    if (left != null && left.containsKey(place) && left[place] != text) {
+      _textEpochs.update(place, (epoch) => epoch + 1, ifAbsent: () => 1);
+    }
+    final epoch = _textEpochs[place] ?? 0;
     // Everything the cell below is built from; geometry, theme and
     // localizations clear the caches when they change.
     final cacheKey = (
@@ -1177,9 +1462,10 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
       (displayVal, valBefore, calculation, pending),
       (isZeroResult, matchHighlight?.type, matchHighlight?.badgeText),
       (widget.isDecimalView, hasSub, tappable, divided),
+      (epoch, growing),
     );
     final l10n = AppLocalizations.of(context);
-    return _cellCache[cacheKey] ??=
+    final cell = _cellCache[cacheKey] ??=
         _carriedCells[cacheKey] ??
         _newCell(
           r,
@@ -1193,8 +1479,11 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
           pending: pending,
           tappable: tappable,
           divided: divided,
+          epoch: epoch,
+          growing: growing,
           l10n: l10n,
         );
+    return (cell, text);
   }
 
   Widget _newCell(
@@ -1209,6 +1498,8 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     required bool pending,
     required bool tappable,
     required bool divided,
+    required int epoch,
+    required bool growing,
     required AppLocalizations? l10n,
   }) {
     final spoken = widget.isDecimalView
@@ -1230,6 +1521,8 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
         hasSubCalculation: hasSub,
         isZeroResult: isZeroResult,
         pending: pending,
+        textEpoch: epoch,
+        growingCalculation: growing,
         // Tests host bare grids without localizations; keep a fallback.
         semanticLabel: pending
             ? (l10n?.matrixCellPendingLabel(r + 1, c + 1) ??
@@ -1326,7 +1619,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
 
   /// Adjugate motion: the two diagonal entries travel to each other's place,
   /// one over the top and one under the bottom, so that they overlap only
-  /// briefly.
+  /// briefly. At the end, and in every other step of a 2×2 matrix, they rest.
   Widget _adjugateRow(int r, List<Widget> cells, double progress) {
     final eased = Curves.easeInOutCubic.transform(progress);
     final direction = r == 0 ? 1.0 : -1.0;
@@ -1337,13 +1630,15 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
       direction: Axis.horizontal,
       raised: {r},
       children: [
+        // Built alike in both rows, so a swap moves their cells along.
         for (var c = 0; c < cells.length; c++)
-          c == r
-              ? Transform.translate(
-                  offset: travel + bend,
-                  child: _movingBackdrop(cells[c]),
-                )
-              : cells[c],
+          Transform.translate(
+            offset: c == r ? travel + bend : Offset.zero,
+            child: _movingBackdrop(
+              cells[c],
+              moving: c == r && progress > 0 && progress < 1,
+            ),
+          ),
       ],
     );
   }
@@ -1351,8 +1646,14 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
   /// L as it stands after this LU step. The entry just written is framed;
   /// entries below the diagonal that later steps will fill show a dot, not a
   /// zero that would read as a result.
-  Widget _buildLowerMatrix(LUEliminationTransformation trans) {
+  Widget _buildLowerMatrix(
+    LUEliminationTransformation trans, {
+    required bool blank,
+  }) {
     final lower = trans.lower;
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    // An entry with its margin.
+    final height = lower.rows * (40 * scale + 2);
     final theme = Theme.of(context);
     final muted = MathColors.of(context).muted;
     bool pending(int r, int c) =>
@@ -1363,12 +1664,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
       children: [
         const MathText('L =', fontSize: 18),
         const SizedBox(width: 8),
-        MatrixBracket(
-          height: lower.rows * 40.0 * MediaQuery.textScalerOf(context).scale(1),
-          isLeft: true,
-          width: 6,
-          thickness: 2,
-        ),
+        MatrixBracket(height: height, isLeft: true, width: 6, thickness: 2),
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1379,10 +1675,8 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                   for (var c = 0; c < lower.cols; c++)
                     Container(
                       constraints: BoxConstraints(
-                        minWidth:
-                            44 * MediaQuery.textScalerOf(context).scale(1),
-                        minHeight:
-                            40 * MediaQuery.textScalerOf(context).scale(1),
+                        minWidth: 44 * scale,
+                        minHeight: 40 * scale,
                       ),
                       margin: const EdgeInsets.all(1),
                       alignment: Alignment.center,
@@ -1395,28 +1689,24 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
                         ),
                         borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                       ),
-                      child: MathText(
-                        pending(r, c)
-                            ? r'\cdot'
-                            : widget.concealOperation &&
-                                  r == trans.lowerRow &&
-                                  c == trans.lowerCol
-                            ? '?'
-                            : _number(lower.get(r, c)),
-                        fontSize: 16,
-                        color: pending(r, c) ? muted : null,
-                      ),
+                      child: pending(r, c)
+                          ? MathText(r'\cdot', fontSize: 16, color: muted)
+                          : _headerMath(
+                              !blank &&
+                                      widget.concealOperation &&
+                                      r == trans.lowerRow &&
+                                      c == trans.lowerCol
+                                  ? '?'
+                                  : _number(lower.get(r, c)),
+                              fontSize: 16,
+                              blank: blank,
+                            ),
                     ),
                 ],
               ),
           ],
         ),
-        MatrixBracket(
-          height: lower.rows * 40.0 * MediaQuery.textScalerOf(context).scale(1),
-          isLeft: false,
-          width: 6,
-          thickness: 2,
-        ),
+        MatrixBracket(height: height, isLeft: false, width: 6, thickness: 2),
       ],
     );
   }
@@ -1432,11 +1722,11 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
   /// A lightweight outline links the source and target without covering numbers.
   Widget _buildGhostRowOverlay(
     RowEliminationTransformation trans,
-    double progress,
+    double travelled,
     double rowWidth,
     Color color,
   ) {
-    final movement = (progress / .4).clamp(0.0, 1.0);
+    final movement = travelled.clamp(0.0, 1.0);
     final eased = Curves.easeInOutCubic.transform(movement);
     return Positioned(
       top:
@@ -1444,8 +1734,13 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
           cellHeight,
       left: 0,
       child: IgnorePointer(
-        child: Opacity(
-          opacity: (1 - movement) * .7,
+        // A new step's outline comes in with the boxes it surrounds.
+        child: TweenAnimationBuilder(
+          key: ValueKey(widget.stepIndex),
+          tween: Tween<double>(begin: 0, end: 1),
+          duration: const Duration(milliseconds: AppTheme.stateMs),
+          builder: (context, shown, child) =>
+              Opacity(opacity: shown * (1 - movement) * .7, child: child),
           child: Container(
             width: rowWidth,
             height: cellHeight,
@@ -1478,12 +1773,11 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
     );
   }
 
-  Widget _buildOperationBadge(StepTransformation trans) {
+  Widget _buildOperationBadge(StepTransformation trans, {bool blank = false}) {
+    Widget math(String latex, {double fontSize = 20}) =>
+        _headerMath(latex, fontSize: fontSize, blank: blank);
     if (trans is LUDecompositionTransformation) {
-      return MathText(
-        _result('L = ${trans.lSnapshot.toMatrix().toLatex()}'),
-        fontSize: 20,
-      );
+      return math(_result('L = ${trans.lSnapshot.toMatrix().toLatex()}'));
     }
     if (trans is LinearSystemTransformation) {
       final l10n = AppLocalizations.of(context);
@@ -1495,16 +1789,11 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
           style: Theme.of(context).textTheme.titleMedium,
         );
       }
-      return MathText(_result(trans.summaryLatex), fontSize: 20);
+      return math(_result(trans.summaryLatex));
     }
-    if (trans is EigenTransformation) {
-      return MathText(trans.polynomialLatex, fontSize: 20);
-    }
+    if (trans is EigenTransformation) return math(trans.polynomialLatex);
     if (trans is RankNullityTransformation) {
-      return MathText(
-        '${trans.rank} + ${trans.nullity} = ${trans.totalCols}',
-        fontSize: 20,
-      );
+      return math('${trans.rank} + ${trans.nullity} = ${trans.totalCols}');
     }
     if (trans is RowSwapTransformation) {
       return _formulaLine(
@@ -1523,11 +1812,12 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
       // "- ? R" also states the form the question asks for: the multiple of
       // the source row that is subtracted. In braces, or TeX would space the
       // mark as punctuation and close it up to the minus sign.
-      final term = widget.concealOperation ? '- {?}' : '$sign $factor';
+      final term = widget.concealOperation && !blank
+          ? '- {?}'
+          : '$sign $factor';
       final operation = _formulaLine(
-        MathText(
+        math(
           'R_{${trans.targetRow + 1}} \\leftarrow R_{${trans.targetRow + 1}} $term R_{${trans.sourceRow + 1}}',
-          fontSize: 20,
         ),
       );
       if (trans is! LUEliminationTransformation) return operation;
@@ -1536,7 +1826,7 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
         children: [
           operation,
           const SizedBox(height: 12),
-          _buildLowerMatrix(trans),
+          _buildLowerMatrix(trans, blank: blank),
         ],
       );
     }
@@ -1547,49 +1837,48 @@ class _MatrixDisplayGridState extends State<MatrixDisplayGrid>
       );
     }
     if (trans is MatrixScaleTransformation) {
-      return MathText(
-        'A^{-1} = ${trans.scalar.toLatex()} \\cdot \\text{adj}(A)',
-        fontSize: 20,
-      );
+      return math('A^{-1} = ${trans.scalar.toLatex()} \\cdot \\text{adj}(A)');
     }
     if (trans is RowScaleTransformation) {
       return _formulaLine(
-        MathText(
+        math(
           'R_{${trans.row + 1}} \\leftarrow ${formulaOperandLatex(trans.scalar)} R_{${trans.row + 1}}',
-          fontSize: 20,
         ),
       );
     }
     return const SizedBox.shrink();
   }
 
-  Widget _buildRowLabel(int r, MathColors colors) {
-    Color? activeColor;
-    for (final h in widget.highlights) {
-      if (h.row == r) {
-        if (h.type == HighlightType.pivot) {
-          activeColor = colors.used;
-        } else if (h.type == HighlightType.target && activeColor == null) {
-          activeColor = colors.changed;
-        } else if (h.type == HighlightType.source && activeColor == null) {
-          activeColor = colors.used;
-        }
-      }
-    }
-
+  /// The label of row [r] in the colour of the row [roleOf]'s part in the
+  /// step. A row that is scaled holds the pivot too, but it changes.
+  Widget _buildRowLabel(int r, MathColors colors, {required int roleOf}) {
+    final types = {
+      for (final h in widget.highlights)
+        if (h.row == roleOf) h.type,
+    };
+    final activeColor = types.contains(HighlightType.target)
+        ? colors.changed
+        : types.contains(HighlightType.pivot) ||
+              types.contains(HighlightType.source)
+        ? colors.used
+        : null;
     final isHighlighted = activeColor != null;
+    final unseen = Theme.of(context).colorScheme.surfaceDim
+        .withValues(alpha: 0);
     return AnimatedContainer(
       duration: AppTheme.motion(context, 180),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        color: isHighlighted ? colors.strong(activeColor) : Colors.transparent,
+        color: isHighlighted ? colors.strong(activeColor) : unseen,
         borderRadius: BorderRadius.circular(AppTheme.radiusXs),
-        border: isHighlighted
-            ? Border.all(color: activeColor.withValues(alpha: 0.6))
-            : null,
+        border: Border.all(
+          color: isHighlighted ? activeColor.withValues(alpha: 0.6) : unseen,
+        ),
       ),
       child: Text(
         'R${r + 1}',
+        softWrap: false,
+        overflow: TextOverflow.visible,
         style: TextStyle(
           fontSize: 12,
           fontWeight: isHighlighted ? FontWeight.w800 : FontWeight.w500,

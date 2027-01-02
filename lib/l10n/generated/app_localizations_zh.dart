@@ -854,6 +854,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guideDetResult => '这些乘积之和就是该组对行列式的贡献。';
 
   @override
+  String get guideDetProductResult => '这个乘积就是该对角线对行列式的贡献。';
+
+  @override
   String get coefficientError => '请输入 −1000 到 1000 的数字。';
 
   @override

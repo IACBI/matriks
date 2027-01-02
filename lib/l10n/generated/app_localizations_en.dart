@@ -907,6 +907,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Their sum is this group\'s contribution to the determinant.';
 
   @override
+  String get guideDetProductResult =>
+      'This product is this diagonal\'s contribution to the determinant.';
+
+  @override
   String get coefficientError => 'Enter a number from −1000 to 1000.';
 
   @override

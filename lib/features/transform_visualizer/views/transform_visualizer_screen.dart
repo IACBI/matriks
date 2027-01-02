@@ -15,6 +15,7 @@ import '../models/quadratic_surd.dart';
 import '../models/transform_matrix.dart';
 import '../../../core/widgets/slider_while_shown.dart';
 import '../../../core/widgets/option_chip.dart';
+import '../../../core/widgets/reserved_room.dart';
 
 class TransformVisualizerScreen extends StatefulWidget {
   /// Opens with this matrix instead of the shear preset, for example from a
@@ -58,14 +59,18 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
   /// large coefficient does not leave the canvas empty. The view holds both
   /// ends of the animation while the grid moves; where one of them needs less
   /// room, it zooms there over the slow first or last part of the movement
-  /// and never jumps.
+  /// and never jumps. A very large target outgrows that zoom, so the view
+  /// always holds the vectors as they stand.
   double get _viewRadius {
     final end = _radiusFor(_target);
     final widest = math.max(math.max(_startRadius, end), _radiusFor(_start));
     final time = _animController.value;
     final (rest, distance) = time < .5 ? (_startRadius, time) : (end, 1 - time);
     final zoom = Curves.easeInOut.transform(math.min(distance / .3, 1));
-    return rest * math.pow(widest / rest, zoom);
+    return math.max(
+      rest * math.pow(widest / rest, zoom).toDouble(),
+      _radiusFor(_current),
+    );
   }
 
   /// Unit directions (canvas orientation, y down) of the target's real
@@ -454,18 +459,18 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
                                 style: theme.textTheme.labelMedium,
                               ),
                               const SizedBox(height: 6),
-                              Wrap(
-                                spacing: 16,
-                                runSpacing: 8,
+                              Stack(
                                 children: [
-                                  _buildBadge(
-                                    label: l10n.basisVectorI('$a', '$c'),
-                                    color: colors.basis,
+                                  // The preset with the longest entries. On
+                                  // a phone it takes a second line, which
+                                  // would move the presets while one of them
+                                  // is being pressed.
+                                  ReservedRoom(
+                                    child: _buildBasisVectors(
+                                      TransformMatrix.preset('rotation'),
+                                    ),
                                   ),
-                                  _buildBadge(
-                                    label: l10n.basisVectorJ('$b', '$d'),
-                                    color: colors.positive,
-                                  ),
+                                  _buildBasisVectors(_target),
                                 ],
                               ),
                               const SizedBox(height: 6),
@@ -535,11 +540,24 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
                               ),
                               // The slider's value already says it.
                               ExcludeSemantics(
-                                child: Text(
-                                  l10n.progressPercent(
-                                    (_animController.value * 100).round(),
-                                  ),
-                                  style: theme.textTheme.labelLarge,
+                                child: Stack(
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  children: [
+                                    // Or the track would change its length
+                                    // with the number of digits.
+                                    ReservedRoom(
+                                      child: Text(
+                                        l10n.progressPercent(100),
+                                        style: theme.textTheme.labelLarge,
+                                      ),
+                                    ),
+                                    Text(
+                                      l10n.progressPercent(
+                                        (_animController.value * 100).round(),
+                                      ),
+                                      style: theme.textTheme.labelLarge,
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
@@ -632,6 +650,25 @@ class _TransformVisualizerScreenState extends State<TransformVisualizerScreen>
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildBasisVectors(TransformMatrix m) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = MathColors.of(context);
+    return Wrap(
+      spacing: 16,
+      runSpacing: 8,
+      children: [
+        _buildBadge(
+          label: l10n.basisVectorI('${m.exactA}', '${m.exactC}'),
+          color: colors.basis,
+        ),
+        _buildBadge(
+          label: l10n.basisVectorJ('${m.exactB}', '${m.exactD}'),
+          color: colors.positive,
+        ),
+      ],
     );
   }
 

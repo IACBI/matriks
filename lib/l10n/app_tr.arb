@@ -344,6 +344,7 @@
   "guideDetSource": "Her çarpımın elemanlarını takip et. İşaretler hangi çarpımların çıkarılacağını belirler.",
   "guideDetApply": "Her seferinde bir çarpım vurgulanır. Elemanlarını matrisin altındaki hesapta incele.",
   "guideDetResult": "Bu çarpımların toplamı, grubun determinanta katkısıdır.",
+  "guideDetProductResult": "Bu çarpım, bu köşegenin determinanta katkısıdır.",
   "coefficientError": "−1000 ile 1000 arasında bir sayı gir.",
   "transformTransitionHint": "Katsayıyı yazıp Enter’a bas veya alandan çık. Değer aralığı: −1000–1000. Sürgü önceki ve yeni durumu karşılaştırır; ara kareler dönüşümler arasındaki geçişi gösterir.",
   "multiplicationSourceRow": "A · {row}. satır",

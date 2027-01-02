@@ -130,6 +130,9 @@ class PlayerControlBar extends StatelessWidget {
                             child: Semantics(
                               button: true,
                               child: PopupMenuButton<double>(
+                                popUpAnimationStyle: AppTheme.sheetMotion(
+                                  context,
+                                ),
                                 initialValue: playbackSpeed,
                                 tooltip:
                                     l10n?.playbackSpeed(

@@ -212,8 +212,12 @@ class AppTheme {
         minTileHeight: compact ? 48 : 64,
         contentPadding: EdgeInsets.symmetric(horizontal: compact ? 12 : 20),
       ),
-      // The board is painted once behind the whole page.
-      scaffoldBackgroundColor: onBoard ? Colors.transparent : scaffold,
+      // The board is painted once behind the whole page. Its own colour,
+      // unseen: fading to Colors.transparent, which is black, would darken
+      // the page on the way.
+      scaffoldBackgroundColor: onBoard
+          ? scaffold.withValues(alpha: 0)
+          : scaffold,
       dividerColor: border,
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
@@ -311,7 +315,7 @@ class AppTheme {
           )
           .apply(fontFamilyFallback: symbolFallback),
       appBarTheme: AppBarTheme(
-        backgroundColor: onBoard ? Colors.transparent : scaffold,
+        backgroundColor: onBoard ? scaffold.withValues(alpha: 0) : scaffold,
         foregroundColor: ink,
         surfaceTintColor: Colors.transparent,
         elevation: 0,

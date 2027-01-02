@@ -889,6 +889,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get guideDetResult => 'Их сумма — вклад этой группы в определитель.';
 
   @override
+  String get guideDetProductResult =>
+      'Это произведение — вклад этой диагонали в определитель.';
+
+  @override
   String get coefficientError => 'Введите число от −1000 до 1000.';
 
   @override

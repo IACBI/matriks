@@ -29,9 +29,10 @@ class DeterminantLinesPainter extends CustomPainter {
   /// Without copies the wrapped diagonals bend back inside the matrix.
   final double? copiedColumnsGap;
 
-  /// Widest value in the matrix, as drawn. The ring around an entry is a
-  /// circle until a long number needs it to stretch.
+  /// Widest and tallest value in the matrix, as drawn. The ring around an
+  /// entry is a circle until a long number or a fraction needs it to stretch.
   final double valueWidth;
+  final double valueHeight;
 
   /// Draw every product of the step at once, without motion: reduced motion
   /// and static steps still need to see which entries are multiplied.
@@ -47,6 +48,7 @@ class DeterminantLinesPainter extends CustomPainter {
     required this.colors,
     this.copiedColumnsGap,
     this.valueWidth = 0,
+    this.valueHeight = 0,
     this.showAll = false,
   });
 
@@ -138,8 +140,9 @@ class DeterminantLinesPainter extends CustomPainter {
   }) {
     final ring = Size(
       math.max(radius * 2, math.min(valueWidth + 10, cellWidth - 6)),
-      radius * 2,
+      math.max(radius * 2, math.min(valueHeight + 10, cellHeight - 6)),
     );
+    final corner = _ringCorner(ring);
     final paint = Paint()
       ..color = color
       ..strokeWidth = stroke
@@ -157,7 +160,7 @@ class DeterminantLinesPainter extends CustomPainter {
             width: ring.width,
             height: ring.height,
           ),
-          Radius.circular(radius),
+          Radius.circular(corner),
         ),
         Paint()
           ..color = color.withValues(alpha: color.a * shown)
@@ -169,25 +172,49 @@ class DeterminantLinesPainter extends CustomPainter {
     for (var i = 0; i < points.length - 1; i++) {
       final delta = points[i + 1] - points[i];
       final length = delta.distance;
-      final gap = _ringReach(delta / length, ring.width / 2 - radius, radius);
+      final gap = _ringReach(delta / length, ring, corner);
       if (length <= gap * 2) continue;
       final start = points[i] + delta / length * gap;
       final end = points[i + 1] - delta / length * gap;
       final segment = (reached - i).clamp(0.0, 1.0);
       // Round caps would leave a dot where a line has yet to start.
       if (segment == 0) break;
-      canvas.drawLine(start, Offset.lerp(start, end, segment)!, paint);
+      // The first line starts while its ring is still fading in; at full
+      // strength its cap would be a dot beside a number without a ring.
+      final shown = i == 0 ? (segment / .45).clamp(0.0, 1.0) : 1.0;
+      canvas.drawLine(
+        start,
+        Offset.lerp(start, end, segment)!,
+        paint..color = color.withValues(alpha: color.a * shown),
+      );
     }
   }
 
-  /// From a ring's centre to its edge along [direction]. The ring has
-  /// straight sides [flat] long on either side of the centre, closed by half
-  /// circles.
-  static double _ringReach(Offset direction, double flat, double radius) {
+  /// The roundest corner of a [ring] that leaves the corners of the value
+  /// inside free: a half circle around one line of digits, a tighter one
+  /// around a wide fraction.
+  double _ringCorner(Size ring) {
+    final beside = math.max(0.0, (ring.width - valueWidth) / 2 - 2);
+    final above = math.max(0.0, (ring.height - valueHeight) / 2 - 2);
+    return math.min(
+      ring.shortestSide / 2,
+      beside + above + math.sqrt(2 * beside * above),
+    );
+  }
+
+  /// From the centre of a [ring] to its edge along the unit vector
+  /// [direction].
+  static double _ringReach(Offset direction, Size ring, double corner) {
     final dx = direction.dx.abs();
     final dy = direction.dy.abs();
-    if (radius * dx <= flat * dy) return radius / dy;
-    return flat * dx + math.sqrt(radius * radius - flat * flat * dy * dy);
+    final width = ring.width / 2;
+    final height = ring.height / 2;
+    if (width * dy <= (height - corner) * dx) return width / dx;
+    if (height * dx <= (width - corner) * dy) return height / dy;
+    final centre = Offset(width - corner, height - corner);
+    final along = centre.dx * dx + centre.dy * dy;
+    return along +
+        math.sqrt(along * along - centre.distanceSquared + corner * corner);
   }
 
   @override
@@ -201,5 +228,6 @@ class DeterminantLinesPainter extends CustomPainter {
       old.colors != colors ||
       old.copiedColumnsGap != copiedColumnsGap ||
       old.valueWidth != valueWidth ||
+      old.valueHeight != valueHeight ||
       old.showAll != showAll;
 }

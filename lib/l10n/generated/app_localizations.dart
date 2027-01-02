@@ -1489,6 +1489,12 @@ abstract class AppLocalizations {
   /// **'Their sum is this group\'s contribution to the determinant.'**
   String get guideDetResult;
 
+  /// No description provided for @guideDetProductResult.
+  ///
+  /// In en, this message translates to:
+  /// **'This product is this diagonal\'s contribution to the determinant.'**
+  String get guideDetProductResult;
+
   /// No description provided for @coefficientError.
   ///
   /// In en, this message translates to:
